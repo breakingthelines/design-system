@@ -5,6 +5,15 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.118.0]
+
+### Added: `HeroCard` `showCounts`
+
+- `showCounts={false}` keeps the like and comment icons and drops the
+  numbers. Defaults to true, so existing callers are unchanged. For surfaces
+  that show no counts (BTL's home and Arena cards, owner decision
+  2026-12-14).
+
 ## [0.117.2]
 
 ### Fixed: `FixtureRow` keeps "Pens" next to the score

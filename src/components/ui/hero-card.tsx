@@ -49,6 +49,11 @@ interface HeroCardProps extends MotionSafeArticleProps {
   onSlideChange?: (index: number) => void;
   /** CSS view-transition-name for the image container (shared element transitions) */
   viewTransitionName?: string;
+  /**
+   * Show the like and comment numbers. Defaults to true. False keeps the
+   * icons and drops the numbers, for surfaces that show no counts.
+   */
+  showCounts?: boolean;
 }
 
 function HeroCard({
@@ -61,6 +66,7 @@ function HeroCard({
   authorHref,
   onSlideChange,
   viewTransitionName,
+  showCounts = true,
   ...props
 }: HeroCardProps) {
   const LinkComponent = useLinkComponent();
@@ -199,15 +205,19 @@ function HeroCard({
               <div className="flex items-center gap-3.5">
                 <div className="inline-flex items-center gap-[5px]">
                   <Heart weight="fill" className="size-3 text-white sm:size-3.5" />
-                  <span className="text-xs font-semibold tracking-[-0.42px] text-white sm:text-sm">
-                    {formatCount(item.stats.likes)}
-                  </span>
+                  {showCounts ? (
+                    <span className="text-xs font-semibold tracking-[-0.42px] text-white sm:text-sm">
+                      {formatCount(item.stats.likes)}
+                    </span>
+                  ) : null}
                 </div>
                 <div className="inline-flex items-center gap-2 overflow-hidden p-[5px] sm:gap-2.5">
                   <Chats weight="regular" className="size-3.5 text-white sm:size-4" />
-                  <span className="text-xs font-semibold tracking-[-0.42px] text-white sm:text-sm">
-                    {formatCount(item.stats.comments ?? 0)}
-                  </span>
+                  {showCounts ? (
+                    <span className="text-xs font-semibold tracking-[-0.42px] text-white sm:text-sm">
+                      {formatCount(item.stats.comments ?? 0)}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>
