@@ -67,6 +67,54 @@ describe('FixtureRow status branches', () => {
     expect(hasSlot(markup, 'fixture-row-penalty-marker')).toBe(true);
   });
 
+  it('puts "Pens" under the score and "FT" in the lead cell on a shootout result', () => {
+    const markup = render(
+      <FixtureRow
+        data={{
+          id: 'gua-cru',
+          status: 'result',
+          minuteLabel: 'Pens',
+          home: { label: 'C.D. Guadalajara' },
+          away: { label: 'Cruz Azul' },
+          scoreHome: 2,
+          scoreAway: 1,
+          penaltyWinner: 'home',
+        }}
+      />
+    );
+    // The lead cell (far left of a wide row) no longer carries "Pens".
+    expect(slotText(markup, 'fixture-row-lead')).toBe('FT');
+    // "Pens" sits in the score block, directly under the score.
+    const block = sliceSlot(markup, 'fixture-row-score-block');
+    expect(block).toContain('data-slot="fixture-row-score"');
+    expect(slotText(markup, 'fixture-row-shootout')).toBe('Pens');
+  });
+
+  it('marks a shootout from the winner alone, keeping an AET lead label', () => {
+    const markup = render(
+      <FixtureRow
+        data={{
+          id: 'sui-col',
+          status: 'result',
+          minuteLabel: 'AET',
+          home: { label: 'Switzerland' },
+          away: { label: 'Colombia' },
+          scoreHome: 0,
+          scoreAway: 0,
+          penaltyWinner: 'away',
+        }}
+      />
+    );
+    expect(slotText(markup, 'fixture-row-lead')).toBe('AET');
+    expect(slotText(markup, 'fixture-row-shootout')).toBe('Pens');
+  });
+
+  it('adds no shootout label on a normal result row', () => {
+    const markup = render(<FixtureRow data={rowResultBayernDortmund} />);
+    expect(hasSlot(markup, 'fixture-row-shootout')).toBe(false);
+    expect(hasSlot(markup, 'fixture-row-score-block')).toBe(false);
+  });
+
   it('omits the penalty marker on a normal result row', () => {
     const markup = render(<FixtureRow data={rowResultBayernDortmund} />);
     expect(hasSlot(markup, 'fixture-row-penalty-marker')).toBe(false);

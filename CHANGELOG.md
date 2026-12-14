@@ -5,6 +5,17 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.117.2]
+
+### Fixed: `FixtureRow` keeps "Pens" next to the score
+
+- A result decided on penalties showed "Pens" in the lead cell, which sits at
+  the far left of a wide row, away from the score and the red "p" it explains.
+  "Pens" now sits under the score, and the lead cell reads "FT" (or the
+  caller's own label, such as "AET"). A shootout is a result with
+  `penaltyWinner` set, or one whose `minuteLabel` is "Pens".
+- New helpers `isShootoutResult` and `fixtureLeadLabel`.
+
 ## [0.117.1]
 
 ### Fixed: `ThoughtComposer` placeholder no longer doubles its ellipsis

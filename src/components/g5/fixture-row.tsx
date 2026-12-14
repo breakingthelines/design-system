@@ -173,6 +173,7 @@ export function FixtureRow({
             scoreHome={data.scoreHome}
             scoreAway={data.scoreAway}
             penaltyWinner={data.penaltyWinner}
+            shootout={isShootoutResult(data)}
           />
         )}
         <FixtureTeam side={data.away} align="start" widthClass={sideWidth} />
@@ -251,7 +252,7 @@ function FixtureLeadCell({ data }: { data: FixtureRowData }) {
         isLate ? 'text-[var(--color-red-100)]' : 'text-white'
       )}
     >
-      {data.minuteLabel ?? (data.status === 'result' ? 'FT' : "0'")}
+      {fixtureLeadLabel(data)}
     </span>
   );
 }
@@ -432,12 +433,15 @@ function FixtureScore({
   scoreHome,
   scoreAway,
   penaltyWinner,
+  shootout = false,
 }: {
   scoreHome?: number;
   scoreAway?: number;
   penaltyWinner?: 'home' | 'away';
+  /** A result decided on penalties: "Pens" sits under the score it explains. */
+  shootout?: boolean;
 }) {
-  return (
+  const score = (
     <span
       data-slot="fixture-row-score"
       className="flex w-[39px] shrink-0 items-center justify-between text-[14px] font-semibold tabular-nums tracking-[-0.42px] text-white"
@@ -450,6 +454,18 @@ function FixtureScore({
       <span className="inline-flex items-start">
         {scoreAway ?? 0}
         {penaltyWinner === 'away' ? <PenaltyMarker /> : null}
+      </span>
+    </span>
+  );
+  if (!shootout) return score;
+  return (
+    <span data-slot="fixture-row-score-block" className="flex shrink-0 flex-col items-center">
+      {score}
+      <span
+        data-slot="fixture-row-shootout"
+        className="text-[10px] leading-[12px] tracking-[-0.3px] text-[var(--color-grey-500)]"
+      >
+        Pens
       </span>
     </span>
   );
@@ -706,6 +722,36 @@ export function initialsFromFixtureLabel(label: string): string {
   if (words.length === 0) return '··';
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+/** A status label that only says the tie went to penalties ("Pens", "Pen", "P"). */
+function isShootoutLabel(label: string | undefined): boolean {
+  return /^(pens?|p|penalties|ap)\.?$/i.test((label ?? '').trim());
+}
+
+/**
+ * A finished tie decided on penalties: the winner is marked, or the caller's
+ * status label says so. Its "Pens" label sits under the score it belongs to,
+ * not in the lead cell at the far left of the row.
+ */
+export function isShootoutResult(
+  data: Pick<FixtureRowData, 'status' | 'penaltyWinner' | 'minuteLabel'>
+): boolean {
+  if (data.status !== 'result') return false;
+  return Boolean(data.penaltyWinner) || isShootoutLabel(data.minuteLabel);
+}
+
+/**
+ * The lead cell's label: the live minute, or the finished status. A shootout
+ * result reads "FT" here, since "Pens" moves under the score.
+ */
+export function fixtureLeadLabel(
+  data: Pick<FixtureRowData, 'status' | 'penaltyWinner' | 'minuteLabel'>
+): string {
+  if (isShootoutResult(data) && (!data.minuteLabel || isShootoutLabel(data.minuteLabel))) {
+    return 'FT';
+  }
+  return data.minuteLabel ?? (data.status === 'result' ? 'FT' : "0'");
 }
 
 /** A live fixture is "late-live" when flagged or its minute label crosses into

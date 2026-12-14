@@ -45,6 +45,8 @@ export {
   FixtureEngagementBadges,
   initialsFromFixtureLabel,
   isLateLive,
+  isShootoutResult,
+  fixtureLeadLabel,
   formatFixtureTime,
 } from './fixture-row';
 export type {
