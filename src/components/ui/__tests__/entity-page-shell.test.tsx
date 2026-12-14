@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EntityPageShell } from '../entity-page-shell';
+import { ENTITY_FACT_PLACEHOLDER, EntityPageShell } from '../entity-page-shell';
 import { countSlot, getSlotAttr, hasSlot, render, slotText } from './test-utils';
 
 describe('EntityPageShell', () => {
@@ -115,5 +115,56 @@ describe('EntityPageShell', () => {
     expect(hasSlot(markup, 'chips-test')).toBe(true);
     // the plain-text rows are suppressed once the composed chip strip is supplied
     expect(countSlot(markup, 'entity-page-shell-meta-entry')).toBe(0);
+  });
+});
+
+describe('EntityPageShell band variant (Gab 3808:9151)', () => {
+  const facts = [
+    { id: 'country', label: 'Country', value: 'England' },
+    { id: 'age', label: 'Age', value: '24' },
+    { id: 'foot', label: 'Preferred foot' },
+    { id: 'height', label: 'Height', value: '', placeholder: 'Unknown' },
+  ];
+
+  it('marks the band variant on the root and renders the top band', () => {
+    const markup = render(<EntityPageShell variant="band" kind="player" name="Morgan Rogers" />);
+    expect(getSlotAttr(markup, 'entity-page-shell', 'data-variant')).toBe('band');
+    expect(hasSlot(markup, 'entity-page-shell-band')).toBe(true);
+    expect(slotText(markup, 'entity-page-shell-title')).toBe('Morgan Rogers');
+  });
+
+  it('renders one cell per fact, labels as written (never uppercased)', () => {
+    const markup = render(
+      <EntityPageShell variant="band" kind="player" name="Morgan Rogers" facts={facts} />
+    );
+    expect(countSlot(markup, 'entity-page-shell-fact')).toBe(4);
+    expect(slotText(markup, 'entity-page-shell-facts')).toContain('Preferred foot');
+    expect(markup).not.toContain('uppercase');
+  });
+
+  it('shows the placeholder for a fact with no value', () => {
+    const markup = render(
+      <EntityPageShell variant="band" kind="player" name="Morgan Rogers" facts={facts} />
+    );
+    expect(markup.match(/data-missing="true"/g)?.length).toBe(2);
+    expect(slotText(markup, 'entity-page-shell-facts')).toContain(ENTITY_FACT_PLACEHOLDER);
+    expect(slotText(markup, 'entity-page-shell-facts')).toContain('Unknown');
+  });
+
+  it('renders no facts strip when there are no facts', () => {
+    const markup = render(<EntityPageShell variant="band" kind="manager" name="Liam Rosenior" />);
+    expect(hasSlot(markup, 'entity-page-shell-facts')).toBe(false);
+  });
+
+  it('keeps a contain-fit crest for clubs', () => {
+    const markup = render(
+      <EntityPageShell
+        variant="band"
+        kind="team"
+        name="Chelsea"
+        imageUrl="https://cdn.example/c.png"
+      />
+    );
+    expect(getSlotAttr(markup, 'entity-page-shell-crest', 'data-variant')).toBe('logo');
   });
 });

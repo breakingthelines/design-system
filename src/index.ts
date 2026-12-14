@@ -167,6 +167,9 @@ export {
 
 export {
   EntityPageShell,
+  ENTITY_FACT_PLACEHOLDER,
+  type EntityPageShellFact,
+  type EntityPageShellVariant,
   type EntityKind,
   type EntityPageShellMeta,
   type EntityPageShellProps,

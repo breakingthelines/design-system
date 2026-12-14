@@ -5,6 +5,21 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.119.0]
+
+### Added: `EntityPageShell` `variant="band"` and `facts`
+
+- The player-page header from Gab's Player Page frame (Figma 3808:9151):
+  a grey-300 top band with an 80 px square portrait or crest, the name at
+  20 px semibold, the secondary line at 12 px grey and the actions on the
+  right; then a facts strip of equal cells, a grey label over a white
+  value, hairline dividers. One row on desktop, two columns on a phone.
+- `facts` takes `{ id, label, value?, icon?, placeholder? }`. A fact with no
+  value shows `ENTITY_FACT_PLACEHOLDER` ("No data yet") in grey, for a known
+  data gap. Leave out a fact that has nothing to say.
+- `variant="card"` stays the default, so competition, prediction league and
+  rating club pages are unchanged.
+
 ## [0.118.0]
 
 ### Added: `HeroCard` `showCounts`
