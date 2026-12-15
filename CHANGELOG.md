@@ -5,6 +5,12 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.136.0]
+
+ContentCard `variant="list"` takes `hideEngagement`: the row drops the like and
+comment bar and shows thumbnail, title and author only (Figma 146:5923 Featured,
+Opinion and Analysis rows). Default unchanged.
+
 ## [0.135.0]
 
 `ContentCard` gets `variant="mini"` (Figma Arena 3395:25575): a 108px thumbnail, a two-line 14px title and a 12px avatar byline in a card with 8px padding, no engagement bar. The whole card is the link and it fills its parent's height.

@@ -63,6 +63,11 @@ interface ContentCardProps extends MotionSafeArticleProps {
    * bottom. No engagement bar. The card fills its parent's height.
    */
   overlay?: boolean;
+  /**
+   * List only. Drops the engagement bar so the row is thumbnail, title and
+   * author (Figma 146:5923 Featured, Opinion and Analysis rows).
+   */
+  hideEngagement?: boolean;
 }
 
 /* ─────────────────────────────────────────────────
@@ -115,6 +120,7 @@ function ContentCard({
   authorHref,
   viewTransitionName,
   overlay,
+  hideEngagement = false,
   ...props
 }: ContentCardProps) {
   const isList = variant === 'list';
@@ -199,9 +205,11 @@ function ContentCard({
             </div>
 
             {/* Engagement */}
-            <div className="mt-auto">
-              <EngagementBar variant="compact" actions={engagementActions} />
-            </div>
+            {hideEngagement ? null : (
+              <div className="mt-auto">
+                <EngagementBar variant="compact" actions={engagementActions} />
+              </div>
+            )}
           </div>
         </div>
       </motion.article>
