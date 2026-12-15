@@ -268,7 +268,11 @@ function HeroCard({
                   key={i}
                   type="button"
                   className={cn(
-                    'group/pill relative z-10 flex-1 cursor-pointer py-3 pointer-coarse:py-5',
+                    'group/pill relative z-10 flex-1 cursor-pointer py-3',
+                    // Touch: a 44px-tall hit area, as wide as the pill plus half of
+                    // each 8px (10px from sm) gap, so neighbours share the gap and
+                    // never overlap. The drawn pill is untouched.
+                    'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 pointer-coarse:after:content-[""] sm:pointer-coarse:after:-inset-x-[5px]',
                     'before:block before:h-1 before:w-full before:rounded-full before:transition-colors',
                     i === activeSlide
                       ? 'before:bg-red-100'

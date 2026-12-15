@@ -4,6 +4,7 @@ import * as React from 'react';
 import { CaretUp, XLogo, YoutubeLogo, LinkedinLogo, DiscordLogo } from '@phosphor-icons/react';
 
 import { cn } from '#/lib/utils';
+import { HIT_44 } from '#/lib/hit-area';
 import { BtlLogo } from '#/components/ui/btl-logo';
 import { useLinkComponent } from '#/components/ui/link-context';
 import { CLOSED_FOOTER_MENU, footerMenuReducer } from '#/components/ui/site-footer-menu';
@@ -132,7 +133,10 @@ function FooterNavItem({ link }: { link: FooterLink }) {
     return (
       <LinkComponent
         href={link.href}
-        className="inline-flex cursor-pointer items-center text-xs leading-4 text-muted-text transition-colors hover:text-white pointer-coarse:min-h-11"
+        className={cn(
+          HIT_44,
+          'inline-flex cursor-pointer items-center text-xs leading-4 text-muted-text transition-colors hover:text-white'
+        )}
       >
         {link.label}
       </LinkComponent>
@@ -164,7 +168,8 @@ function FooterNavItem({ link }: { link: FooterLink }) {
         // has a click count of 1 or more.
         onClick={(e) => dispatch(e.detail === 0 ? 'toggle' : 'click')}
         className={cn(
-          'inline-flex cursor-pointer items-center gap-1 text-xs leading-4 transition-colors pointer-coarse:min-h-11',
+          HIT_44,
+          'inline-flex cursor-pointer items-center gap-1 text-xs leading-4 transition-colors',
           open ? 'text-white' : 'text-muted-text hover:text-white'
         )}
         aria-expanded={open}
@@ -225,6 +230,12 @@ const defaultSocials: FooterSocialLink[] = [
   { platform: 'discord', href: 'https://discord.gg/RKsPDwjfJa' },
 ];
 
+// Legal links wrap onto rows 8px apart and sit 24px apart on a row, so on touch
+// each hit area takes 3px above and below and 11px a side: the neighbours split
+// the gaps and no two overlap.
+const LEGAL_LINK =
+  "relative inline-flex items-center text-xs text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[11px] pointer-coarse:after:-inset-y-[3px] pointer-coarse:after:content-['']";
+
 function SiteFooter({
   className,
   links = defaultLinks,
@@ -269,14 +280,17 @@ function SiteFooter({
           <div className="flex flex-col gap-[13px] text-sm font-medium">
             <a
               href={`mailto:${email}`}
-              className="inline-flex cursor-pointer items-center transition-colors hover:text-red-100 pointer-coarse:min-h-11"
+              className={cn(
+                HIT_44,
+                'inline-flex cursor-pointer items-center transition-colors hover:text-red-100'
+              )}
             >
               {email}
             </a>
             {phone && <p>{phone}</p>}
           </div>
           {socials && socials.length > 0 && (
-            <div className="flex items-center gap-4 pointer-coarse:gap-1">
+            <div className="flex items-center gap-4">
               {socials.map((social) => {
                 const Icon = socialIcons[social.platform];
                 return (
@@ -286,7 +300,9 @@ function SiteFooter({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.platform}
-                    className="inline-flex items-center justify-center text-white/40 transition-colors hover:text-white active:text-white pointer-coarse:size-11"
+                    // Icons sit 16px apart, so each hit area takes 8px a side and the
+                    // pair of neighbours splits the gap. Tall, not wide: 36px.
+                    className="relative inline-flex items-center justify-center text-white/40 transition-colors hover:text-white active:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-['']"
                   >
                     <Icon weight="regular" className="size-5" />
                   </a>
@@ -308,16 +324,12 @@ function SiteFooter({
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center text-xs text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:min-h-11"
+                    className={LEGAL_LINK}
                   >
                     {link.label}
                   </a>
                 ) : (
-                  <LinkComponent
-                    key={link.href}
-                    href={link.href}
-                    className="inline-flex items-center text-xs text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:min-h-11"
-                  >
+                  <LinkComponent key={link.href} href={link.href} className={LEGAL_LINK}>
                     {link.label}
                   </LinkComponent>
                 )

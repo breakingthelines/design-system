@@ -84,7 +84,13 @@ function EngagementBar({ className, variant, actions, ...props }: EngagementBarP
             whileTap={motionTokens.presets.engagementAction.tap}
             transition={motionTokens.spring.snappy}
             className={cn(
-              'relative inline-flex cursor-pointer items-center gap-1 transition-colors select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-[""]',
+              'relative inline-flex cursor-pointer items-center gap-1 transition-colors select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-[""]',
+              // Touch: the hit area spreads sideways by half the gap to the next
+              // action, so two actions never share a tap.
+              // A host that spaces the actions wider sets `--engagement-hit-x`.
+              isFull
+                ? 'pointer-coarse:after:-inset-x-[var(--engagement-hit-x,8px)]'
+                : 'pointer-coarse:after:-inset-x-[var(--engagement-hit-x,4px)]',
               isActive && isLike
                 ? 'text-red-100'
                 : isActive

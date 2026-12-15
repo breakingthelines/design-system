@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { cn } from '#/lib/utils';
+import { HIT_44_Y } from '#/lib/hit-area';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * TabbedPage
@@ -105,7 +106,7 @@ export function TabbedPage({
                   'cursor-pointer',
                   filled
                     ? 'min-h-11 min-w-0 flex-1 justify-center rounded-[4px] text-[14px] tracking-tight'
-                    : 'bg-transparent pointer-coarse:min-h-11',
+                    : ['bg-transparent', HIT_44_Y],
                   filled && (active ? 'bg-[var(--color-grey-200)]' : 'bg-transparent'),
                   active ? 'text-white' : 'text-white/60 hover:text-white/80 active:text-white',
                   'focus-visible:text-white',

@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { ArrowsClockwise, Clock, UploadSimple } from '@phosphor-icons/react';
 import { cn } from '#/lib/utils';
+import { HIT_44 } from '#/lib/hit-area';
 import { Avatar, AvatarImage, AvatarFallback } from '#/components/ui/avatar';
 import { VerifiedBadge } from '#/components/ui/verified-badge';
 import { Badge } from '#/components/ui/badge';
@@ -369,11 +370,20 @@ function ThoughtCard({
               fight it back with a descendant-selector override. A fixed rhythm
               is what the design specifies and it looks the same everywhere. */}
         <div className="flex items-center justify-between gap-3">
-          <EngagementBar variant="compact" actions={primaryActions} className="gap-9" />
+          <EngagementBar
+            variant="compact"
+            actions={primaryActions}
+            // 36px between actions: on touch each hit area takes 14px a side,
+            // 44px wide for the 16px icon, and the neighbours stay 8px clear.
+            className="gap-9 [--engagement-hit-x:14px]"
+          />
           {shareAction && (
             <button
               type="button"
-              className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className={cn(
+                HIT_44,
+                'inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
+              )}
               onClick={(event) => shareAction.onClick?.(event)}
               aria-label="Share"
             >

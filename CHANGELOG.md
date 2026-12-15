@@ -5,6 +5,19 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.145.0]
+
+Touch targets are a transparent hit area, not a bigger control. Since 0.137.0 several controls grew on a coarse pointer (Button, profile tabs, footer links and socials, Log in and Sign Up, the entity panel action, the tabbed-page text tabs, the filter-bar clear button, the hero-card dots); each is back to its drawn size, padding and position, and gets a `pointer-coarse:after` area of at least 44px instead.
+
+- New `HIT_44` and `HIT_44_Y` class strings in `lib/hit-area` (centred, at least 44px each way, or height only).
+- `ProfileTabs` are 35px again; their `nav` takes 5px of vertical padding (netted off by a negative margin) so the area is not clipped by its scroll container.
+- `HeroCard` dots keep `py-3`; the area is 44px tall and as wide as the pill plus half of each gap, so the six never overlap.
+- `EngagementBar` actions split the gap to the next action (4px a side, 8px in the `full` variant) instead of 12px, so two actions no longer share a tap.
+- `SiteFooter` links, email, socials (16px apart, so 36px wide) and legal links (rows 8px apart, so 22px tall) no longer resize or move on touch.
+- `SiteNav` Go-back: its clip window (needed while it animates in and out) is `overflow: visible` at rest, so the 44px hit area is no longer cut off at the 28px button; the area takes 12px to the left and 4px to the right so it stops short of the logo's area across the 12px gap.
+- `ThoughtCard` Share and the Thought overflow trigger get a 44px hit area; the card's four actions sit 36px apart, so each takes 14px a side (`--engagement-hit-x` on `EngagementBar`).
+- `Button` and every other `[data-slot="button"]` no longer take `min-h-11` / `min-w-11` on touch; every size carries `HIT_44`. To free the pseudo-element, globals.css applies the hover sweep (and its `overflow: hidden` clip) to buttons only when the pointer is not coarse (`@media not all and (pointer: coarse)`); the rules are unchanged, so a fine pointer sweeps exactly as before. A touch device has no hover, so it loses only the sweep that fired on tap.
+
 ## [0.144.0]
 
 `ThoughtComposer`'s render-function `composerActions` gets a third argument, `submit`, which does what the composer's own Post button does (a no-op while that button is disabled). The lineup builder's Post (Figma 3414:27382) uses it to publish the thought. Existing two-argument callers are unaffected.
