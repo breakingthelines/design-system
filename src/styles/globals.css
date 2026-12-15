@@ -300,14 +300,12 @@
    They keep the cursor tilt, which is the interaction the rest of the page
    uses anyway. */
 
-[data-slot='button']:not([class*='variant-link']),
 [data-slot='filter-chip'],
 [data-slot='content-card']:not([data-variant='list']) {
   position: relative;
   overflow: hidden;
 }
 
-[data-slot='button']:not([class*='variant-link'])::after,
 [data-slot='filter-chip']::after,
 [data-slot='content-card']:not([data-variant='list'])::after {
   content: '';
@@ -327,7 +325,6 @@
   transition: none;
 }
 
-[data-slot='button']:not([class*='variant-link']):hover::after,
 [data-slot='filter-chip']:hover::after,
 [data-slot='content-card']:not([data-variant='list']):hover::after {
   translate: 110% 0 0;
@@ -342,16 +339,58 @@
 
 /* Brand-red shimmer — used on the BTL wordmark in SiteNav so the
    sweep reads as the logo catching brand light, not generic gloss. */
-[data-slot='button'][data-shimmer='brand']::after {
-  background: linear-gradient(
-    120deg,
-    transparent 25%,
-    rgba(235, 0, 0, 0.08) 38%,
-    rgba(235, 0, 0, 0.28) 45%,
-    rgba(235, 0, 0, 0.28) 55%,
-    rgba(235, 0, 0, 0.08) 62%,
-    transparent 75%
-  );
+
+/* Buttons keep the same sweep on a fine pointer (the rules below are the old
+   [data-slot='button'] entries of the lists above, unchanged). On a coarse
+   pointer there is no hover, and the pseudo-element is the touch hit area
+   instead (see HIT_44 in lib/hit-area): the sweep and its overflow clip are
+   not applied, so the 44px area is neither painted nor cut off. */
+@media not all and (pointer: coarse) {
+  [data-slot='button']:not([class*='variant-link']) {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-slot='button']:not([class*='variant-link'])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      120deg,
+      transparent 25%,
+      rgba(0, 0, 0, 0.04) 38%,
+      rgba(255, 255, 255, 0.14) 45%,
+      rgba(255, 255, 255, 0.14) 55%,
+      rgba(0, 0, 0, 0.04) 62%,
+      transparent 75%
+    );
+    translate: -110% 0 0;
+    pointer-events: none;
+    transition: none;
+  }
+
+  [data-slot='button']:not([class*='variant-link']):hover::after {
+    translate: 110% 0 0;
+    transition: translate 0.5s var(--ease-standard);
+  }
+
+  [data-slot='button'][data-shimmer='brand']::after {
+    background: linear-gradient(
+      120deg,
+      transparent 25%,
+      rgba(235, 0, 0, 0.08) 38%,
+      rgba(235, 0, 0, 0.28) 45%,
+      rgba(235, 0, 0, 0.28) 55%,
+      rgba(235, 0, 0, 0.08) 62%,
+      transparent 75%
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  [data-slot='button']:not([class*='variant-link']) {
+    position: relative;
+  }
 }
 
 /* ── Ambient system ──────────────────────────────────────────────────── */

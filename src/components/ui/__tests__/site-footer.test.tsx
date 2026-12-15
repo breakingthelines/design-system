@@ -75,13 +75,17 @@ describe('SiteFooter', () => {
     }
   });
 
-  it('gives every footer link and social a 44px target on touch', () => {
+  it('gives every footer link and social a touch hit area without resizing it', () => {
     const links = markup.match(/<(a|button)\b[^>]*>/g) ?? [];
-    const withoutMin = links.filter(
-      (tag) => !tag.includes('pointer-coarse:min-h-11') && !tag.includes('pointer-coarse:size-11')
+    const withoutHit = links.filter(
+      (tag) => !tag.includes('pointer-coarse:after:absolute') && !tag.includes('min-h-9')
     );
-    // The logo link wraps the mark and the email link is inline text; neither
-    // is a footer nav, social or legal link.
-    expect(withoutMin.length).toBeLessThanOrEqual(1);
+    // Nothing grows on touch: the targets are a transparent ::after.
+    // (The popover's menu rows are the exception: a row is its own 44px box.)
+    expect(
+      links.some((tag) => !tag.includes('min-h-9') && /pointer-coarse:(min-h|size)-11/.test(tag))
+    ).toBe(false);
+    // Only the popover rows (a menu, sized as rows) take no ::after.
+    expect(withoutHit.length).toBeLessThanOrEqual(1);
   });
 });

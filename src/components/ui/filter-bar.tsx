@@ -174,7 +174,7 @@ function FilterBar({
                 onSearchChange?.('');
               }}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-white/40 transition-colors hover:text-white pointer-coarse:size-11 pointer-coarse:right-0"
+              className="absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-white/40 transition-colors hover:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']"
             >
               <X weight="bold" size={10} />
             </button>

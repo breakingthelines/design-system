@@ -670,8 +670,11 @@ const CREATE_PILL_CLASSNAME =
  * generate its CSS, so these are whole class strings, not composed
  * fragments.
  */
-const GO_BACK_ICON_ONLY_CLASSNAME = 'flex min-[400px]:hidden';
-const GO_BACK_LABELED_CLASSNAME = 'hidden min-[400px]:flex';
+// Touch hit area: 12px to the left (the page gutter is 16px) and 4px to the
+// right, so it stops 8px short of the logo's own 8px area across the 12px gap.
+const GO_BACK_HIT_CLASSNAME = 'pointer-coarse:after:-left-3 pointer-coarse:after:-right-1';
+const GO_BACK_ICON_ONLY_CLASSNAME = `flex min-[400px]:hidden ${GO_BACK_HIT_CLASSNAME}`;
+const GO_BACK_LABELED_CLASSNAME = `hidden min-[400px]:flex ${GO_BACK_HIT_CLASSNAME}`;
 const DOCS_VISIBLE_CLASSNAME_DEFAULT = 'hidden min-[320px]:flex';
 const DOCS_VISIBLE_CLASSNAME_COMPACT = 'hidden min-[440px]:flex';
 const CREATE_PILL_ICON_CLASSNAME = 'min-[375px]:hidden';
@@ -1026,6 +1029,7 @@ function SiteNav({
 }: SiteNavProps) {
   const LinkComponent = useLinkComponent();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [backAnimating, setBackAnimating] = useState(false);
   // Gates the action-cluster hover flourishes below (Search tilt,
   // Notifications lift, Docs red/fill crossfade) — reduced-motion users get
   // the plain background/text hover transitions only.
@@ -1131,7 +1135,11 @@ function SiteNav({
                   },
                 },
               }}
-              style={{ overflow: 'hidden' }}
+              // The window only clips while it animates; at rest it would cut the
+              // Go-back hit area off at the button's own edge.
+              onAnimationStart={() => setBackAnimating(true)}
+              onAnimationComplete={() => setBackAnimating(false)}
+              style={{ overflow: backAnimating ? 'hidden' : 'visible' }}
               className="shrink-0"
             >
               <div className="flex items-center" style={{ width: 'max-content' }}>
@@ -1774,7 +1782,7 @@ function SiteNav({
                 // touch target instead of a bare text sliver next to the
                 // boxed Sign Up button. Reverts to the original zero-padding
                 // text link on desktop (sm:py-0) — desktop is unchanged.
-                className="py-2.5 sm:py-0 pointer-coarse:min-h-11 pointer-coarse:px-2 text-[12px] leading-[18px] tracking-[-0.36px] text-grey-500 transition-colors hover:text-white/80 cursor-pointer"
+                className="relative py-2.5 sm:py-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-[3px] sm:pointer-coarse:after:-inset-y-[13px] pointer-coarse:after:content-[''] text-[12px] leading-[18px] tracking-[-0.36px] text-grey-500 transition-colors hover:text-white/80 cursor-pointer"
               >
                 Log in
               </button>
@@ -1782,7 +1790,7 @@ function SiteNav({
             {signUpHref && (
               <LinkComponent
                 href={signUpHref}
-                className="flex items-center justify-center rounded-none bg-red-100 px-4 py-2.5 pointer-coarse:min-h-11 text-xs font-medium text-white transition-colors hover:bg-red-300 active:bg-red-300"
+                className="relative flex items-center justify-center rounded-none bg-red-100 px-4 py-2.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] text-xs font-medium text-white transition-colors hover:bg-red-300 active:bg-red-300"
               >
                 Sign Up
               </LinkComponent>

@@ -123,7 +123,9 @@ function ThoughtOverflowMenu({
         aria-label="More actions"
         data-slot="thought-overflow-menu-trigger"
         className={cn(
-          'inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-red-100/40',
+          'relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-red-100/40',
+          // Touch: 44px hit area, 8px beyond the 28px circle on every side.
+          'pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-[""]',
           triggerClasses,
           className
         )}
