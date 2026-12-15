@@ -5,6 +5,23 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.125.0]
+
+Match page option B shell and the Player of the Match band (Figma 2316:11627,
+2316:12120).
+
+- `MatchShell` is one main column plus a 227px rail docked from `lg`. The aside is
+  hidden below `lg` (never stacked) and not rendered when empty. `columns` is
+  deprecated; both values render the same layout.
+- `MatchAdRail`: the last slot is sticky (`lg:top-6`) and the rail stretches.
+- `MatchAdSlot` takes `children` and `variant` (`rail` | `inline`). With children
+  there is no "AD" label, `role="complementary"` and
+  `aria-label="From Breaking the Lines"`.
+- New `MatchInlineSlot` (`lg:hidden`) and `MatchHousePromo` (rail and inline
+  layouts, 44px action).
+- New `PlayerOfTheMatchBand`. `PotmEyebrow` is now Gab's white 14px eyebrow with
+  no uppercase or tracking.
+
 ## [0.124.0]
 
 TeamStatsComparison follows Gab's frame 2177:9289: r4, white/5 border, grey-200,

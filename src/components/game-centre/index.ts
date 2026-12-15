@@ -103,12 +103,22 @@ export type {
   MatchTimelineStackProps,
 } from './match-strip';
 
-export { MatchShell, MatchAdRail, MatchAdSlot, MatchRecapStrip } from './match-shell';
+export {
+  MatchShell,
+  MatchAdRail,
+  MatchAdSlot,
+  MatchInlineSlot,
+  MatchHousePromo,
+  MatchRecapStrip,
+} from './match-shell';
 export type {
   MatchShellProps,
   MatchShellColumns,
   MatchAdRailProps,
   MatchAdSlotProps,
+  MatchInlineSlotProps,
+  MatchHousePromoProps,
+  MatchHousePromoAction,
   MatchRecapStripProps,
   MatchRecapSide,
 } from './match-shell';
@@ -126,6 +136,9 @@ export type {
 
 export { PlayerOfTheMatchCard } from './player-of-the-match-card';
 export type { PlayerOfTheMatchCardProps } from './player-of-the-match-card';
+
+export { PlayerOfTheMatchBand } from './player-of-the-match-band';
+export type { PlayerOfTheMatchBandProps, PlayerOfTheMatchFact } from './player-of-the-match-band';
 
 export { MatchScorersStrip } from './match-scorers-strip';
 export type { MatchScorersStripProps, MatchScorersSide, MatchScorer } from './match-scorers-strip';

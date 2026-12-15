@@ -56,8 +56,8 @@ export interface PlayerOfTheMatchCardProps {
   /** Fallback override (used when empty). Defaults to `POTM_NOT_REPORTED`. */
   fallbackReason?: FallbackReason;
   /**
-   * Whether to render the inner "PLAYER OF THE MATCH" eyebrow (star icon +
-   * uppercase label). Defaults to `true` — back-compat with hosts that
+   * Whether to render the inner "Player of the Match" eyebrow (star icon +
+   * label). Defaults to `true` — back-compat with hosts that
    * embed the card without an external heading. Set to `false` when an
    * external SectionHeading already announces the section (e.g. the Match
    * Centre Game Day Timeline sub-tab) to avoid duplicating the label.
@@ -209,13 +209,14 @@ export function PlayerOfTheMatchCard({
   );
 }
 
-function PotmEyebrow() {
+/** Gab's eyebrow (Figma 2316:11627): Star 16 + sentence-style label, white. */
+export function PotmEyebrow({ slot = 'player-of-the-match-card-eyebrow' }: { slot?: string }) {
   return (
     <header
-      data-slot="player-of-the-match-card-eyebrow"
-      className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] text-[var(--color-red-100)] uppercase"
+      data-slot={slot}
+      className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-white"
     >
-      <Star weight="fill" aria-hidden="true" className="size-3.5" />
+      <Star weight="fill" aria-hidden="true" className="size-4" />
       <span>Player of the Match</span>
     </header>
   );
