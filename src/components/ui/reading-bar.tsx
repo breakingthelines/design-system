@@ -89,6 +89,12 @@ export function formatReadingBarTime(seconds: number): string {
 const HIT =
   'touch-manipulation relative pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:w-[calc(100%+8px)] pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-[""]';
 
+/**
+ * The three player controls sit 8px apart, so overlapping ::after areas would
+ * steal each other's taps. On touch they become real, adjacent boxes instead.
+ */
+const CLUSTER_HIT = 'touch-manipulation pointer-coarse:min-h-11 pointer-coarse:min-w-9';
+
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 const LABEL_TEXT = 'text-xs leading-[18px] tracking-[-0.03em]';
@@ -215,13 +221,17 @@ function ReadyPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: 'r
         duration={player.duration}
         onSeek={player.onSeek}
       />
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 pointer-coarse:gap-0">
         <button
           type="button"
           data-slot="reading-bar-back"
           aria-label="Rewind 15 seconds"
           onClick={() => player.onSkip(-15)}
-          className={cn('inline-flex shrink-0 items-center justify-center text-white', HIT, FOCUS)}
+          className={cn(
+            'inline-flex shrink-0 items-center justify-center text-white',
+            CLUSTER_HIT,
+            FOCUS
+          )}
         >
           <ClockCounterClockwise className="size-3.5" aria-hidden="true" />
         </button>
@@ -232,7 +242,7 @@ function ReadyPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: 'r
           onClick={player.onCycleSpeed}
           className={cn(
             'inline-flex shrink-0 items-center justify-center text-[10px] leading-[18px] font-semibold tracking-[-0.03em] text-white tabular-nums',
-            HIT,
+            CLUSTER_HIT,
             FOCUS
           )}
         >
@@ -243,7 +253,11 @@ function ReadyPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: 'r
           data-slot="reading-bar-forward"
           aria-label="Forward 15 seconds"
           onClick={() => player.onSkip(15)}
-          className={cn('inline-flex shrink-0 items-center justify-center text-white', HIT, FOCUS)}
+          className={cn(
+            'inline-flex shrink-0 items-center justify-center text-white',
+            CLUSTER_HIT,
+            FOCUS
+          )}
         >
           <ClockClockwise className="size-3.5" aria-hidden="true" />
         </button>
@@ -264,12 +278,14 @@ function LockedPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: '
     >
       <Lock className="size-3.5 shrink-0 text-white" aria-hidden="true" />
       <span className={cn(LABEL_TEXT, 'text-white')}>Listen to this article</span>
-      <span
-        data-slot="reading-bar-locked-length"
-        className={cn(LABEL_TEXT, 'text-[var(--color-entity-muted)] tabular-nums')}
-      >
-        {formatReadingBarTime(player.durationSeconds)}
-      </span>
+      {player.durationSeconds > 0 ? (
+        <span
+          data-slot="reading-bar-locked-length"
+          className={cn(LABEL_TEXT, 'text-[var(--color-entity-muted)] tabular-nums')}
+        >
+          {formatReadingBarTime(player.durationSeconds)}
+        </span>
+      ) : null}
       <Badge variant="tintedBrand">Pro</Badge>
     </button>
   );
