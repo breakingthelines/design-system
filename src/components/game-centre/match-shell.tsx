@@ -208,10 +208,24 @@ export function MatchHousePromo({
     title || body ? (
       <div className="flex min-w-0 flex-col gap-1">
         {title ? (
-          <p className="text-[14px] font-semibold tracking-tight text-white">{title}</p>
+          <p
+            className={cn(
+              'font-semibold tracking-tight text-white',
+              inline ? 'text-[14px]' : 'text-[16px]'
+            )}
+          >
+            {title}
+          </p>
         ) : null}
         {body ? (
-          <p className="text-[12px] leading-[18px] tracking-tight text-[var(--color-grey-500)]">
+          <p
+            className={cn(
+              'tracking-tight',
+              inline
+                ? 'text-[12px] leading-[18px] text-[var(--color-grey-500)]'
+                : 'text-[14px] leading-[20px] text-[var(--color-entity-soft)]'
+            )}
+          >
             {body}
           </p>
         ) : null}
@@ -223,6 +237,9 @@ export function MatchHousePromo({
       data-layout={layout}
       className={cn(
         'flex h-full flex-col gap-4 p-5',
+        // A rail slot is taller than its content: the group sits centred, so
+        // the slot has no dead band between the text and the action.
+        !inline && 'justify-center',
         inline && 'sm:flex-row sm:items-center sm:gap-5',
         className
       )}
@@ -230,9 +247,8 @@ export function MatchHousePromo({
       {visual ? (
         <div className={cn('flex shrink-0 items-center', !inline && 'justify-start')}>{visual}</div>
       ) : null}
-      {text ? <div className={cn(inline && 'sm:flex-1', !inline && 'flex-1')}>{text}</div> : null}
+      {text ? <div className={cn(inline && 'sm:flex-1')}>{text}</div> : null}
       {!text && inline ? <div className="hidden sm:block sm:flex-1" /> : null}
-      {!text && !inline ? <div className="flex-1" /> : null}
       {control}
     </div>
   );
