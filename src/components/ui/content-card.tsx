@@ -218,7 +218,8 @@ function ContentCard({
 
   /* ── MINI card (Figma Arena 3395:25575) ───────────
    * A 108px thumbnail, a two-line 14px title and a 12px avatar byline in a
-   * card with 8px padding. No engagement bar. The whole card is the link and
+   * card with 8px padding, with the read time at the right of the byline when
+   * the item has one. No engagement bar. The whole card is the link and
    * it fills its parent's height, so a column of them can share a column. */
   if (isMini) {
     return (
@@ -258,6 +259,11 @@ function ContentCard({
             <span className="min-w-0 truncate text-xs leading-[18px] tracking-[-0.36px] text-[#ccc4c4]">
               {item.author.name}
             </span>
+            {item.readTime ? (
+              <span className="ml-auto shrink-0 pl-2 text-xs leading-[18px] tracking-[-0.36px] text-[#ccc4c4]">
+                {item.readTime}
+              </span>
+            ) : null}
           </div>
         </div>
         {href ? (

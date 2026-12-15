@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.146.0]
+
+`ContentCard variant="mini"` shows `item.readTime` at the right of the byline (Figma 720:15002). Nothing changes for items without a read time.
+
 ## [0.145.0]
 
 Touch targets are a transparent hit area, not a bigger control. Since 0.137.0 several controls grew on a coarse pointer (Button, profile tabs, footer links and socials, Log in and Sign Up, the entity panel action, the tabbed-page text tabs, the filter-bar clear button, the hero-card dots); each is back to its drawn size, padding and position, and gets a `pointer-coarse:after` area of at least 44px instead.
