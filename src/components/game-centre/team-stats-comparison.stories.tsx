@@ -17,14 +17,19 @@ const meta = preview.meta({
 const rows: readonly TeamStatRow[] = [
   { label: 'Possession %', home: 54.2, away: 45.8, format: 'percent' },
   { label: 'Shots', home: 13, away: 9 },
-  { label: 'Shots on Target', home: 2, away: 8 },
-  { label: 'Open-Play xT', home: 3.7, away: 5.7, format: 'decimal' },
-  { label: 'Pass Completion %', home: 83.9, away: 88.2, format: 'percent' },
-  { label: 'Progressive Passes', home: 28, away: 42 },
-  { label: 'Progressive Carries', home: 15, away: 28 },
-  { label: 'Take-Ons (Won/Att)', home: 6, away: 15, homeText: '6/16', awayText: '15/24' },
-  { label: 'Box Entries', home: 6, away: 12 },
-  { label: 'Defensive Actions', home: 53, away: 40 },
+  { label: 'Shots on target', home: 2, away: 8 },
+  { label: 'Pass completion %', home: 83.9, away: 88.2, format: 'percent' },
+  { label: 'Take-ons (won/att)', home: 6, away: 15, homeText: '6/16', awayText: '15/24' },
+  { label: 'Tackles', home: 14, away: 11 },
+  { label: 'Interceptions', home: 7, away: 9 },
+  { label: 'Blocks', home: 5, away: 3 },
+];
+
+const moreRows: readonly TeamStatRow[] = [
+  { label: 'xG', home: 1.2, away: 2.4, format: 'decimal' },
+  { label: 'Corners', home: 4, away: 7 },
+  { label: 'Fouls', home: 11, away: 9 },
+  { label: 'Yellow cards', home: 2, away: 1 },
 ];
 
 export const Default = meta.story({
@@ -99,6 +104,23 @@ export const Loading = meta.story({
   },
   render: (args) => (
     <div className="w-[480px]">
+      <TeamStatsComparison {...args} />
+    </div>
+  ),
+});
+
+export const WithSections = meta.story({
+  name: 'Sections inside a panel (bare)',
+  args: {
+    homeName: 'Arsenal',
+    awayName: 'Chelsea',
+    rows,
+    sections: [{ title: 'More', rows: moreRows }],
+    bare: true,
+    state: 'ready',
+  },
+  render: (args) => (
+    <div className="w-[901px] rounded-[4px] border border-white/5 bg-[var(--color-grey-200)] p-5">
       <TeamStatsComparison {...args} />
     </div>
   ),

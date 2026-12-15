@@ -5,6 +5,14 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.124.0]
+
+TeamStatsComparison follows Gab's frame 2177:9289: r4, white/5 border, grey-200,
+p16, gap 24. The legend lists both names on the left (8px dot, 16px semibold).
+Rows are a 16px semibold value, a 12px white label and a 2px split line, red
+for the home share and #0091EB for the away share. New `bare` prop drops the
+card chrome, new `sections` prop renders titled groups under one legend.
+
 ## [0.122.0]
 
 Colour tokens `--color-entity-muted` (#a29e9e), `--color-entity-soft`

@@ -121,6 +121,7 @@ export type {
   TeamStatsComparisonProps,
   TeamStatRow,
   TeamStatFormat,
+  TeamStatsSection,
 } from './team-stats-comparison';
 
 export { PlayerOfTheMatchCard } from './player-of-the-match-card';
