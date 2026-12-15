@@ -126,7 +126,7 @@ function GifPicker({
           placeholder="Search GIFs…"
           className={cn(
             'w-full rounded-[4px] border border-grey-300 bg-grey-100 py-1.5 pl-8 pr-3',
-            'text-sm text-foreground caret-red-100 outline-none',
+            'text-sm pointer-coarse:text-base text-foreground caret-red-100 outline-none',
             'placeholder:text-white/30',
             'transition-colors focus:border-red-100/40'
           )}

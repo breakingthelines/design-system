@@ -1291,7 +1291,7 @@ function SiteNav({
             type="button"
             aria-label="Search"
             onClick={onSearchClick}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
+            className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-[''] flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
           >
             {/* A little tilt-and-grow on hover — reads as the glass glancing
                 to search, not just a static swap to white. */}
@@ -1416,7 +1416,7 @@ function SiteNav({
                       <button
                         type="button"
                         aria-label="Notifications"
-                        className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
+                        className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']"
                       />
                     }
                   >
@@ -1442,7 +1442,7 @@ function SiteNav({
                   type="button"
                   aria-label="Notifications"
                   onClick={onNotificationsClick}
-                  className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
+                  className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']"
                 >
                   <IconPop hover={{ scale: 1.15, y: -2 }} reduceMotion={reduceMotion}>
                     <NotificationIcon className="size-[14px]" />
@@ -1740,7 +1740,7 @@ function SiteNav({
                 type="button"
                 aria-label="Search"
                 onClick={onSearchClick}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white sm:hidden"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-[''] flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white sm:hidden"
               >
                 <SearchIcon className="size-[14px]" />
               </button>
@@ -1795,7 +1795,7 @@ function SiteNav({
                 <button
                   type="button"
                   aria-label="Menu"
-                  className="flex items-center justify-center text-white/80 transition-colors hover:text-white cursor-pointer"
+                  className="relative flex items-center justify-center text-white/80 transition-colors hover:text-white cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']"
                 />
               }
             >

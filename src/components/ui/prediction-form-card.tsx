@@ -277,7 +277,7 @@ function ScoreInput({ slot, value, onChange, disabled }: ScoreInputProps) {
         aria-label={`Exact score, ${slot}`}
         className={cn(
           'h-9 w-full border border-white/15 bg-transparent px-2 text-center',
-          'font-mono text-sm font-semibold tabular-nums text-white',
+          'font-mono text-sm pointer-coarse:text-base font-semibold tabular-nums text-white',
           'focus-visible:outline-none focus-visible:border-[var(--color-red-100)]',
           'disabled:opacity-60 disabled:cursor-not-allowed'
         )}

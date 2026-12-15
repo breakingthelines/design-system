@@ -84,7 +84,7 @@ function EngagementBar({ className, variant, actions, ...props }: EngagementBarP
             whileTap={motionTokens.presets.engagementAction.tap}
             transition={motionTokens.spring.snappy}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-1 transition-colors select-none',
+              'relative inline-flex cursor-pointer items-center gap-1 transition-colors select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-[""]',
               isActive && isLike
                 ? 'text-red-100'
                 : isActive
@@ -93,7 +93,7 @@ function EngagementBar({ className, variant, actions, ...props }: EngagementBarP
                     // art where `text-muted-foreground` fell close enough to the
                     // background to read as disabled. Hover still lifts to full
                     // white from a slight step down.
-                    'text-white/90 hover:text-white'
+                    'text-white/90 hover:text-white active:text-white'
             )}
             onClick={(event) => action.onClick?.(event)}
             aria-label={labelMap[action.type]}

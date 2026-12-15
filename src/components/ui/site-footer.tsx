@@ -84,7 +84,24 @@ function FooterNavItem({ link }: { link: FooterLink }) {
   const closeTimer = React.useRef<ReturnType<typeof setTimeout>>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
   const menuId = React.useId();
+
+  // The popover is centred on its trigger. At phone widths a trigger near an
+  // edge pushes it past the viewport (a sideways scroll at 360), so nudge it
+  // back inside an 8px margin whenever it opens.
+  React.useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!open || !panel) return;
+    panel.style.marginLeft = '0px';
+    const { left, right } = panel.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const margin = 8;
+    let dx = 0;
+    if (left < margin) dx = margin - left;
+    else if (right > width - margin) dx = width - margin - right;
+    panel.style.marginLeft = `${Math.round(dx)}px`;
+  }, [open]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -115,7 +132,7 @@ function FooterNavItem({ link }: { link: FooterLink }) {
     return (
       <LinkComponent
         href={link.href}
-        className="inline-flex cursor-pointer items-center text-xs leading-4 text-muted-text transition-colors hover:text-white"
+        className="inline-flex cursor-pointer items-center text-xs leading-4 text-muted-text transition-colors hover:text-white pointer-coarse:min-h-11"
       >
         {link.label}
       </LinkComponent>
@@ -147,7 +164,7 @@ function FooterNavItem({ link }: { link: FooterLink }) {
         // has a click count of 1 or more.
         onClick={(e) => dispatch(e.detail === 0 ? 'toggle' : 'click')}
         className={cn(
-          'inline-flex cursor-pointer items-center gap-1 text-xs leading-4 transition-colors',
+          'inline-flex cursor-pointer items-center gap-1 text-xs leading-4 transition-colors pointer-coarse:min-h-11',
           open ? 'text-white' : 'text-muted-text hover:text-white'
         )}
         aria-expanded={open}
@@ -166,6 +183,7 @@ function FooterNavItem({ link }: { link: FooterLink }) {
       {/* Popover — opens upward from footer */}
       <div
         id={menuId}
+        ref={panelRef}
         className={cn(
           'absolute bottom-full left-1/2 z-50 mb-3 -translate-x-1/2',
           'pointer-events-none invisible opacity-0 translate-y-2',
@@ -181,7 +199,7 @@ function FooterNavItem({ link }: { link: FooterLink }) {
                 key={child.href}
                 href={child.href}
                 onClick={() => dispatch('dismiss')}
-                className="block rounded-[4px] px-4 py-2.5 text-xs text-muted-text transition-colors hover:bg-white/5 hover:text-white"
+                className="flex min-h-9 items-center rounded-[4px] px-4 py-2.5 text-xs text-muted-text transition-colors hover:bg-white/5 hover:text-white active:bg-white/10 active:text-white pointer-coarse:min-h-11"
               >
                 {child.label}
               </LinkComponent>
@@ -246,14 +264,14 @@ function SiteFooter({
           <div className="flex flex-col gap-[13px] text-sm font-medium">
             <a
               href={`mailto:${email}`}
-              className="cursor-pointer hover:text-red-100 transition-colors"
+              className="inline-flex cursor-pointer items-center transition-colors hover:text-red-100 pointer-coarse:min-h-11"
             >
               {email}
             </a>
             {phone && <p>{phone}</p>}
           </div>
           {socials && socials.length > 0 && (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 pointer-coarse:gap-1">
               {socials.map((social) => {
                 const Icon = socialIcons[social.platform];
                 return (
@@ -263,7 +281,7 @@ function SiteFooter({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.platform}
-                    className="text-white/40 transition-colors hover:text-white"
+                    className="inline-flex items-center justify-center text-white/40 transition-colors hover:text-white active:text-white pointer-coarse:size-11"
                   >
                     <Icon weight="regular" className="size-5" />
                   </a>
@@ -285,7 +303,7 @@ function SiteFooter({
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-white/40 transition-colors hover:text-white/70"
+                    className="inline-flex items-center text-xs text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:min-h-11"
                   >
                     {link.label}
                   </a>
@@ -293,7 +311,7 @@ function SiteFooter({
                   <LinkComponent
                     key={link.href}
                     href={link.href}
-                    className="text-xs text-white/40 transition-colors hover:text-white/70"
+                    className="inline-flex items-center text-xs text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:min-h-11"
                   >
                     {link.label}
                   </LinkComponent>
