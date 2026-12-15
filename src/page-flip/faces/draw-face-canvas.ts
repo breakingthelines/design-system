@@ -10,11 +10,13 @@ import {
   FACE_ASPECT,
   FACE_COLORS as C,
   headingFamily,
+  clampQuoteText,
   type CoverTransform,
   type FaceImage,
   type FaceSpec,
   type HeadingFont,
 } from './face-spec';
+import { quoteSizeCqw } from './face-layout';
 import { whitenLogo } from './whiten-logo';
 
 /** Texture resolution. 1024×1368 (page aspect) reads crisp with anisotropy. */
@@ -368,6 +370,41 @@ function eyebrow(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   withTracking(ctx, '3px', () => ctx.fillText(text.toUpperCase(), x, y));
 }
 
+function drawQuoteBody(
+  ctx: CanvasRenderingContext2D,
+  body: Extract<Extract<FaceSpec, { kind: 'content' }>['body'], { type: 'quote' }>,
+  o: DrawFaceOptions,
+  top: number
+) {
+  const text = clampQuoteText(body.text);
+  const size = Math.round((quoteSizeCqw(text) / 100) * FACE_W);
+  const lineH = Math.round(size * 1.14);
+  const maxW = FACE_W - PAD * 2;
+  font(ctx, 700, size, headingFamily(o.headingFont));
+  const lines = wrapLines(ctx, text, maxW);
+  const r = 42;
+  const authorH = r * 2;
+  const gap = 52;
+  const blockH = lines.length * lineH + gap + authorH;
+  const y0 = Math.max(top, (top + FACE_H - PAD - blockH) / 2);
+  ctx.fillStyle = C.white;
+  font(ctx, 700, size, headingFamily(o.headingFont));
+  const end = drawWrapped(ctx, text, PAD, y0, maxW, lineH);
+  const cy = end + gap - 12 + r;
+  const media: FaceImage = body.avatar ?? { url: null, monogram: body.authorName.slice(0, 1) };
+  drawCircleMedia(ctx, { ...media, fit: 'cover' }, o.images, PAD + r, cy, r);
+  const tx = PAD + r * 2 + 24;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.white;
+  font(ctx, 700, 34, BODY_FAMILY);
+  ctx.fillText(truncate(ctx, body.authorName, FACE_W - PAD - tx), tx, cy - 4);
+  ctx.fillStyle = C.grey500;
+  font(ctx, 500, 27, BODY_FAMILY);
+  const sub = `@${body.handle}${body.date ? ` \u00b7 ${body.date}` : ''}`;
+  ctx.fillText(truncate(ctx, sub, FACE_W - PAD - tx), tx, cy + 32);
+}
+
 function drawContentFace(
   ctx: CanvasRenderingContext2D,
   spec: Extract<FaceSpec, { kind: 'content' }>,
@@ -385,7 +422,9 @@ function drawContentFace(
   }
   y += 48;
 
-  if (spec.body.type === 'list') {
+  if (spec.body.type === 'quote') {
+    drawQuoteBody(ctx, spec.body, o, y);
+  } else if (spec.body.type === 'list') {
     const items = spec.body.items.slice(0, 6);
     const r = 44;
     const rowH = Math.min(132, (FACE_H - y - PAD - 40) / Math.max(items.length, 1));

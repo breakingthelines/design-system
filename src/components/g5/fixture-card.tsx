@@ -22,21 +22,37 @@ export interface FixtureCardProps {
   variant?: 'compact' | 'full';
   /** Optional click target. The card itself becomes a button when provided. */
   onClick?: () => void;
+  /**
+   * Optional footer action, drawn at the card's bottom right opposite the venue
+   * (a DS `Button size="sm"`, e.g. Predict on an upcoming fixture, Grade on a
+   * played one). With no action the card is unchanged. When `onClick` is also
+   * set the card is not a `<button>` (a button cannot hold a button): a stretched
+   * button sits behind the action and opens the same `onClick`.
+   */
+  action?: React.ReactNode;
   className?: string;
 }
 
-export function FixtureCard({ data, variant = 'compact', onClick, className }: FixtureCardProps) {
+export function FixtureCard({
+  data,
+  variant = 'compact',
+  onClick,
+  action,
+  className,
+}: FixtureCardProps) {
   const status: G5FixtureStatus = data.status ?? 'scheduled';
   const isProvisional = (data.fallbackReasons?.length ?? 0) > 0;
   const isInteractive = Boolean(onClick);
 
-  const Element = isInteractive ? 'button' : 'article';
-  const interactiveProps = isInteractive
-    ? ({
-        type: 'button' as const,
-        onClick,
-      } satisfies React.ButtonHTMLAttributes<HTMLButtonElement>)
-    : null;
+  const hasAction = action != null && action !== false;
+  const Element = isInteractive && !hasAction ? 'button' : 'article';
+  const interactiveProps =
+    isInteractive && !hasAction
+      ? ({
+          type: 'button' as const,
+          onClick,
+        } satisfies React.ButtonHTMLAttributes<HTMLButtonElement>)
+      : null;
 
   return (
     <Element
@@ -56,6 +72,15 @@ export function FixtureCard({ data, variant = 'compact', onClick, className }: F
         className
       )}
     >
+      {isInteractive && hasAction ? (
+        <button
+          type="button"
+          data-slot="fixture-open"
+          aria-label={`${data.home.label} v ${data.away.label}`}
+          onClick={onClick}
+          className="absolute inset-0 z-0 cursor-pointer rounded-[8px] focus-visible:outline-2 focus-visible:outline-[var(--color-red-100)]"
+        />
+      ) : null}
       <FixtureEyebrow data={data} status={status} />
 
       <div className="mt-3 flex items-center gap-3">
@@ -74,14 +99,17 @@ export function FixtureCard({ data, variant = 'compact', onClick, className }: F
         />
       </div>
 
-      {variant === 'full' && (data.venueLabel || isProvisional) ? (
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-[var(--color-grey-500)]">
-          {data.venueLabel ? (
+      {(variant === 'full' && (data.venueLabel || isProvisional)) || hasAction ? (
+        <div
+          data-slot="fixture-footer"
+          className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-[var(--color-grey-500)]"
+        >
+          {variant === 'full' && data.venueLabel ? (
             <span data-slot="fixture-venue" className="tracking-[0.04em] uppercase">
               {data.venueLabel}
             </span>
           ) : null}
-          {isProvisional ? (
+          {variant === 'full' && isProvisional ? (
             <span
               data-slot="fixture-provisional"
               className={cn(
@@ -93,6 +121,11 @@ export function FixtureCard({ data, variant = 'compact', onClick, className }: F
               <span aria-hidden="true" className="size-1 rounded-full bg-[var(--color-red-100)]" />
               Provisional
             </span>
+          ) : null}
+          {hasAction ? (
+            <div data-slot="fixture-action" className="relative z-10 ml-auto">
+              {action}
+            </div>
           ) : null}
         </div>
       ) : null}

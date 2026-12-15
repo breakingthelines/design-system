@@ -1,4 +1,5 @@
 import preview from '#.storybook/preview';
+import { Button } from './button';
 import { CreatorCard, type CreatorCardItem } from './creator-card';
 
 const meta = preview.meta({
@@ -66,6 +67,38 @@ export const Watchlist = meta.story({
       {Array.from({ length: 6 }, (_, i) => (
         <CreatorCard key={i} item={{ ...zach, id: `u_${i}`, rank: i + 1 }} />
       ))}
+    </div>
+  ),
+});
+
+export const WithFollowAction = meta.story({
+  name: 'Action (Follow / Following) + meta',
+  render: () => (
+    <div className="flex w-[400px] flex-col gap-3">
+      <CreatorCard
+        item={{ ...zach, meta: '@zachlowy · 304 followers' }}
+        action={
+          <Button size="sm" variant="outline">
+            Follow
+          </Button>
+        }
+      />
+      <CreatorCard
+        item={{ ...newcomer, verified: true, meta: '@btl · Squad · 587 followers' }}
+        action={
+          <Button size="sm" variant="secondary">
+            Following
+          </Button>
+        }
+      />
+      <CreatorCard
+        item={{ ...newcomer, verified: true, meta: undefined }}
+        action={
+          <Button size="sm" variant="outline">
+            Follow
+          </Button>
+        }
+      />
     </div>
   ),
 });

@@ -1,4 +1,5 @@
 import preview from '#.storybook/preview';
+import { Button } from '#/components/ui/button';
 import { FixtureCard } from './fixture-card';
 import {
   fixtureFinishedLivCity,
@@ -69,6 +70,30 @@ export const InteractiveRow = meta.story({
       <FixtureCard data={fixtureScheduledArsVMun} variant="compact" onClick={() => undefined} />
       <FixtureCard data={fixtureLiveMadridDerby} variant="compact" onClick={() => undefined} />
       <FixtureCard data={fixtureFinishedLivCity} variant="compact" onClick={() => undefined} />
+    </div>
+  ),
+});
+
+export const WithAction = meta.story({
+  name: 'Action (Predict / Grade)',
+  render: () => (
+    <div className="grid w-[760px] grid-cols-2 gap-3">
+      <FixtureCard
+        data={fixtureScheduledArsVMun}
+        variant="full"
+        onClick={() => undefined}
+        action={<Button size="sm">Predict</Button>}
+      />
+      <FixtureCard
+        data={fixtureFinishedLivCity}
+        variant="full"
+        onClick={() => undefined}
+        action={
+          <Button size="sm" variant="outline">
+            Grade
+          </Button>
+        }
+      />
     </div>
   ),
 });

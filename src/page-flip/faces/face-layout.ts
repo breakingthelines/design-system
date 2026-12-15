@@ -31,3 +31,18 @@ export function statSizeCqw(big: string, unit?: string): number {
   const byTotal = (FACE_TEXT_WIDTH_CQW * 2.4) / (Math.max(text.length, 1) * GLYPH_EM);
   return Math.max(STAT_MIN_CQW, Math.min(STAT_MAX_CQW, byWord, byTotal));
 }
+
+/** Largest / smallest the quote text gets, in cqw. */
+export const QUOTE_MAX_CQW = 7.4;
+export const QUOTE_MIN_CQW = 4.6;
+
+/**
+ * Font size (cqw) for the quote text. Short Thoughts read big, a 200 character
+ * one steps down so it stays within about nine lines of the text width.
+ */
+export function quoteSizeCqw(text: string): number {
+  const n = Math.max(text.length, 1);
+  // Lines needed at size s: n * GLYPH_EM * s / width; keep it under ~7 lines of the safe height.
+  const bySpace = Math.sqrt((FACE_TEXT_WIDTH_CQW * 46) / (n * GLYPH_EM * 1.15));
+  return Math.max(QUOTE_MIN_CQW, Math.min(QUOTE_MAX_CQW, bySpace));
+}

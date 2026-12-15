@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.0]
+
+`FixtureCard` takes an optional `action` (drawn bottom right in the card footer, for Predict and Grade buttons), `CreatorCard` takes an optional `action` (Follow and Following, which turns the card into a compact row) and `item.meta` (a muted line such as "@btl · Squad · 587 followers"), and the page-flip content face has a new `quote` body (Thought text, author, handle, avatar, date) for the first Thought page. Nothing changes when the new props are not passed.
+
 ## [0.148.0]
 
 Issue #1 faces and reader for First Touch: an odd face count no longer leaves a blank page before the back cover (a filler page keeps the back cover outside), face type is sized in container units so long words never break mid-word, a 9% safe area on every face, a page tone for inner pages, and the book is framed square-on and centred.

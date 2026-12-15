@@ -114,3 +114,25 @@ describe('FixtureCard accent + crest fallback', () => {
     expect(hasSlot(markup, 'fixture-crest')).toBe(true);
   });
 });
+
+describe('FixtureCard action slot', () => {
+  it('is unchanged without an action', () => {
+    const markup = render(<FixtureCard data={fixtureScheduledArsVMun} variant="compact" />);
+    expect(hasSlot(markup, 'fixture-action')).toBe(false);
+    expect(hasSlot(markup, 'fixture-footer')).toBe(false);
+  });
+
+  it('renders the action in the footer, and keeps a clickable card a non-button', () => {
+    const markup = render(
+      <FixtureCard
+        data={fixtureScheduledArsVMun}
+        variant="full"
+        onClick={() => undefined}
+        action={<span>Predict</span>}
+      />
+    );
+    expect(slotText(markup, 'fixture-action')).toBe('Predict');
+    expect(hasSlot(markup, 'fixture-open')).toBe(true);
+    expect(markup.startsWith('<article')).toBe(true);
+  });
+});
