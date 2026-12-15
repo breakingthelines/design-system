@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
+import { ArrowUpRight } from '@phosphor-icons/react';
 import { cn } from '#/lib/utils';
 import { resolveSocialLinkType, socialLinkIcon, type SocialLinkType } from '#/lib/social-links';
 import { Button } from '#/components/ui/button';
@@ -294,12 +295,13 @@ function ProfileHero({
                   target="_blank"
                   rel={partner.paid ? 'sponsored noopener' : 'nofollow noopener noreferrer'}
                   data-slot="profile-hero-partner-link"
-                  className="w-fit text-sm text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
+                  className="inline-flex w-fit items-center gap-1 text-sm text-foreground/70 transition-colors hover:text-foreground"
                 >
-                  {partner.name} ↗
+                  {partner.name}
+                  <ArrowUpRight weight="regular" className="size-3.5" aria-hidden="true" />
                 </a>
               ) : (
-                <p data-slot="profile-hero-partner-link" className="text-sm text-foreground">
+                <p data-slot="profile-hero-partner-link" className="text-sm text-foreground/70">
                   {partner.name}
                 </p>
               ))}
