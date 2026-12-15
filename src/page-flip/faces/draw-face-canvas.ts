@@ -271,11 +271,11 @@ function drawLogoGrid(
 }
 
 function paintBase(ctx: CanvasRenderingContext2D, doodle?: HTMLImageElement | null) {
-  ctx.fillStyle = C.ink;
+  ctx.fillStyle = C.page;
   ctx.fillRect(0, 0, FACE_W, FACE_H);
   // Subtle top vignette for depth.
   const g = ctx.createRadialGradient(FACE_W / 2, -FACE_H * 0.1, 0, FACE_W / 2, 0, FACE_H * 1.1);
-  g.addColorStop(0, 'rgba(40,40,46,0.5)');
+  g.addColorStop(0, 'rgba(70,70,76,0.45)');
   g.addColorStop(0.7, 'rgba(0,0,0,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, FACE_W, FACE_H);
@@ -552,6 +552,19 @@ function truncate(ctx: CanvasRenderingContext2D, text: string, maxW: number): st
   let t = text;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
   return `${t}…`;
+}
+
+/**
+ * A plain inner page: the page tone and doodle, no copy. Used by the reader to
+ * make an odd face count even without leaving a blank leaf.
+ */
+export function drawFillerCanvas(o: Pick<DrawFaceOptions, 'doodle'>): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = FACE_W;
+  canvas.height = FACE_H;
+  const ctx = canvas.getContext('2d');
+  if (ctx) paintBase(ctx, o.doodle);
+  return canvas;
 }
 
 /**

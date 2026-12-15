@@ -1,7 +1,8 @@
 import preview from '#.storybook/preview';
 
 import { IssueReader, type IssueMeta } from './issue-reader';
-import type { FaceSpec } from '../faces/face-spec';
+import { FaceDOM } from '../faces/face-dom';
+import { FACE_ASPECT, FACE_COLORS, type FaceSpec } from '../faces/face-spec';
 
 const meta = preview.meta({
   title: 'Page Flip/Issue Reader',
@@ -125,7 +126,7 @@ const specs: FaceSpec[] = [
 ];
 
 const Stage = ({ children }: { children: React.ReactNode }) => (
-  <div style={{ width: '100vw', height: '100vh', background: '#08080a' }}>{children}</div>
+  <div style={{ width: '100vw', height: '100vh', background: FACE_COLORS.stage }}>{children}</div>
 );
 
 /** The Issue #1 reveal in the 3D book, Inter headings. */
@@ -166,6 +167,90 @@ export const Read = meta.story({
         issue={issue}
         specs={specs}
         mode="read"
+        headingFont="inter"
+        className="size-full"
+      />
+    </Stage>
+  ),
+});
+
+// Issue #1 faces that stress the layout: a short stat, a name that used to break
+// mid-word ("Como") and the closing back face.
+const stress: FaceSpec[] = [
+  specs[0],
+  specs[1],
+  {
+    kind: 'content',
+    eyebrow: 'Your first call',
+    folio: 2,
+    body: {
+      type: 'stat',
+      big: 'Como',
+      caption: 'Predicted to finish top of the group.',
+      align: 'top',
+    },
+  },
+  specs[2],
+  {
+    kind: 'content',
+    eyebrow: 'Your first call',
+    folio: 3,
+    body: { type: 'stat', big: 'Bosnia & Herzegovina', caption: 'Your pick to go through.' },
+  },
+  specs[5],
+];
+
+function FaceRow({ width }: { width: number }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 24,
+        padding: 24,
+        background: FACE_COLORS.stage,
+        minHeight: '100vh',
+      }}
+    >
+      {stress.map((spec, i) => (
+        <div
+          key={i}
+          style={{
+            width,
+            aspectRatio: String(FACE_ASPECT),
+            overflow: 'hidden',
+            borderRadius: 3,
+            boxShadow: '0 18px 50px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05)',
+          }}
+        >
+          <FaceDOM spec={spec} headingFont="inter" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Issue #1 faces on a small page (240px). Type scales with the page, never the window. */
+export const FacesSmall = meta.story({
+  render: () => <FaceRow width={240} />,
+});
+
+/** The same faces on a large page (560px). */
+export const FacesLarge = meta.story({
+  render: () => <FaceRow width={560} />,
+});
+
+/**
+ * Three faces (cover, picks, back): an odd count. The reader seats the back face
+ * as the outside of the last leaf, so the last turn never shows a blank page.
+ */
+export const OddFaceCount = meta.story({
+  render: () => (
+    <Stage>
+      <IssueReader
+        issue={issue}
+        specs={[specs[0], specs[1], specs[5]]}
+        mode="reveal"
         headingFont="inter"
         className="size-full"
       />

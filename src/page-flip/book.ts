@@ -122,3 +122,28 @@ function inRange(i: number, count: number): boolean {
 function pick(i: number, count: number): number | null {
   return inRange(i, count) ? i : null;
 }
+
+/**
+ * Pair a flat face list into physical leaves `[front, back]`.
+ *
+ * Leaf i carries faces 2i (front) and 2i+1 (back), so an odd count would leave
+ * the LAST face on the inside of the last leaf with an unprinted outside: the
+ * book would close on a blank page. To keep the final face the outer back cover
+ * an odd list gets one filler page inserted before it (never after). A lone
+ * face is a cover, so its filler goes behind it.
+ */
+export function pairIntoLeaves<T>(faces: T[], makeFiller: () => T): Array<[T, T]> {
+  const list = [...faces];
+  if (list.length % 2 === 1) {
+    if (list.length === 1) list.push(makeFiller());
+    else list.splice(list.length - 1, 0, makeFiller());
+  }
+  const leaves: Array<[T, T]> = [];
+  for (let i = 0; i < list.length; i += 2) leaves.push([list[i], list[i + 1]]);
+  return leaves;
+}
+
+/** Leaves needed for `faceCount` faces, including any filler page. */
+export function leafCount(faceCount: number): number {
+  return Math.ceil(faceCount / 2);
+}
