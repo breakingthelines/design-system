@@ -5,6 +5,49 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.121.0]
+
+Entity page parts from Gab's Player Page (Figma e5dghsmu54gH7g6KumhS0Q).
+
+### Added: `EntityPanel`
+
+- The panel chrome of Transfers (3809:12501), Next matches (3808:9268) and Form
+  (3808:9470): grey-200, 5% white border, 8px radius, 16px padding. Title 14px
+  semibold; action "View all" / "See more" as a link or "Share" with the Export
+  icon. No gradient, no signature.
+
+### Added: `DataTable` variant `filled`
+
+- Gab's season tables (3808:9210 Overview, 3809:12430 Career): plain 12px
+  header, each row a grey-100 bar with 8px gap; `DataRow total` is grey-300.
+  Default variant unchanged.
+
+### Added: `PercentileStat`
+
+- Archetypes rows (3808:10458) and Stats family rows (3808:9658): label, 100px
+  track with red fill, rank ("69th", "3rd of 20").
+
+### Added: `StatGroupCard`
+
+- "This season" group cards (3808:9337, cards 3808:9343): icon and label over
+  20px numbers with 12px captions. Tones for plus-minus and yellow cards.
+
+### Added: `HonourCard`
+
+- Honours card (3819:719), default and compact: logo and competition, season
+  boxes (grey-300) five to a line.
+
+### Added: `TimelineList` and `TimelineRow`
+
+- Transfers list (3809:12501): rail line, red current dot, crest, name, year and
+  type, fee with caption. `children` slot under a row.
+
+### Added: rating tokens
+
+- `--color-rating-top` #00bfb9, `--color-rating-good` #19bf00,
+  `--color-rating-mid` #d9b800, `--color-rating-low` #bf0000 (Form bars
+  3808:9506-9544).
+
 ## [0.120.1]
 
 ### Fixed: `MatchRow` top line keeps its height

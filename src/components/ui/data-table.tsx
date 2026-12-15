@@ -35,6 +35,14 @@ import type { VariantFn } from '#/lib/cva';
 
 export type DataTableDensity = 'comfortable' | 'compact';
 
+/**
+ * `filled` is Gab's season table (Figma 3808:9210 on the Player Overview, and
+ * 3809:12430 on Career): a plain 12px header row, then one filled grey-100 bar
+ * per row with a 5% white border, 4px radius, 8px padding and an 8px gap. A row
+ * flagged `total` takes grey-300.
+ */
+export type DataTableVariant = 'default' | 'filled';
+
 const dataTableVariants: VariantFn<{ density?: DataTableDensity | null }> = cva(
   'flex w-full min-w-0 flex-col text-foreground',
   {
@@ -124,6 +132,14 @@ const dataTableRowVariants: VariantFn<{
  * that has no reason to know about it, let alone forward it.
  */
 const DataTableDensityContext = React.createContext<DataTableDensity>('comfortable');
+const DataTableVariantContext = React.createContext<DataTableVariant>('default');
+
+const FILLED_HEADER = 'px-2 py-0 text-muted-foreground gap-2';
+const FILLED_ROW = cn(
+  'gap-2 rounded-[4px] border-white/5 bg-[var(--color-grey-100)] p-2 text-xs',
+  'hover:border-white/5 hover:bg-[var(--color-grey-100)]'
+);
+const FILLED_TOTAL = 'bg-[var(--color-grey-300)] hover:bg-[var(--color-grey-300)]';
 
 export interface DataTableProps
   extends
@@ -137,6 +153,8 @@ export interface DataTableProps
    * Below `md` it is ignored and the grid is a single column.
    */
   columns: string;
+  /** `filled` draws each row as a grey bar (Figma 3808:9210). Default is the bordered card row. */
+  variant?: DataTableVariant;
   /** One node per column, in column order. Pass `''` for a column with no heading. */
   header: readonly React.ReactNode[];
   /** Accessible name for the table. Use this or `aria-labelledby`, not neither. */
@@ -152,6 +170,7 @@ function DataTable({
   columns,
   header,
   label,
+  variant = 'default',
   density = 'comfortable',
   className,
   headerClassName,
@@ -166,6 +185,7 @@ function DataTable({
     <div
       data-slot="data-table"
       data-density={resolvedDensity}
+      data-variant={variant}
       role="table"
       aria-label={label}
       aria-colcount={header.length}
@@ -190,7 +210,11 @@ function DataTable({
           <div
             data-slot="data-table-header"
             role="row"
-            className={cn(dataTableHeaderVariants({ density: resolvedDensity }), headerClassName)}
+            className={cn(
+              dataTableHeaderVariants({ density: resolvedDensity }),
+              variant === 'filled' && FILLED_HEADER,
+              headerClassName
+            )}
           >
             {header.map((cell, index) => (
               <span
@@ -210,9 +234,11 @@ function DataTable({
           role="rowgroup"
           className={cn('flex flex-col gap-2', bodyClassName)}
         >
-          <DataTableDensityContext.Provider value={resolvedDensity}>
-            {children}
-          </DataTableDensityContext.Provider>
+          <DataTableVariantContext.Provider value={variant}>
+            <DataTableDensityContext.Provider value={resolvedDensity}>
+              {children}
+            </DataTableDensityContext.Provider>
+          </DataTableVariantContext.Provider>
         </div>
       </div>
     </div>
@@ -236,16 +262,20 @@ export interface DataRowProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
    * keydown handlers so they do not also fire this.
    */
   onActivate?: () => void;
+  /** The summary row of a `filled` table (grey-300). No effect on the default variant. */
+  total?: boolean;
 }
 
-function DataRow({ className, children, onActivate, onClick, ...props }: DataRowProps) {
+function DataRow({ className, children, onActivate, onClick, total, ...props }: DataRowProps) {
   const density = React.useContext(DataTableDensityContext);
+  const variant = React.useContext(DataTableVariantContext);
   const interactive = Boolean(onActivate);
 
   return (
     <div
       data-slot="data-table-row"
       data-interactive={interactive || undefined}
+      data-total={total || undefined}
       role="row"
       tabIndex={interactive ? 0 : undefined}
       onClick={
@@ -265,7 +295,12 @@ function DataRow({ className, children, onActivate, onClick, ...props }: DataRow
             }
           : undefined
       }
-      className={cn(dataTableRowVariants({ density, interactive }), className)}
+      className={cn(
+        dataTableRowVariants({ density, interactive }),
+        variant === 'filled' && FILLED_ROW,
+        variant === 'filled' && total && FILLED_TOTAL,
+        className
+      )}
       {...props}
     >
       {children}

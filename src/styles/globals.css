@@ -131,6 +131,13 @@
   --color-red-300: #bf0000;
   --color-red-500: #990000;
 
+  /* Rating bands (Figma Form bars 3808:9506-9544). Ink on the top band is
+     --color-black; the other bands take white. */
+  --color-rating-top: #00bfb9;
+  --color-rating-good: #19bf00;
+  --color-rating-mid: #d9b800;
+  --color-rating-low: #bf0000;
+
   --color-cyan-100: rgba(0, 235, 235, 0.2);
   --color-cyan-500: #00ebeb;
 
