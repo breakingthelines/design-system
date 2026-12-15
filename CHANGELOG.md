@@ -5,6 +5,13 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.140.0]
+
+League page restyle to Gab's frame 2452:12677.
+
+- `PredictionsHero` gains `variant="kickoff"` and `heading`: the heading sits inside the card, the countdown is 48px semibold and the stakes read "+20 pts on offer per match" centred under it ("Over" first when open ended). The default variant is unchanged.
+- `PredictionLeaderboardPanel` rows follow Gab's list: rank, 20px avatar, `@handle` over the name, points at the right, hairline between rows. The "Rank / Player / Pts" header is now "Rank" and "Pts" in sentence case with no tracking, and the optional eyebrow is sentence case too. A single point reads "1 pt".
+
 ## [0.139.1]
 
 Mobile round, second pass: on a coarse pointer the signed-in header's Compose pill, Account trigger and Docs square, and the footer logo, get 44px hit areas (a `pointer-coarse:after` area; the drawn size is unchanged).
