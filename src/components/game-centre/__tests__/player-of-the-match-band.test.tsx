@@ -32,6 +32,13 @@ describe('PlayerOfTheMatchBand', () => {
     expect(markup).not.toContain('data-direction');
   });
 
+  it('fills the rating box with the band colour when given one', () => {
+    const markup = render(<PlayerOfTheMatchBand {...base} ratingFill="#00a88f" />);
+    const rating = sliceSlot(markup, 'player-of-the-match-band-rating');
+    expect(rating).toContain('background-color:#00a88f');
+    expect(rating).toContain('text-white');
+  });
+
   it('puts the rating cell last, after the player facts', () => {
     const markup = render(<PlayerOfTheMatchBand {...base} />);
     const facts = slotText(markup, 'player-of-the-match-band-facts');
