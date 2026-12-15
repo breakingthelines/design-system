@@ -51,6 +51,21 @@ export const Following = meta.story({
   },
 });
 
+export const Partner = meta.story({
+  args: {
+    name: 'Andy Robson',
+    initials: 'AR',
+    handle: 'andyrobson',
+    verified: true,
+    tier: 'PRO',
+    followers: 111,
+    following: 0,
+    partner: { name: "Andy's Bet Club", url: 'https://andysbetclub.co.uk' },
+    onFollow: () => {},
+    onSubscribe: () => {},
+  },
+});
+
 export const Minimal = meta.story({
   args: {
     name: 'New Creator',

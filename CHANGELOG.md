@@ -5,7 +5,7 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.121.0]
+## [0.122.0]
 
 Colour tokens `--color-entity-muted` (#a29e9e), `--color-entity-soft`
 (#ccc4c4), `--color-entity-row` and `--color-entity-row-current` carry the muted
@@ -55,6 +55,15 @@ Entity page parts from Gab's Player Page (Figma e5dghsmu54gH7g6KumhS0Q).
 - `--color-rating-top` #00bfb9, `--color-rating-good` #19bf00,
   `--color-rating-mid` #d9b800, `--color-rating-low` #bf0000 (Form bars
   3808:9506-9544).
+
+## [0.121.0]
+
+### Added: `ProfileHero` partner
+
+- `partner: { name, url? }` shows a "Partner" badge beside the name (the
+  same secondary badge as "Pro") and the business as its own link line below
+  the counts, `{name} ↗`. The link is `rel="nofollow noopener noreferrer"`, or
+  `sponsored noopener` with `paid: true`. Without a URL the line is plain text.
 
 ## [0.120.1]
 
