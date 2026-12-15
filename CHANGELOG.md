@@ -5,6 +5,17 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.127.0]
+
+### Added: `ReadingBar`
+
+The article toolbar from Gab's Figma 92:2934 (frame 1:670). Left: the Focused
+Reading switch and the text size menu (Small, Medium, Large). Right: the player
+slot, which is `ready` (play, m:ss time, 1px seek line, 15 second skips, speed),
+`locked` (lock, "Listen to this article", the length and a Pro badge, one
+button) or `none` (no slot). Presentational: it holds no audio element. Phones
+wrap the player to a second line inside the box. Hit areas reach 44px on touch.
+
 ## [0.126.0]
 
 ### Added: `ThoughtComment` and `ThoughtsPanel` `countFilter`
