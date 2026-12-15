@@ -39,18 +39,18 @@ describe('PlayerOfTheMatchBand', () => {
     expect(rating).toContain('text-white');
   });
 
-  it('puts the rating cell last, after the player facts', () => {
+  it('has no rating cell: the rating lives in the box only', () => {
     const markup = render(<PlayerOfTheMatchBand {...base} />);
     const facts = slotText(markup, 'player-of-the-match-band-facts');
     expect(facts.indexOf('Goal')).toBeLessThan(facts.indexOf('Assist'));
-    expect(facts.indexOf('Assist')).toBeLessThan(facts.indexOf('Rating'));
-    expect(facts.endsWith('From the data provider')).toBe(true);
+    expect(facts).not.toContain('From the data provider');
+    expect(facts).not.toContain('Rating');
   });
 
-  it('caps the facts at four plus the rating cell', () => {
+  it('caps the facts at four', () => {
     const many = Array.from({ length: 7 }, (_, i) => ({ title: `Fact ${i}` }));
     const markup = render(<PlayerOfTheMatchBand {...base} facts={many} />);
-    expect((markup.match(/data-slot="player-of-the-match-band-fact"/g) ?? []).length).toBe(5);
+    expect((markup.match(/data-slot="player-of-the-match-band-fact"/g) ?? []).length).toBe(4);
   });
 
   it('uses no uppercase or tracked-label classes', () => {
