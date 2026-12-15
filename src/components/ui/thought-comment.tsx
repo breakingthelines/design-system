@@ -243,6 +243,15 @@ export interface ThoughtCommentProps {
   /** Fired when the author picks "Delete". */
   onDelete?: (thought: ThoughtCommentThought) => void;
   /**
+   * The viewer may pin Thoughts on this surface (the piece's creator). Only a
+   * root Thought gets the item; replies never do.
+   */
+  canPin?: boolean;
+  /** Fired when the viewer picks "Pin" on a root Thought. */
+  onPin?: (thought: ThoughtCommentThought) => void;
+  /** Fired when the viewer picks "Unpin" on the pinned Thought. */
+  onUnpin?: (thought: ThoughtCommentThought) => void;
+  /**
    * Forwarded to the inner ThoughtBody so a host can render custom block types
    * (e.g. a lineup) read-only.
    */
@@ -355,6 +364,9 @@ export function ThoughtComment({
   onExpandToArticle,
   onReport,
   onDelete,
+  canPin = false,
+  onPin,
+  onUnpin,
   blockRenderers,
   density = 'comfortable',
   actions = DEFAULT_ACTIONS,
@@ -742,6 +754,10 @@ export function ThoughtComment({
                 onExpandToArticle={onExpandToArticle ? () => onExpandToArticle(thought) : undefined}
                 onReport={onReport ? () => onReport(thought) : undefined}
                 onDelete={onDelete ? () => onDelete(thought) : undefined}
+                canPin={canPin && !isReply}
+                pinned={!!thought.pinnedBy}
+                onPin={onPin ? () => onPin(thought) : undefined}
+                onUnpin={onUnpin ? () => onUnpin(thought) : undefined}
                 tone="dark"
                 /* Compact shrinks the trigger to the avatar's own 24px so
                    the identity line is not set by a control that is taller

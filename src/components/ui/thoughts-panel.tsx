@@ -107,8 +107,25 @@ interface ThoughtsPanelProps {
   onDelete?: (thought: PanelThought) => void;
   /** Forwarded to every {@link ThoughtComment}: which like and reply numbers print. */
   countFilter?: ThoughtCommentCountFilter;
+  /**
+   * The viewer may pin Thoughts (the piece's creator). The overflow menu then
+   * offers "Pin" on a root Thought and "Unpin" on the pinned one. Replies never
+   * get the item.
+   */
+  canPin?: boolean;
+  /** Fired when the viewer picks "Pin". */
+  onPin?: (thought: PanelThought) => void;
+  /** Fired when the viewer picks "Unpin". */
+  onUnpin?: (thought: PanelThought) => void;
   /** Additional class names on the panel container */
   className?: string;
+}
+
+/** The pinned Thought leads the list; everything else keeps its order. */
+function pinnedFirst(thoughts: PanelThought[]): PanelThought[] {
+  const pinned = thoughts.find((thought) => !!thought.pinnedBy);
+  if (!pinned || thoughts[0] === pinned) return thoughts;
+  return [pinned, ...thoughts.filter((thought) => thought !== pinned)];
 }
 
 /* ────────────────────────────────────────────────────────────
@@ -175,6 +192,9 @@ function ThoughtsPanel({
   onReport,
   onDelete,
   countFilter,
+  canPin = false,
+  onPin,
+  onUnpin,
   className,
 }: ThoughtsPanelProps) {
   const composerRef = React.useRef<MiniEditorHandle>(null);
@@ -579,7 +599,7 @@ function ThoughtsPanel({
                   initial="hidden"
                   animate="visible"
                 >
-                  {thoughts.map((thought) => (
+                  {pinnedFirst(thoughts).map((thought) => (
                     <ThoughtComment
                       key={thought.id}
                       thought={thought}
@@ -611,6 +631,9 @@ function ThoughtsPanel({
                       onReport={onReport}
                       onDelete={onDelete}
                       countFilter={countFilter}
+                      canPin={canPin}
+                      onPin={onPin}
+                      onUnpin={onUnpin}
                     />
                   ))}
                 </motion.div>

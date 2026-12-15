@@ -2,7 +2,14 @@
 
 import * as React from 'react';
 
-import { ArrowsOutIcon, DotsThreeIcon, FlagIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+  ArrowsOutIcon,
+  DotsThreeIcon,
+  FlagIcon,
+  PushPinIcon,
+  PushPinSlashIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 
 import { cn } from '#/lib/utils';
 import {
@@ -60,6 +67,17 @@ export interface ThoughtOverflowMenuProps {
   /** Fired when the user picks "Delete". */
   onDelete?: (thought: ThoughtItem) => void;
   /**
+   * When true, the "Pin" / "Unpin" item renders. Hosts pass it for a ROOT
+   * thought the viewer may pin (the piece's creator); never for a reply.
+   */
+  canPin?: boolean;
+  /** True when this thought is the pinned one: the item reads "Unpin". */
+  pinned?: boolean;
+  /** Fired when the user picks "Pin". */
+  onPin?: (thought: ThoughtItem) => void;
+  /** Fired when the user picks "Unpin". */
+  onUnpin?: (thought: ThoughtItem) => void;
+  /**
    * Surface tone hint — light surfaces (ThoughtCard) use foreground tints;
    * dark surfaces (ThoughtComment on match panel) use white tints. Mirrors
    * the {@link FromGradePill} tone hint.
@@ -75,13 +93,18 @@ function ThoughtOverflowMenu({
   onExpandToArticle,
   onReport,
   onDelete,
+  canPin = false,
+  pinned = false,
+  onPin,
+  onUnpin,
   tone = 'light',
   className,
 }: ThoughtOverflowMenuProps) {
+  const pinAction = canPin ? (pinned ? onUnpin : onPin) : undefined;
   // Without any actionable handlers the menu is dead weight; skip render so
   // surfaces that don't wire actions (e.g. unauthenticated public reads)
   // don't show a confusing `…` that does nothing.
-  if (!onExpandToArticle && !onReport && !(canDelete && onDelete)) {
+  if (!onExpandToArticle && !onReport && !(canDelete && onDelete) && !pinAction) {
     return null;
   }
 
@@ -116,6 +139,17 @@ function ThoughtOverflowMenu({
         className="min-w-[180px]"
         onClick={(event: React.MouseEvent) => event.stopPropagation()}
       >
+        {pinAction && (
+          <DropdownMenuItem
+            onClick={(event) => {
+              event.stopPropagation();
+              pinAction(thought);
+            }}
+          >
+            {pinned ? <PushPinSlashIcon /> : <PushPinIcon />}
+            <span>{pinned ? 'Unpin' : 'Pin'}</span>
+          </DropdownMenuItem>
+        )}
         {onExpandToArticle && (
           <DropdownMenuItem
             onClick={(event) => {
@@ -140,7 +174,7 @@ function ThoughtOverflowMenu({
         )}
         {canDelete && onDelete && (
           <>
-            {(onExpandToArticle || onReport) && <DropdownMenuSeparator />}
+            {(onExpandToArticle || onReport || pinAction) && <DropdownMenuSeparator />}
             <DropdownMenuItem
               variant="destructive"
               onClick={(event) => {
