@@ -79,6 +79,25 @@ export const ScheduledHostedHeading = meta.story({
   ),
 });
 
+// Gab's league-page "Kick Off In" block (2459:13786).
+export const ScheduledKickoffVariant = meta.story({
+  name: 'Scheduled · kickoff variant (league page)',
+  args: {
+    state: 'scheduled',
+    variant: 'kickoff',
+    heading: 'Kick off in',
+    countdownLabel: '03:51:23',
+    countdownPhase: 'hours',
+    stakesTotal: 20,
+    hideHeader: true,
+  },
+  render: (args) => (
+    <div className="w-[727px] bg-black p-6">
+      <PredictionsHero {...args} />
+    </div>
+  ),
+});
+
 export const Live = meta.story({
   name: 'Live · 67th minute',
   args: {

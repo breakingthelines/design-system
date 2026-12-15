@@ -264,7 +264,7 @@ export function PredictionLeaderboardPanel({
     <section
       data-slot="prediction-leaderboard-panel"
       className={cn(
-        'bg-grey-200 flex w-full max-w-[640px] flex-col gap-4 rounded-[4px] border border-white/5 p-5',
+        'bg-grey-200 flex w-full max-w-[640px] flex-col gap-3 rounded-[4px] border border-white/5 p-3',
         className
       )}
     >
@@ -273,7 +273,7 @@ export function PredictionLeaderboardPanel({
           {eyebrow ? (
             <span
               data-slot="prediction-leaderboard-eyebrow"
-              className="font-content text-[10px] tracking-[0.16em] text-white/40 uppercase"
+              className="font-content text-xs text-white/45"
             >
               {eyebrow}
             </span>
@@ -309,10 +309,7 @@ export function PredictionLeaderboardPanel({
               scroll past. `bg-grey-200` matches the panel background so
               the rows don't peek through the header. */}
           <LeaderboardColumnHeader className="bg-grey-200 sticky top-0 z-10" />
-          <ol
-            data-slot="prediction-leaderboard-entries"
-            className="flex flex-col divide-y divide-white/[0.04]"
-          >
+          <ol data-slot="prediction-leaderboard-entries" className="flex flex-col">
             {visibleEntries.map((entry) => (
               <LeaderboardRow
                 key={`${entry.rank}-${entry.userHandle}`}
@@ -402,26 +399,18 @@ function sliceViewerWindow(
 }
 
 function LeaderboardColumnHeader({ className }: { className?: string }) {
-  // Wave 6.34p: drop the dedicated avatar-slot spacer so the PLAYER eyebrow
-  // flushes with the avatar's left edge. Rows now pair avatar + @handle as a
-  // single gap-2 cluster inside the PLAYER cell, so the eyebrow sits over the
-  // cluster's leading edge (the avatar), not over the @handle alone.
-  //
-  // Wave 6.34q: widen the RANK column from `w-7` to `w-12` so the RANK and
-  // PLAYER eyebrows aren't visually touching. The row's rank cell widens by
-  // the same amount, so PLAYER eyebrow stays flush with the avatar's left
-  // edge.
+  // Gab's header (2452:13249): "Rank" on the left and "Pts" on the right, small
+  // sentence-case grey text with no tracking and no capitals.
   return (
     <div
       data-slot="prediction-leaderboard-column-header"
       className={cn(
-        'font-content flex items-center gap-3 border-b border-white/[0.06] px-3 pb-2 text-[10px] tracking-[0.14em] text-white/35 uppercase',
+        'font-content flex items-center justify-between gap-3 px-3 pb-2 text-xs text-white/45',
         className
       )}
     >
-      <span className="w-12 shrink-0 text-left">Rank</span>
-      <span className="min-w-0 flex-1">Player</span>
-      <span className="shrink-0 text-right">Pts</span>
+      <span>Rank</span>
+      <span>Pts</span>
     </div>
   );
 }
@@ -443,14 +432,13 @@ function LeaderboardRow({
     displayName.length > 0 &&
     displayName.toLowerCase() !== handleLabel.toLowerCase() &&
     displayName !== entry.userHandle;
-  const isTopThree = entry.rank <= 3;
   return (
     <li
       ref={rowRef}
       data-slot="prediction-leaderboard-row"
       data-viewer={entry.isViewer || undefined}
       className={cn(
-        'group flex items-center gap-3 px-3 py-2.5 transition-colors',
+        'group flex items-center gap-3 border-t border-white/5 px-3 py-3.5 transition-colors first:border-t-0',
         entry.isViewer ? 'bg-red-100/[0.04]' : 'hover:bg-white/[0.03]'
       )}
     >
@@ -461,8 +449,8 @@ function LeaderboardRow({
           // breathing room before the avatar/@handle cluster — matches the
           // RANK column header so PLAYER eyebrow stays flush-left with the
           // avatar's left edge.
-          'font-display w-12 shrink-0 text-left text-xs font-semibold tabular-nums',
-          entry.isViewer ? 'text-red-100' : isTopThree ? 'text-white/70' : 'text-white/55'
+          'font-content w-5 shrink-0 text-left text-xs tabular-nums',
+          entry.isViewer ? 'text-red-100' : 'text-white'
         )}
       >
         {entry.rank}
@@ -479,7 +467,7 @@ function LeaderboardRow({
         <Avatar
           data-slot="prediction-leaderboard-avatar"
           size="sm"
-          className={cn('size-6 shrink-0 ring-0 after:hidden')}
+          className={cn('size-5 shrink-0 ring-0 after:hidden')}
         >
           {entry.avatarUrl ? <AvatarImage src={entry.avatarUrl} alt={handleLabel} /> : null}
           <AvatarFallback branded aria-label={handleLabel} />
@@ -488,7 +476,7 @@ function LeaderboardRow({
           <span
             data-slot="prediction-leaderboard-handle"
             className={cn(
-              'truncate text-xs font-semibold',
+              'truncate text-xs',
               entry.isViewer ? 'text-white' : 'text-white group-hover:text-white'
             )}
           >
@@ -497,7 +485,7 @@ function LeaderboardRow({
           {showSecondary ? (
             <span
               data-slot="prediction-leaderboard-display-name"
-              className="font-content truncate text-[11px] text-white/55"
+              className="font-content truncate text-xs text-white/55"
             >
               {displayName}
             </span>
@@ -507,11 +495,11 @@ function LeaderboardRow({
       <span
         data-slot="prediction-leaderboard-points"
         className={cn(
-          'font-content shrink-0 text-right text-xs font-semibold tabular-nums',
+          'font-content shrink-0 text-right text-xs tabular-nums',
           entry.isViewer ? 'text-white' : 'text-white/85'
         )}
       >
-        {entry.points} pts
+        {entry.points} {entry.points === 1 ? 'pt' : 'pts'}
       </span>
     </li>
   );

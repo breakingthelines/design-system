@@ -95,6 +95,15 @@ export interface PredictionsHeroProps extends React.ComponentProps<'div'> {
    * Takes precedence over `countdownLabel` when set.
    */
   statusLabel?: string;
+  /**
+   * `kickoff` is Gab's league-page "Kick Off In" block (2459:13786): the
+   * heading sits inside the card, the countdown is 48px semibold, and the
+   * stakes read "+20 pts on offer per match" centred under it. The default
+   * variant is unchanged.
+   */
+  variant?: 'default' | 'kickoff';
+  /** Heading inside the card for the `kickoff` variant ("Kick off in", "Full time"). */
+  heading?: string;
 }
 
 function PredictionsHero({
@@ -117,20 +126,30 @@ function PredictionsHero({
   hideHeader = false,
   icon,
   statusLabel,
+  variant = 'default',
+  heading,
   className,
   ...props
 }: PredictionsHeroProps) {
+  const kickoff = variant === 'kickoff';
   return (
     <div
       data-slot="predictions-hero"
       data-state={state}
+      data-variant={variant}
       className={cn(
-        'bg-grey-200 relative overflow-hidden rounded-[4px] border border-white/5 p-5',
-        'flex flex-col gap-4',
+        'bg-grey-200 relative overflow-hidden rounded-[4px] border border-white/5',
+        kickoff ? 'flex flex-col gap-6 p-4' : 'flex flex-col gap-4 p-5',
         className
       )}
       {...props}
     >
+      {kickoff && heading ? (
+        <p data-slot="predictions-hero-heading" className="font-content text-sm text-white">
+          {heading}
+        </p>
+      ) : null}
+
       {/* eyebrow */}
       {caption ? (
         <span
@@ -153,6 +172,7 @@ function PredictionsHero({
             hideHeader={hideHeader}
             icon={icon}
             statusLabel={statusLabel}
+            kickoff={kickoff}
           />
         ) : state === 'live' ? (
           <LiveBody
@@ -189,7 +209,9 @@ function ScheduledBody({
   hideHeader,
   icon,
   statusLabel,
+  kickoff = false,
 }: {
+  kickoff?: boolean;
   countdownLabel: string;
   countdownPhase: CountdownPhase;
   stakesTotal?: number;
@@ -209,7 +231,7 @@ function ScheduledBody({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="flex flex-col gap-4"
+      className={cn('flex flex-col', kickoff ? 'gap-6' : 'gap-4')}
     >
       <div className="flex flex-col gap-2">
         {hideHeader ? null : (
@@ -246,7 +268,10 @@ function ScheduledBody({
                 color: accent ? 'var(--color-red-100)' : '#ffffff',
               }}
               transition={{ duration: 0.4, ease: 'easeInOut' }}
-              className="font-content text-[40px] leading-none font-bold tracking-tight tabular-nums sm:text-[48px]"
+              className={cn(
+                'font-content text-[40px] leading-none tabular-nums sm:text-[48px]',
+                kickoff ? 'font-semibold tracking-[-0.03em]' : 'font-bold tracking-tight'
+              )}
             >
               {countdownLabel}
             </motion.span>
@@ -262,9 +287,26 @@ function ScheduledBody({
       {stakesTotal !== undefined || cta !== undefined ? (
         <div
           data-slot="predictions-hero-stakes-row"
-          className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4"
+          className={cn(
+            'flex flex-wrap items-center gap-3',
+            kickoff
+              ? cta !== undefined
+                ? 'justify-between'
+                : 'justify-center'
+              : 'justify-between border-t border-white/[0.06] pt-4'
+          )}
         >
-          {stakesTotal !== undefined ? (
+          {stakesTotal !== undefined && kickoff ? (
+            <p
+              data-slot="predictions-hero-stakes"
+              className="font-content flex items-baseline gap-2 text-sm text-white"
+            >
+              <span className="text-[var(--color-red-100)]">
+                {stakesOpenEnded ? 'Over ' : ''}+{stakesTotal} {stakesTotal === 1 ? 'pt' : 'pts'}
+              </span>
+              <span>on offer per match</span>
+            </p>
+          ) : stakesTotal !== undefined ? (
             <div data-slot="predictions-hero-stakes" className="flex items-baseline gap-1.5">
               {stakesOpenEnded ? (
                 <span className="font-content text-xs text-white/55">over</span>
