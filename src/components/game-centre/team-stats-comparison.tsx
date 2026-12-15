@@ -23,8 +23,7 @@ import { FallbackState, type FallbackReason } from './fallback-state';
  * Render-only. No fetching, no router awareness. Consumers map their
  * proto/REST data to `rows`.
  *
- * Colour note: the design system has no dedicated "blue" token, so the away
- * side defaults to the canonical secondary accent (`--color-cyan-500`). Pass
+ * Colour note: the away side defaults to Gab's blue (#0091EB, node 2177:9289). Pass
  * `homeColor` / `awayColor` to honour real club brand colours when known.
  * ──────────────────────────────────────────────────────────────────────────── */
 
@@ -45,6 +44,12 @@ export interface TeamStatRow {
   awayText?: string;
 }
 
+export interface TeamStatsSection {
+  /** Optional 12px section title shown above the rows. */
+  title?: string;
+  rows: readonly TeamStatRow[];
+}
+
 export interface TeamStatsComparisonProps {
   /** Home side display name (legend + aria). */
   homeName: string;
@@ -52,14 +57,21 @@ export interface TeamStatsComparisonProps {
   awayName: string;
   /** Home accent colour (any CSS colour). Defaults to the red token. */
   homeColor?: string;
-  /** Away accent colour (any CSS colour). Defaults to the secondary (cyan) token. */
+  /** Away accent colour (any CSS colour). Defaults to Gab's blue (#0091EB). */
   awayColor?: string;
-  /** Stat rows, top to bottom. Empty renders the fallback. */
-  rows: readonly TeamStatRow[];
+  /** Stat rows, top to bottom. Empty (and no sections) renders the fallback. */
+  rows?: readonly TeamStatRow[];
+  /**
+   * Grouped rows rendered in order under one legend. Rendered after `rows`
+   * when both are given. A section with a title gets a 12px grey title.
+   */
+  sections?: readonly TeamStatsSection[];
+  /** Drop the card chrome (border, background, padding) for use inside a panel. */
+  bare?: boolean;
   /**
    * Render mode. `ready` shows the table; `empty` shows the fallback only;
-   * `loading` shows skeleton rails. When `rows` is empty the component renders
-   * the fallback regardless of `state`.
+   * `loading` shows skeleton rails. When there are no rows the component
+   * renders the fallback regardless of `state`.
    */
   state?: 'ready' | 'empty' | 'loading';
   /** Fallback override (used when empty). Defaults to `RICH_ACTIONS_UNAVAILABLE`. */
@@ -68,34 +80,40 @@ export interface TeamStatsComparisonProps {
 }
 
 const DEFAULT_HOME_COLOR = 'var(--color-red-100)';
-const DEFAULT_AWAY_COLOR = 'var(--color-cyan-500)';
+const DEFAULT_AWAY_COLOR = '#0091eb';
 
 export function TeamStatsComparison({
   homeName,
   awayName,
   homeColor = DEFAULT_HOME_COLOR,
   awayColor = DEFAULT_AWAY_COLOR,
-  rows,
+  rows = [],
+  sections = [],
+  bare = false,
   state = 'ready',
   fallbackReason,
   className,
 }: TeamStatsComparisonProps) {
   const wrapper = cn(
-    'flex w-full flex-col border border-white/10 bg-[var(--color-grey-200)] text-white',
+    'flex w-full flex-col gap-6 text-white',
+    !bare && 'rounded-[4px] border border-white/5 bg-[var(--color-grey-200)] p-4',
     className
   );
+
+  const groups: TeamStatsSection[] = [
+    ...(rows.length > 0 ? [{ rows }] : []),
+    ...sections.filter((section) => section.rows.length > 0),
+  ];
 
   if (state === 'loading') {
     return (
       <div data-slot="team-stats-comparison" data-state="loading" className={wrapper}>
-        <div className="border-b border-white/[0.06] px-5 py-3">
-          <div className="h-4 w-40 animate-pulse rounded-sm bg-white/[0.04]" />
-        </div>
-        <div className="flex flex-col gap-4 px-5 py-4">
+        <div className="h-4 w-40 animate-pulse rounded-sm bg-white/[0.04]" />
+        <div className="flex flex-col gap-4">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div key={`team-stat-skeleton-${idx}`} className="flex flex-col gap-2">
               <div className="h-4 w-full animate-pulse rounded-sm bg-white/[0.04]" />
-              <div className="h-1 w-full animate-pulse rounded-full bg-white/[0.04]" />
+              <div className="h-0.5 w-full animate-pulse bg-white/[0.04]" />
             </div>
           ))}
         </div>
@@ -103,45 +121,58 @@ export function TeamStatsComparison({
     );
   }
 
-  if (state === 'empty' || rows.length === 0) {
+  const legend = (
+    <TeamStatsLegend
+      homeName={homeName}
+      awayName={awayName}
+      homeColor={homeColor}
+      awayColor={awayColor}
+    />
+  );
+
+  if (state === 'empty' || groups.length === 0) {
     return (
       <div data-slot="team-stats-comparison" data-state="empty" className={wrapper}>
-        <TeamStatsLegend
-          homeName={homeName}
-          awayName={awayName}
-          homeColor={homeColor}
-          awayColor={awayColor}
+        {legend}
+        <FallbackState
+          reason={fallbackReason ?? 'RICH_ACTIONS_UNAVAILABLE'}
+          title="Match stats not available yet."
         />
-        <div className="px-5 py-4">
-          <FallbackState
-            reason={fallbackReason ?? 'RICH_ACTIONS_UNAVAILABLE'}
-            title="Match stats not available yet."
-          />
-        </div>
       </div>
     );
   }
 
   return (
     <div data-slot="team-stats-comparison" data-state="ready" className={wrapper}>
-      <TeamStatsLegend
-        homeName={homeName}
-        awayName={awayName}
-        homeColor={homeColor}
-        awayColor={awayColor}
-      />
-      <ul data-slot="team-stats-comparison-rows" className="flex flex-col">
-        {rows.map((row, idx) => (
-          <TeamStatRowItem
-            key={`${row.label}-${idx}`}
-            row={row}
-            homeName={homeName}
-            awayName={awayName}
-            homeColor={homeColor}
-            awayColor={awayColor}
-          />
-        ))}
-      </ul>
+      {legend}
+      {groups.map((group, gi) => (
+        <section
+          key={`${group.title ?? 'rows'}-${gi}`}
+          data-slot="team-stats-comparison-section"
+          className="flex flex-col gap-4"
+        >
+          {group.title ? (
+            <h3
+              data-slot="team-stats-comparison-section-title"
+              className="text-[12px] leading-[18px] text-[var(--color-grey-500)]"
+            >
+              {group.title}
+            </h3>
+          ) : null}
+          <ul data-slot="team-stats-comparison-rows" className="flex flex-col gap-4">
+            {group.rows.map((row, idx) => (
+              <TeamStatRowItem
+                key={`${row.label}-${idx}`}
+                row={row}
+                homeName={homeName}
+                awayName={awayName}
+                homeColor={homeColor}
+                awayColor={awayColor}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
@@ -157,31 +188,19 @@ function TeamStatsLegend({ homeName, awayName, homeColor, awayColor }: TeamStats
   return (
     <header
       data-slot="team-stats-comparison-legend"
-      className="flex items-center justify-between gap-4 border-b border-white/[0.06] px-5 py-3"
+      className="flex flex-wrap items-center gap-x-6 gap-y-2"
     >
-      <LegendItem name={homeName} color={homeColor} align="start" />
-      <LegendItem name={awayName} color={awayColor} align="end" />
+      <LegendItem name={homeName} color={homeColor} />
+      <LegendItem name={awayName} color={awayColor} />
     </header>
   );
 }
 
-function LegendItem({
-  name,
-  color,
-  align,
-}: {
-  name: string;
-  color: string;
-  align: 'start' | 'end';
-}) {
+function LegendItem({ name, color }: { name: string; color: string }) {
   return (
     <span
       data-slot="team-stats-comparison-legend-item"
-      data-align={align}
-      className={cn(
-        'flex min-w-0 items-center gap-2 text-[12px] font-medium tracking-tight text-white',
-        align === 'end' && 'flex-row-reverse text-right'
-      )}
+      className="flex min-w-0 items-center gap-2 text-[16px] font-semibold tracking-[-0.48px] text-white"
     >
       <span
         aria-hidden="true"
@@ -209,26 +228,23 @@ function TeamStatRowItem({ row, homeName, awayName, homeColor, awayColor }: Team
   const awayPct = 100 - homePct;
 
   return (
-    <li
-      data-slot="team-stats-comparison-row"
-      className="flex flex-col gap-2 border-b border-white/[0.06] px-5 py-3 last:border-b-0"
-    >
-      <div className="flex items-baseline justify-between gap-3">
+    <li data-slot="team-stats-comparison-row" className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-3">
         <span
           data-slot="team-stats-comparison-home-value"
-          className="text-[15px] font-semibold tabular-nums tracking-tight text-white"
+          className="text-[16px] font-semibold tabular-nums tracking-[-0.48px] text-white"
         >
           {homeDisplay}
         </span>
         <span
           data-slot="team-stats-comparison-label"
-          className="min-w-0 flex-1 truncate text-center text-[11px] tracking-[0.04em] text-[var(--color-grey-500)]"
+          className="min-w-0 flex-1 truncate text-center text-[12px] tracking-[-0.36px] text-white"
         >
           {row.label}
         </span>
         <span
           data-slot="team-stats-comparison-away-value"
-          className="text-[15px] font-semibold tabular-nums tracking-tight text-white"
+          className="text-[16px] font-semibold tabular-nums tracking-[-0.48px] text-white"
         >
           {awayDisplay}
         </span>
@@ -237,7 +253,7 @@ function TeamStatRowItem({ row, homeName, awayName, homeColor, awayColor }: Team
         data-slot="team-stats-comparison-bar"
         role="img"
         aria-label={`${row.label}: ${homeName} ${homeDisplay}, ${awayName} ${awayDisplay}`}
-        className="flex h-1 w-full overflow-hidden rounded-full bg-white/[0.06]"
+        className="flex h-0.5 w-full overflow-hidden bg-white/[0.06]"
       >
         <span
           data-slot="team-stats-comparison-bar-home"
