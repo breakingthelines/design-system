@@ -60,6 +60,7 @@ export function MatchShell({ children, aside, columns = 'three', className }: Ma
       {hasAside ? (
         <aside
           data-slot="match-shell-aside"
+          aria-label="From Breaking the Lines"
           className="hidden flex-col gap-4 lg:flex lg:w-[227px] lg:shrink-0 lg:self-stretch"
         >
           {aside}
@@ -95,7 +96,7 @@ export interface MatchAdSlotProps {
   height?: number;
   /** Label shown in the childless placeholder. Default: "AD". */
   label?: string;
-  /** Promo content. With children the slot has no label and is announced. */
+  /** Promo content. With children the slot has no label; the rail's aside carries the landmark. */
   children?: React.ReactNode;
   /** `rail` is fixed height; `inline` grows with its content. Default: `rail`. */
   variant?: 'rail' | 'inline';
@@ -119,14 +120,7 @@ export function MatchAdSlot({
   const style = variant === 'inline' ? { height: 'auto' } : { height };
   if (hasChildren) {
     return (
-      <div
-        data-slot="match-ad-slot"
-        data-variant={variant}
-        role="complementary"
-        aria-label="From Breaking the Lines"
-        style={style}
-        className={frame}
-      >
+      <div data-slot="match-ad-slot" data-variant={variant} style={style} className={frame}>
         {children}
       </div>
     );

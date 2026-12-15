@@ -41,6 +41,12 @@ export interface TabbedPageProps {
   onValueChange: (next: string) => void;
   /** Tabs rail extras (e.g. trailing actions). */
   rail?: React.ReactNode;
+  /**
+   * `underline` (default) is the content-width bar with an underline. `filled`
+   * is the Match Centre bar (Figma 2316:11223): equal-width 44px tabs across
+   * the column, the active tab a filled grey-200 block, no rule.
+   */
+  variant?: 'underline' | 'filled';
   /** Children render the active panel — TabbedPage does no panel switching. */
   children: React.ReactNode;
   className?: string;
@@ -51,9 +57,11 @@ export function TabbedPage({
   value,
   onValueChange,
   rail,
+  variant = 'underline',
   children,
   className,
 }: TabbedPageProps) {
+  const filled = variant === 'filled';
   return (
     <div
       data-slot="tabbed-page"
@@ -62,13 +70,17 @@ export function TabbedPage({
     >
       <div
         data-slot="tabbed-page-rail"
-        className="flex items-center justify-between gap-3 border-b border-white/10"
+        data-variant={variant}
+        className={cn(
+          'flex items-center justify-between gap-3',
+          !filled && 'border-b border-white/10'
+        )}
       >
         <nav
           data-slot="tabbed-page-tabs"
           role="tablist"
           aria-label="Page sections"
-          className="flex items-center"
+          className={cn('flex items-center', filled && 'min-w-0 flex-1 gap-1')}
         >
           {tabs.map((tab) => {
             const active = tab.id === value;
@@ -88,9 +100,13 @@ export function TabbedPage({
                   onValueChange(tab.id);
                 }}
                 className={cn(
-                  'relative inline-flex items-center gap-2 border-0 bg-transparent px-3 py-2',
+                  'relative inline-flex touch-manipulation items-center gap-2 border-0 px-3 py-2',
                   'text-xs font-medium tracking-wide outline-none transition-colors',
                   'cursor-pointer',
+                  filled
+                    ? 'min-h-11 min-w-0 flex-1 justify-center rounded-[4px] text-[14px] tracking-tight'
+                    : 'bg-transparent',
+                  filled && (active ? 'bg-[var(--color-grey-200)]' : 'bg-transparent'),
                   active ? 'text-white' : 'text-white/60 hover:text-white/80',
                   'focus-visible:text-white',
                   'disabled:cursor-not-allowed disabled:opacity-40'
@@ -105,7 +121,7 @@ export function TabbedPage({
                     {tab.badge}
                   </span>
                 ) : null}
-                {active ? (
+                {active && !filled ? (
                   <span
                     aria-hidden="true"
                     data-slot="tabbed-page-tab-indicator"

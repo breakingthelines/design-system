@@ -75,19 +75,22 @@ export function PlayerOfTheMatchBand({
         className
       )}
     >
-      <PotmEyebrow slot="player-of-the-match-band-eyebrow" />
+      <PotmEyebrow
+        slot="player-of-the-match-band-eyebrow"
+        starClassName="text-[var(--color-entity-soft)]"
+      />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch sm:gap-0">
         <div
           data-slot="player-of-the-match-band-plate"
-          className="flex w-full min-w-0 items-center gap-3 rounded-[4px] border border-white/5 bg-gradient-to-b from-[#191919] to-[#262525] px-2 py-4 sm:w-[280px] sm:shrink-0"
+          className="flex w-full min-w-0 items-center gap-2 rounded-[4px] border border-white/5 bg-gradient-to-b from-[#191919] to-[#262525] px-2 py-4 sm:w-[280px] sm:shrink-0"
         >
           <Round
             sources={imageChain(avatarSources, avatarUrl)}
             label={name}
-            className="size-9"
+            className="size-9 ring-1 ring-white/5"
             slot="player-of-the-match-band-avatar"
           />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
             <span
               data-slot="player-of-the-match-band-name"
               className="flex min-w-0 text-[14px] font-semibold tracking-tight text-white"
@@ -113,10 +116,11 @@ export function PlayerOfTheMatchBand({
           </div>
           <span
             data-slot="player-of-the-match-band-rating"
+            role="img"
             aria-label={`Rating ${ratingText} from the data provider`}
-            className="shrink-0 rounded-[4px] border border-white/5 bg-[var(--color-grey-300)] p-2 text-[14px] font-semibold tabular-nums tracking-tight text-white"
+            className="shrink-0 rounded-[4px] border border-white/5 bg-[var(--color-grey-300)] p-2 text-[14px] font-semibold tabular-nums tracking-tight text-white backdrop-blur-[15px]"
           >
-            {ratingText}
+            <span aria-hidden="true">{ratingText}</span>
           </span>
         </div>
         <ul
