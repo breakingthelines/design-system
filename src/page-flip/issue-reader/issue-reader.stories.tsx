@@ -200,7 +200,37 @@ const stress: FaceSpec[] = [
   specs[5],
 ];
 
-function FaceRow({ width }: { width: number }) {
+// The first Thought page, short and at the 200 character limit.
+const thoughtBody = {
+  authorName: 'Rahul Zola',
+  handle: 'rahulzola',
+  date: '15 Dec 2026',
+  avatar: { url: PLAYER_PHOTO, monogram: 'R' },
+} as const;
+const quoteFaces: FaceSpec[] = [
+  {
+    kind: 'content',
+    eyebrow: 'Your first Thought',
+    folio: 4,
+    body: {
+      type: 'quote',
+      text: 'Como are fifth with the best defence in Serie A. San Siro on Saturday tells us if it is real.',
+      ...thoughtBody,
+    },
+  },
+  {
+    kind: 'content',
+    eyebrow: 'Your first Thought',
+    folio: 4,
+    body: {
+      type: 'quote',
+      text: 'Arteta is right to rotate. A title race is won in March by the squad that still has legs, and City have spent two seasons showing us exactly how that works when the fixtures stack up and the margin is one goal.',
+      ...thoughtBody,
+    },
+  },
+];
+
+function FaceRow({ width, faces = stress }: { width: number; faces?: FaceSpec[] }) {
   return (
     <div
       style={{
@@ -212,7 +242,7 @@ function FaceRow({ width }: { width: number }) {
         minHeight: '100vh',
       }}
     >
-      {stress.map((spec, i) => (
+      {faces.map((spec, i) => (
         <div
           key={i}
           style={{
@@ -256,4 +286,14 @@ export const OddFaceCount = meta.story({
       />
     </Stage>
   ),
+});
+
+/** The first Thought page on a small page (240px). */
+export const ThoughtSmall = meta.story({
+  render: () => <FaceRow width={240} faces={quoteFaces} />,
+});
+
+/** The first Thought page on a large page (560px). */
+export const ThoughtLarge = meta.story({
+  render: () => <FaceRow width={560} faces={quoteFaces} />,
 });

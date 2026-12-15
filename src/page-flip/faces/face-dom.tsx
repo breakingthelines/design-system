@@ -9,8 +9,14 @@
 
 import { useRef, useState } from 'react';
 
-import { type CoverTransform, type FaceImage, type FaceSpec, type HeadingFont } from './face-spec';
-import { FACE_INSET_CQW, statSizeCqw } from './face-layout';
+import {
+  clampQuoteText,
+  type CoverTransform,
+  type FaceImage,
+  type FaceSpec,
+  type HeadingFont,
+} from './face-spec';
+import { FACE_INSET_CQW, quoteSizeCqw, statSizeCqw } from './face-layout';
 import { whitenLogo } from './whiten-logo';
 
 function headingClass(font: HeadingFont): string {
@@ -247,6 +253,43 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
   );
 }
 
+function QuoteBody({
+  body,
+  headingClass: hc,
+}: {
+  body: Extract<Extract<FaceSpec, { kind: 'content' }>['body'], { type: 'quote' }>;
+  headingClass: string;
+}) {
+  const text = clampQuoteText(body.text);
+  const media: FaceImage = body.avatar ?? { url: null, monogram: body.authorName.slice(0, 1) };
+  return (
+    <div className="flex min-h-0 flex-1 flex-col justify-center">
+      <p
+        data-slot="face-quote-text"
+        style={{ fontSize: cq(quoteSizeCqw(text)) }}
+        className={`${hc} leading-[1.14] font-bold tracking-tight text-balance break-words text-white`}
+      >
+        {text}
+      </p>
+      <div style={{ marginTop: cq(5), gap: cq(2.2) }} className="flex items-center">
+        <CircleMedia media={{ ...media, fit: 'cover' }} size={cq(8.2, 28)} />
+        <div className="min-w-0">
+          <p
+            style={{ fontSize: cq(3.4, 12) }}
+            className="truncate font-sans leading-tight font-bold text-white"
+          >
+            {body.authorName}
+          </p>
+          <p style={{ fontSize: cq(2.7, 10) }} className="text-grey-500 truncate font-sans">
+            @{body.handle}
+            {body.date ? ` \u00b7 ${body.date}` : ''}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FaceBody({ spec, headingFont }: { spec: FaceSpec; headingFont: HeadingFont }) {
   const hc = headingClass(headingFont);
   const padStyle = { padding: PAGE_PAD };
@@ -392,7 +435,9 @@ function FaceBody({ spec, headingFont }: { spec: FaceSpec; headingFont: HeadingF
         </h2>
       ) : null}
       <div style={{ marginTop: cq(4) }} className="flex min-h-0 flex-1 flex-col">
-        {spec.body.type === 'list' ? (
+        {spec.body.type === 'quote' ? (
+          <QuoteBody body={spec.body} headingClass={hc} />
+        ) : spec.body.type === 'list' ? (
           <div style={{ gap: cq(3) }} className="flex flex-col">
             {spec.body.items.slice(0, 6).map((it, i) => (
               <div key={i} style={{ gap: cq(2.6) }} className="flex items-center">

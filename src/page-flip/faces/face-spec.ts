@@ -103,8 +103,22 @@ export interface CoverFaceSpec {
   coverImage?: { url: string; transform?: CoverTransform };
 }
 
+/** Longest Thought shown on a quote face, in characters; more is cut with an ellipsis. */
+export const QUOTE_MAX_CHARS = 200;
+
 export type ContentBody =
   | { type: 'list'; items: FaceListItem[] }
+  | {
+      type: 'quote';
+      /** The Thought, shown at display size. Cut at QUOTE_MAX_CHARS with an ellipsis. */
+      text: string;
+      authorName: string;
+      /** Handle without the leading "@". */
+      handle: string;
+      avatar?: FaceImage;
+      /** Preformatted date, e.g. "15 Dec 2026". */
+      date?: string;
+    }
   | {
       type: 'stat';
       big: string;
@@ -163,9 +177,18 @@ export function collectFaceImageUrls(specs: FaceSpec[]): string[] {
       s.leagues?.forEach((m) => m.url && urls.add(m.url));
     } else if (s.kind === 'content' && s.body.type === 'list') {
       s.body.items.forEach((it) => it.media.url && urls.add(it.media.url));
+    } else if (s.kind === 'content' && s.body.type === 'quote') {
+      if (s.body.avatar?.url) urls.add(s.body.avatar.url);
     } else if (s.kind === 'photo') {
       urls.add(s.url);
     }
   }
   return [...urls];
+}
+
+/** A Thought as shown on a quote face: trimmed, and cut at QUOTE_MAX_CHARS with an ellipsis. */
+export function clampQuoteText(text: string): string {
+  const t = text.trim();
+  if (t.length <= QUOTE_MAX_CHARS) return t;
+  return `${t.slice(0, QUOTE_MAX_CHARS).trimEnd()}\u2026`;
 }

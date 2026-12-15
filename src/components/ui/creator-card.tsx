@@ -1,5 +1,6 @@
 'use client';
 
+import type * as React from 'react';
 import { motion } from 'framer-motion';
 
 import { cn } from '#/lib/utils';
@@ -47,10 +48,22 @@ export interface CreatorCardItem {
    * the identity row. Callers may keep passing it for ordering.
    */
   rank?: number;
+  /**
+   * One muted line under the name in place of the bare handle, e.g.
+   * "@btl · Squad · 587 followers". Absent → "@handle".
+   */
+  meta?: string;
 }
 
 export interface CreatorCardProps {
   item: CreatorCardItem;
+  /**
+   * Optional action at the right (a Follow / Following `Button size="sm"`). With
+   * an action the card is a single compact row: avatar, name and meta, action.
+   * The link covers the avatar and text only; the action sits outside it, so the
+   * button is the control, not the card. With no action the card is unchanged.
+   */
+  action?: React.ReactNode;
   className?: string;
 }
 
@@ -66,9 +79,55 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function CreatorCard({ item, className }: CreatorCardProps) {
+function CreatorCard({ item, action, className }: CreatorCardProps) {
   const LinkComponent = useLinkComponent();
   const hasStats = item.followerCount != null || item.thoughtCount != null;
+
+  if (action != null && action !== false) {
+    return (
+      <motion.article
+        data-slot="creator-card"
+        data-layout="row"
+        transition={motionTokens.spring.gentle}
+        className={cn(
+          'group/creator-card relative flex min-h-[72px] items-center gap-3 overflow-hidden px-3 text-white',
+          'rounded-[var(--radius-btl-sm,8px)] border border-[var(--color-grey-300)] bg-[var(--color-grey-200)]',
+          'transition-colors hover:border-white/20',
+          className
+        )}
+      >
+        <LinkComponent
+          href={item.href}
+          data-slot="creator-link"
+          className="flex min-w-0 flex-1 items-center gap-3 py-3"
+        >
+          <span data-slot="creator-avatar" className="relative shrink-0">
+            <Avatar size="lg">
+              <AvatarImage src={item.avatarUrl} />
+              <AvatarFallback branded>{entityMonogram(item.name)}</AvatarFallback>
+            </Avatar>
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <h3
+                data-slot="creator-name"
+                className="truncate font-[family-name:var(--font-content)] text-sm font-semibold text-white"
+              >
+                {item.name}
+              </h3>
+              {item.verified ? <VerifiedBadge size="sm" className="size-3.5 shrink-0" /> : null}
+            </div>
+            <p data-slot="creator-handle" className="mt-0.5 truncate text-xs text-white/40">
+              {item.meta ?? `@${item.handle}`}
+            </p>
+          </div>
+        </LinkComponent>
+        <div data-slot="creator-action" className="shrink-0">
+          {action}
+        </div>
+      </motion.article>
+    );
+  }
 
   return (
     <motion.article
@@ -116,7 +175,7 @@ function CreatorCard({ item, className }: CreatorCardProps) {
               {item.verified ? <VerifiedBadge size="sm" className="size-3.5" /> : null}
             </div>
             <p data-slot="creator-handle" className="mt-1.5 truncate text-xs text-white/40">
-              @{item.handle}
+              {item.meta ?? `@${item.handle}`}
             </p>
           </div>
         </div>
