@@ -101,6 +101,15 @@ describe('MatchRow', () => {
   });
 });
 
+describe('MatchRow while names load', () => {
+  it('keeps the top line height with no competition or stadium yet', () => {
+    const markup = render(
+      <MatchRow data={{ ...matchUpcomingCheArs, competition: undefined, venue: undefined }} />
+    );
+    expect(sliceSlot(markup, 'match-row-top')).toContain('min-h-4');
+  });
+});
+
 describe('MatchRow in a history list', () => {
   it('shows the date where "FT" goes, and keeps "AET" after it', () => {
     const ft = render(

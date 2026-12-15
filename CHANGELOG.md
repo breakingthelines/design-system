@@ -5,6 +5,14 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.120.1]
+
+### Fixed: `MatchRow` top line keeps its height
+
+- An upcoming card whose competition and stadium names are still loading kept
+  an empty top line of zero height, so the card grew by a line when the names
+  arrived. The line now holds its 16 px.
+
 ## [0.120.0]
 
 ### Added: `MatchRow` and `MatchList`
