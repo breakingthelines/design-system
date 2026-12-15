@@ -1159,7 +1159,10 @@ function SiteNav({
             </motion.div>
           ) : null}
         </AnimatePresence>
-        <LinkComponent href={logoHref} className="flex items-center">
+        <LinkComponent
+          href={logoHref}
+          className="relative flex items-center pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-['']"
+        >
           {logo ?? (
             <BtlWordmark
               data-slot="button"
@@ -1771,7 +1774,7 @@ function SiteNav({
                 // touch target instead of a bare text sliver next to the
                 // boxed Sign Up button. Reverts to the original zero-padding
                 // text link on desktop (sm:py-0) — desktop is unchanged.
-                className="py-2.5 sm:py-0 text-[12px] leading-[18px] tracking-[-0.36px] text-grey-500 transition-colors hover:text-white/80 cursor-pointer"
+                className="py-2.5 sm:py-0 pointer-coarse:min-h-11 pointer-coarse:px-2 text-[12px] leading-[18px] tracking-[-0.36px] text-grey-500 transition-colors hover:text-white/80 cursor-pointer"
               >
                 Log in
               </button>
@@ -1779,7 +1782,7 @@ function SiteNav({
             {signUpHref && (
               <LinkComponent
                 href={signUpHref}
-                className="flex items-center justify-center rounded-none bg-red-100 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-red-300"
+                className="flex items-center justify-center rounded-none bg-red-100 px-4 py-2.5 pointer-coarse:min-h-11 text-xs font-medium text-white transition-colors hover:bg-red-300 active:bg-red-300"
               >
                 Sign Up
               </LinkComponent>
