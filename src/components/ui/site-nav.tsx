@@ -1159,7 +1159,10 @@ function SiteNav({
             </motion.div>
           ) : null}
         </AnimatePresence>
-        <LinkComponent href={logoHref} className="flex items-center">
+        <LinkComponent
+          href={logoHref}
+          className="relative flex items-center pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-['']"
+        >
           {logo ?? (
             <BtlWordmark
               data-slot="button"
@@ -1291,7 +1294,7 @@ function SiteNav({
             type="button"
             aria-label="Search"
             onClick={onSearchClick}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
+            className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-[''] flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
           >
             {/* A little tilt-and-grow on hover — reads as the glass glancing
                 to search, not just a static swap to white. */}
@@ -1416,7 +1419,7 @@ function SiteNav({
                       <button
                         type="button"
                         aria-label="Notifications"
-                        className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
+                        className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']"
                       />
                     }
                   >
@@ -1442,7 +1445,7 @@ function SiteNav({
                   type="button"
                   aria-label="Notifications"
                   onClick={onNotificationsClick}
-                  className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white"
+                  className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']"
                 >
                   <IconPop hover={{ scale: 1.15, y: -2 }} reduceMotion={reduceMotion}>
                     <NotificationIcon className="size-[14px]" />
@@ -1740,7 +1743,7 @@ function SiteNav({
                 type="button"
                 aria-label="Search"
                 onClick={onSearchClick}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white sm:hidden"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-[''] flex size-8 cursor-pointer items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white sm:hidden"
               >
                 <SearchIcon className="size-[14px]" />
               </button>
@@ -1771,7 +1774,7 @@ function SiteNav({
                 // touch target instead of a bare text sliver next to the
                 // boxed Sign Up button. Reverts to the original zero-padding
                 // text link on desktop (sm:py-0) — desktop is unchanged.
-                className="py-2.5 sm:py-0 text-[12px] leading-[18px] tracking-[-0.36px] text-grey-500 transition-colors hover:text-white/80 cursor-pointer"
+                className="py-2.5 sm:py-0 pointer-coarse:min-h-11 pointer-coarse:px-2 text-[12px] leading-[18px] tracking-[-0.36px] text-grey-500 transition-colors hover:text-white/80 cursor-pointer"
               >
                 Log in
               </button>
@@ -1779,7 +1782,7 @@ function SiteNav({
             {signUpHref && (
               <LinkComponent
                 href={signUpHref}
-                className="flex items-center justify-center rounded-none bg-red-100 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-red-300"
+                className="flex items-center justify-center rounded-none bg-red-100 px-4 py-2.5 pointer-coarse:min-h-11 text-xs font-medium text-white transition-colors hover:bg-red-300 active:bg-red-300"
               >
                 Sign Up
               </LinkComponent>
@@ -1795,7 +1798,7 @@ function SiteNav({
                 <button
                   type="button"
                   aria-label="Menu"
-                  className="flex items-center justify-center text-white/80 transition-colors hover:text-white cursor-pointer"
+                  className="relative flex items-center justify-center text-white/80 transition-colors hover:text-white cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']"
                 />
               }
             >

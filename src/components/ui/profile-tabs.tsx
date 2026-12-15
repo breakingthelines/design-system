@@ -32,10 +32,10 @@ function ProfileTabs({ className, tabs, activeTab, onTabChange, ...props }: Prof
             aria-selected={isActive}
             onClick={() => onTabChange?.(tab.id)}
             className={cn(
-              'flex h-[35px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] px-4 py-3 text-sm font-semibold tracking-tight transition-colors',
+              'flex h-[35px] pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-[4px] px-4 py-3 text-sm font-semibold tracking-tight transition-colors',
               isActive
                 ? 'border border-grey-300 bg-grey-200 text-foreground'
-                : 'text-[#807c7c] hover:text-foreground'
+                : 'text-[#807c7c] hover:text-foreground active:text-foreground'
             )}
           >
             {tab.label}

@@ -5,6 +5,15 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.137.0]
+
+Mobile round. On a coarse pointer (a finger) controls reach 44px and text fields stop triggering the iOS focus zoom. Desktop is unchanged.
+
+- Touch targets, with the drawn size unchanged where the control has chrome (a `pointer-coarse:after` hit area): SiteNav hamburger, logo, and the Search and Notifications squares; GoBack; EngagementBar like, comment and the other actions; HeroCard slide dots (`py-5`). Real `min-h-11`: SiteNav Log in and Sign Up (`min-h-11`), footer links, caret triggers and submenu rows, the footer email and legal links; `size-11` footer socials; `ProfileTabs` tabs (`h-11`); `TabbedPage` tabs (the match page rail); `Button` (`min-h-11`, and `min-w-11` on the icon sizes).
+- 16px fields on coarse pointers: `Textarea`, the `GifPicker` search, the `PredictionFormCard` score inputs, the `PlayerMultiSelectField` search.
+- SiteFooter: a submenu popover that would pass the viewport edge (it overflowed sideways at 360px) is nudged back inside an 8px margin when it opens.
+- Pressed states: `active:` on the footer, engagement actions and profile tabs; `Button` moves 1px down under `(hover: none)`.
+
 ## [0.136.0]
 
 ContentCard `variant="list"` takes `hideEngagement`: the row drops the like and

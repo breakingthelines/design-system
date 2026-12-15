@@ -403,7 +403,7 @@ function PlayerMultiSelectField(props: PlayerMultiSelectFieldProps) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label={`Search ${label}`}
-          className="font-content rounded-[3px] border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-white placeholder:text-white/40 focus:border-white/20 focus:bg-white/[0.06] focus:outline-none"
+          className="font-content rounded-[3px] border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm pointer-coarse:text-base text-white placeholder:text-white/40 focus:border-white/20 focus:bg-white/[0.06] focus:outline-none"
         />
       ) : null}
 

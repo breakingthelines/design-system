@@ -14,7 +14,7 @@ export type GoBackVariant = 'default' | 'subtle';
 export type GoBackSize = 'sm' | 'md';
 
 const goBackVariants: VariantFn<{ variant?: GoBackVariant | null; size?: GoBackSize | null }> = cva(
-  'group/go-back inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full py-1 pl-1 pr-3.5 font-sans font-bold tracking-[-0.28px] transition-colors outline-none backdrop-blur-sm disabled:pointer-events-none disabled:opacity-50',
+  'group/go-back relative inline-flex cursor-pointer select-none items-center pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-[""] gap-1.5 rounded-full py-1 pl-1 pr-3.5 font-sans font-bold tracking-[-0.28px] transition-colors outline-none backdrop-blur-sm disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
