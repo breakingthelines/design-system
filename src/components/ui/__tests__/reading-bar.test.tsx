@@ -109,6 +109,8 @@ describe('ReadingBar', () => {
       (p) => typeof p.value === 'string' && typeof p.children === 'string'
     );
     expect(items.map((p) => p.children)).toEqual(['Small', 'Medium', 'Large']);
+    // Picking a size closes the menu.
+    expect(items.every((p) => p.closeOnClick === true)).toBe(true);
     const group = findAll(tree, (p) => typeof p.onValueChange === 'function')[0];
     (group.onValueChange as (v: string) => void)('sm');
     expect(props.onFontSizeChange).toHaveBeenCalledWith('sm');
