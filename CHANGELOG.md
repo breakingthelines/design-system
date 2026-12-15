@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.153.0]
+
+No crest is whitened any more. Every club crest and competition logo on every page-flip face (cover, picks and inner pages) draws in full colour on the small light plate the cover introduced in 0.152.0, in both `FaceDOM` and `drawFaceCanvas`. The plate tone follows the mark: white for coloured or dark marks, grey (grey-500 at 94%) for white marks such as the Premier League lion and the white Ligue 1 mark, set per image with the new optional `FaceImage.plate` (`'white' | 'grey'`, default white; the platform keeps the list of light marks and passes the tone). `whitenLogo` is deleted, so inner crests no longer need a CORS-clean source to render. New export: the `CrestPlateTone` type. New stories: Page Flip / Crest Plates (Serie A, Premier League, Ligue 1, Como, Arsenal on the cover and an inner page, large and small).
+
 ## [0.152.0]
 
 Cover crests are full colour. `FaceDOM` and `drawFaceCanvas` draw the cover's club and league marks as the real crest on a small light plate (94% white, 20% radius, the crest at 78% of the plate) instead of the engraved-white silhouette, so a dark mark and a white one both read on the near-black cover and the static cover and the 3D reveal match. Circle media inside the issue keeps `whitenLogo`. A single-page `IssueReader` (a phone) now keeps the pager's 56px band out of the canvas so the book centres between the top of the stage and the pager. A single page follows a drag 1:1 toward the screen edge (`turnProgress`): the spine is the left edge of the screen, so the hinge solve could never be dragged past upright and a swipe never turned the page; a drag past half way now lands. The `Book3D` host sets `touch-action: none` as well as its canvas.

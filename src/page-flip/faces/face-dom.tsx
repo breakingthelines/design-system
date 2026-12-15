@@ -7,8 +7,14 @@
 // Every size is in container query units (cqw = 1% of the PAGE width), never
 // viewport units, so type and insets scale with the page whatever the window.
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
+import {
+  CREST_PLATE_FILL,
+  CREST_PLATE_INNER,
+  CREST_PLATE_RADIUS,
+  type CrestPlateTone,
+} from './crest-plate';
 import {
   BYLINE_MAX_AVATARS,
   bylineText,
@@ -32,7 +38,6 @@ import {
   quoteSizeCqw,
   statSizeCqw,
 } from './face-layout';
-import { whitenLogo } from './whiten-logo';
 
 function headingClass(font: HeadingFont): string {
   return font === 'le-monde' ? 'font-display' : 'font-sans';
@@ -54,51 +59,6 @@ function Mark({ className, style }: { className?: string; style?: React.CSSPrope
   );
 }
 
-/**
- * A crest/logo whitened by the SAME `whitenLogo` the 3D book uses, drawn into a
- * canvas at the source's own resolution so the static poster matches the 3D pages
- * and stays crisp (CSS `object-contain` scales it into the display box). The
- * source is loaded crossOrigin (cache-busted to share the canvas-texture loader's
- * key). On any failure (no CORS, 404, no context) it renders `fallback`.
- */
-function WhitenedLogo({
-  url,
-  className,
-  style,
-  fallback,
-}: {
-  url: string;
-  className?: string;
-  style?: React.CSSProperties;
-  fallback: React.ReactNode;
-}) {
-  const [failed, setFailed] = useState(false);
-  const doneFor = useRef<string | null>(null);
-
-  const drawTo = (canvas: HTMLCanvasElement | null) => {
-    if (!canvas || doneFor.current === url) return;
-    doneFor.current = url;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.addEventListener('load', () => {
-      const light = whitenLogo(img);
-      const ctx = canvas.getContext('2d');
-      if (!light || !ctx) {
-        setFailed(true);
-        return;
-      }
-      canvas.width = light.width;
-      canvas.height = light.height;
-      ctx.drawImage(light, 0, 0);
-    });
-    img.addEventListener('error', () => setFailed(true));
-    img.src = `${url}${url.includes('?') ? '&' : '?'}__cors=1`;
-  };
-
-  if (failed) return <>{fallback}</>;
-  return <canvas ref={drawTo} className={className} style={style} aria-hidden="true" />;
-}
-
 /** A size in container-width units with a pixel floor so tiny pages stay legible. */
 const cq = (cqw: number, minPx = 0): string => (minPx ? `max(${minPx}px, ${cqw}cqw)` : `${cqw}cqw`);
 
@@ -109,8 +69,8 @@ function CircleMedia({ media, size }: { media: FaceImage; size: string }) {
   const [broken, setBroken] = useState(false);
   const box = { width: size, height: size };
 
-  // Crests + competition logos (contain) → the SAME engraved whitening the 3D
-  // book uses (canvas), so the static poster matches. No art → BTL placeholder.
+  // Crests + competition logos (contain) → full colour on the light plate.
+  // No art → BTL placeholder.
   if (media.fit === 'contain') {
     const placeholder = (
       <span
@@ -122,10 +82,11 @@ function CircleMedia({ media, size }: { media: FaceImage; size: string }) {
     );
     if (media.url) {
       return (
-        <WhitenedLogo
+        <CrestPlate
           url={media.url}
-          className="shrink-0 object-contain"
-          style={box}
+          tone={media.plate}
+          box={box}
+          className="shrink-0"
           fallback={placeholder}
         />
       );
@@ -166,16 +127,20 @@ function CircleMedia({ media, size }: { media: FaceImage; size: string }) {
 
 const LOGO_CELL = cq(COVER_LOGO_CQW, 24);
 
-/** A full-colour crest on a small light plate (same as the canvas cover), or the fallback. */
+/** A full-colour crest on a small light plate (same as the canvas faces), or the fallback. */
 function CrestPlate({
   url,
+  tone = 'white',
   part,
   box,
+  className,
   fallback,
 }: {
   url: string;
-  part: 'club' | 'league';
+  tone?: CrestPlateTone;
+  part?: 'club' | 'league';
   box: React.CSSProperties;
+  className?: string;
   fallback: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
@@ -183,15 +148,21 @@ function CrestPlate({
   return (
     <span
       data-part={part}
-      style={box}
-      className="grid place-items-center rounded-[20%] bg-white/[0.94]"
+      data-plate={tone}
+      style={{
+        ...box,
+        background: CREST_PLATE_FILL[tone],
+        borderRadius: `${CREST_PLATE_RADIUS * 100}%`,
+      }}
+      className={`grid place-items-center ${className ?? ''}`}
     >
       <img
         src={url}
         alt=""
         loading="eager"
         onError={() => setFailed(true)}
-        className="size-[78%] object-contain"
+        style={{ width: `${CREST_PLATE_INNER * 100}%`, height: `${CREST_PLATE_INNER * 100}%` }}
+        className="object-contain"
       />
     </span>
   );
@@ -213,7 +184,9 @@ function BareLogo({ media, part }: { media: FaceImage; part: 'club' | 'league' }
     </span>
   );
   if (!media.url) return <span data-part={part}>{monogram}</span>;
-  return <CrestPlate url={media.url} part={part} box={box} fallback={monogram} />;
+  return (
+    <CrestPlate url={media.url} tone={media.plate} part={part} box={box} fallback={monogram} />
+  );
 }
 
 /** Stable keys for a list of images: the url (or monogram), suffixed when repeated. */
