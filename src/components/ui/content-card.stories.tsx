@@ -85,6 +85,16 @@ export const List = meta.story({
   ),
 });
 
+export const Mini = meta.story({
+  render: () => (
+    <div className="flex h-[307px] w-[360px] flex-col gap-2">
+      <ContentCard item={listItem} variant="mini" href="#" />
+      <ContentCard item={{ ...listItem, id: 'm2' }} variant="mini" href="#" />
+      <ContentCard item={{ ...listItem, id: 'm3' }} variant="mini" href="#" />
+    </div>
+  ),
+});
+
 export const GridRow = meta.story({
   name: 'Grid \u2014 3 Column',
   render: () => (
