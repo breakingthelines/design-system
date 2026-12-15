@@ -29,6 +29,11 @@ const engagementBarVariants: VariantFn<{ variant?: EngagementBarVariant | null }
 
 export interface EngagementAction {
   type: 'like' | 'comment' | 'repost' | 'bookmark' | 'share';
+  /**
+   * Shown beside the icon. 0 and a missing count print nothing, so a default
+   * action list never leaks "0"; a host applying a public count rule passes
+   * `undefined` for a number it hides.
+   */
   count?: number;
   active?: boolean;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -95,7 +100,7 @@ function EngagementBar({ className, variant, actions, ...props }: EngagementBarP
             aria-pressed={isActive}
           >
             <Icon weight={isActive ? 'fill' : 'regular'} className={isFull ? 'size-5' : 'size-4'} />
-            {action.count !== undefined && (
+            {action.count !== undefined && action.count > 0 && (
               <span className={cn('text-xs', isFull && 'text-sm')}>
                 {formatCount(action.count)}
               </span>
