@@ -539,7 +539,7 @@ function ThoughtsPanel({
                         : 'bg-grey-200 border-grey-300 hover:bg-grey-200 hover:border-[#807c7c]'
                     )}
                   >
-                    Post
+                    Create
                   </Button>
                 </div>
 

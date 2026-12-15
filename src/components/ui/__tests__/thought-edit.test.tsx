@@ -92,11 +92,12 @@ describe('ThoughtComposer in edit mode', () => {
     );
     expect(markup).toContain('Save');
     expect(markup).toContain('Cancel');
-    expect(markup).not.toContain('>Post<');
+    expect(markup).not.toContain('>Create<');
   });
 
-  it('keeps Post and no Cancel outside edit mode', () => {
+  it('keeps Create and no Cancel outside edit mode', () => {
     const markup = render(<ThoughtComposer onSubmit={vi.fn()} />);
     expect(markup).not.toContain('Cancel');
+    expect(markup).not.toContain('>Post<');
   });
 });

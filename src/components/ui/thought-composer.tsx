@@ -703,7 +703,7 @@ function ThoughtComposer({
                   : 'bg-grey-200 border-grey-300 hover:bg-grey-200 hover:border-[#807c7c]'
               )}
             >
-              {editing ? submitLabel : 'Post'}
+              {editing ? submitLabel : 'Create'}
             </Button>
           </div>
         )}

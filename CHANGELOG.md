@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.157.0]
+
+The Thoughts composer's publish button reads "Create" instead of "Post", in `ThoughtComposer` (when not editing; the edit mode keeps its `submitLabel`) and in `ThoughtsPanel`'s composer. Nothing else changes.
+
 ## [0.156.0]
 
 The footer's legal links get a 44px touch target. Each link keeps its drawn size (12px text on a 16px line); on a coarse pointer its transparent hit area now reaches 14px above and below (was 3px), and wrapped legal rows sit 28px apart instead of 8px, so a row's hit area ends where the next row's starts. At 390px the second row (Sitemap, Docs, Features, Partners) used to sit 24px below the first, under a 44px target. With a mouse the rows keep their 8px gap.
