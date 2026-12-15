@@ -1,7 +1,5 @@
 'use client';
 
-import * as React from 'react';
-
 import { imageChain, useSourceChain } from '#/components/ui/entity-asset-image';
 import { useLinkComponent } from '#/components/ui/link-context';
 import { cn } from '#/lib/utils';

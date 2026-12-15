@@ -85,11 +85,9 @@ const optionBBody = (
 
 export const OptionB = meta.story({
   name: 'Option B (main + rail, last slot sticky)',
-  parameters: { viewport: { defaultViewport: 'desktop' } },
-  render: (args) => (
+  render: () => (
     <div className="w-[1144px]">
       <MatchShell
-        {...args}
         aside={
           <MatchAdRail>
             <Promos />
@@ -104,10 +102,9 @@ export const OptionB = meta.story({
 
 export const OptionBTablet = meta.story({
   name: 'Option B at 1024 (rail docked)',
-  render: (args) => (
+  render: () => (
     <div className="w-[1024px]">
       <MatchShell
-        {...args}
         aside={
           <MatchAdRail>
             <Promos />
@@ -122,10 +119,9 @@ export const OptionBTablet = meta.story({
 
 export const OptionBPhone = meta.story({
   name: 'Option B at 390 (no rail, inline promos)',
-  render: (args) => (
+  render: () => (
     <div className="w-[390px] px-4">
       <MatchShell
-        {...args}
         aside={
           <MatchAdRail>
             <Promos />
@@ -140,11 +136,9 @@ export const OptionBPhone = meta.story({
 
 export const NoRail = meta.story({
   name: 'No rail (empty aside)',
-  render: (args) => (
+  render: () => (
     <div className="w-[1144px]">
-      <MatchShell {...args} aside={null}>
-        {optionBBody}
-      </MatchShell>
+      <MatchShell aside={null}>{optionBBody}</MatchShell>
     </div>
   ),
 });
