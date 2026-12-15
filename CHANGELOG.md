@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.150.0]
+
+`CoverFaceSpec` takes four optional parts for the Issue #1 cover: `byline` (up to 3 avatars and "With @btl, @tommy and 1 more"), `thisWeek` (label, fixture, kick-off), `stamp` ("First call" or "First grade" with its value) and `coverLine` (the first sentence of a Thought, cut at 60 characters on a word). `FaceDOM` and `drawFaceCanvas` draw them in the same place from shared cqw metrics, so the 3D cover matches the live pane. `FaceDOM` tags every cover part with `data-part` (club, league, handle, byline, avatar, week, stamp, line, photo), and a new `splitText` prop wraps each handle character and each cover-line word in a span for animation. New exports: `clampCoverLine`, `bylineText`, and the `CoverByline`, `CoverThisWeek` and `CoverStamp` types.
+
 ## [0.149.0]
 
 `FixtureCard` takes an optional `action` (drawn bottom right in the card footer, for Predict and Grade buttons), `CreatorCard` takes an optional `action` (Follow and Following, which turns the card into a compact row) and `item.meta` (a muted line such as "@btl · Squad · 587 followers"), and the page-flip content face has a new `quote` body (Thought text, author, handle, avatar, date) for the first Thought page. Nothing changes when the new props are not passed.

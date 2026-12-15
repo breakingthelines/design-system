@@ -49,12 +49,17 @@ export type {
   FaceListItem,
   CoverTransform,
   CoverFaceSpec,
+  CoverByline,
+  CoverThisWeek,
+  CoverStamp,
   ContentFaceSpec,
   PhotoFaceSpec,
   BackFaceSpec,
   ContentBody,
 } from './faces/face-spec';
 export { FaceDOM } from './faces/face-dom';
+export type { FaceDOMProps } from './faces/face-dom';
+export { clampCoverLine, bylineText } from './faces/face-spec';
 export { drawFaceCanvas, FACE_W, FACE_H } from './faces/draw-face-canvas';
 export { useFaceTextures } from './faces/use-face-textures';
 export type { BookTexturePage } from './faces/use-face-textures';
