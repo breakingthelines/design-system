@@ -285,6 +285,7 @@ export {
   type DataRowProps,
   type DataCellProps,
   type DataTableDensity,
+  type DataTableVariant,
 } from './components/ui/data-table';
 
 export {
@@ -382,3 +383,10 @@ export * from './hooks/index';
 
 // Tokens
 export * from './tokens/index';
+
+// Entity page parts from Gab's Player Page (Figma 3808:9130, 3809:11633).
+export * from './components/ui/entity-panel';
+export * from './components/ui/percentile-stat';
+export * from './components/ui/stat-group-card';
+export * from './components/ui/honour-card';
+export * from './components/ui/timeline-list';
