@@ -623,7 +623,7 @@ function ComposeMenuPanel({ items }: { items: ComposeItem[] }) {
  *  into here rather than reinvented, so Create reads as the header's primary
  *  CTA catching brand-red light on hover. */
 const CREATE_PILL_CLASSNAME =
-  'flex h-8 cursor-pointer items-center justify-center rounded-[4px] border border-white/5 bg-white/10 px-[8px] text-[12px] font-semibold leading-[16px] tracking-[-0.36px] text-white backdrop-blur-[15px] transition-colors hover:bg-white/[0.16]';
+  'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-[7px] pointer-coarse:after:content-[""] flex h-8 cursor-pointer items-center justify-center rounded-[4px] border border-white/5 bg-white/10 px-[8px] text-[12px] font-semibold leading-[16px] tracking-[-0.36px] text-white backdrop-blur-[15px] transition-colors hover:bg-white/[0.16]';
 
 /**
  * Priority-based responsive collapse for the signed-in mobile actions
@@ -690,7 +690,7 @@ const NAV_MENU_ITEM_CLASSNAME =
   'rounded-[4px] px-4 py-2.5 text-[12px] leading-[18px] tracking-[-0.36px] text-muted-text transition-colors hover:bg-white/5 hover:text-white';
 
 const ACCOUNT_TRIGGER_CLASSNAME =
-  'flex h-8 cursor-pointer items-center gap-[8px] rounded-[4px] border border-white/5 bg-white/10 px-[8px] backdrop-blur-[15px]';
+  'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-[7px] pointer-coarse:after:content-[""] flex h-8 cursor-pointer items-center gap-[8px] rounded-[4px] border border-white/5 bg-white/10 px-[8px] backdrop-blur-[15px]';
 
 /** The shared `Avatar` primitive (avatar.tsx) bakes in a 2px `ring-background`
  *  (near-black in dark mode) plus a mix-blend-darken after-border — both
@@ -1325,7 +1325,7 @@ function SiteNav({
             whileHover={reduceMotion ? undefined : 'hover'}
             whileTap={reduceMotion ? undefined : { scale: 0.92 }}
             className={cn(
-              'relative size-8 items-center justify-center rounded-[4px] border border-white/5 bg-white/5 text-grey-500 backdrop-blur-[15px] transition-colors hover:bg-white/10',
+              'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-[7px] pointer-coarse:after:content-[""] size-8 items-center justify-center rounded-[4px] border border-white/5 bg-white/5 text-grey-500 backdrop-blur-[15px] transition-colors hover:bg-white/10',
               // Lowest-priority item in the collapse ladder — first to go
               // below the (context-aware) width budget. Always shown at sm+
               // (both thresholds are well under the 640px tablet
