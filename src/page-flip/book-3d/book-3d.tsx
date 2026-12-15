@@ -140,6 +140,7 @@ export function Book3D({
         width: '100%',
         height: '100%',
         overflow: 'hidden',
+        touchAction: 'none',
         userSelect: 'none',
         WebkitUserSelect: 'none',
         cursor: 'grab',

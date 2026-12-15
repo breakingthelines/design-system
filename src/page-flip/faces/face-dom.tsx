@@ -166,7 +166,38 @@ function CircleMedia({ media, size }: { media: FaceImage; size: string }) {
 
 const LOGO_CELL = cq(COVER_LOGO_CQW, 24);
 
-/** An engraved-white crest/logo (no background) or a bare white monogram — cover grids. */
+/** A full-colour crest on a small light plate (same as the canvas cover), or the fallback. */
+function CrestPlate({
+  url,
+  part,
+  box,
+  fallback,
+}: {
+  url: string;
+  part: 'club' | 'league';
+  box: React.CSSProperties;
+  fallback: React.ReactNode;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span data-part={part}>{fallback}</span>;
+  return (
+    <span
+      data-part={part}
+      style={box}
+      className="grid place-items-center rounded-[20%] bg-white/[0.94]"
+    >
+      <img
+        src={url}
+        alt=""
+        loading="eager"
+        onError={() => setFailed(true)}
+        className="size-[78%] object-contain"
+      />
+    </span>
+  );
+}
+
+/** A full-colour crest/logo on a light plate, or a bare white monogram — cover grids. */
 function BareLogo({ media, part }: { media: FaceImage; part: 'club' | 'league' }) {
   const box = { width: LOGO_CELL, height: LOGO_CELL };
   const monogram = (
@@ -182,11 +213,7 @@ function BareLogo({ media, part }: { media: FaceImage; part: 'club' | 'league' }
     </span>
   );
   if (!media.url) return <span data-part={part}>{monogram}</span>;
-  return (
-    <span data-part={part} className="grid">
-      <WhitenedLogo url={media.url} className="object-contain" style={box} fallback={monogram} />
-    </span>
-  );
+  return <CrestPlate url={media.url} part={part} box={box} fallback={monogram} />;
 }
 
 /** Stable keys for a list of images: the url (or monogram), suffixed when repeated. */
