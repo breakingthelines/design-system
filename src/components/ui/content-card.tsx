@@ -27,6 +27,7 @@ const contentCardVariants: VariantFn<{ variant?: ContentCardVariant | null }> = 
         grid: 'flex flex-col backdrop-blur-[20px]',
         list: 'flex flex-col backdrop-blur-[20px]',
         portrait: 'flex flex-col backdrop-blur-[20px]',
+        mini: 'flex flex-col backdrop-blur-[20px]',
       } satisfies Record<ContentCardVariant, string>,
     },
     defaultVariants: {
@@ -35,7 +36,7 @@ const contentCardVariants: VariantFn<{ variant?: ContentCardVariant | null }> = 
   }
 );
 
-type ContentCardVariant = 'grid' | 'list' | 'portrait';
+type ContentCardVariant = 'grid' | 'list' | 'portrait' | 'mini';
 type MotionSafeArticleProps = Omit<
   React.ComponentProps<'article'>,
   'children' | 'onDrag' | 'onDragStart' | 'onDragEnd' | 'onAnimationStart'
@@ -118,6 +119,7 @@ function ContentCard({
 }: ContentCardProps) {
   const isList = variant === 'list';
   const isPortrait = variant === 'portrait';
+  const isMini = variant === 'mini';
   const LinkComponent = useLinkComponent();
   const vtStyle = viewTransitionName ? { viewTransitionName } : undefined;
 
@@ -203,6 +205,61 @@ function ContentCard({
           </div>
         </div>
       </motion.article>
+    );
+  }
+
+  /* ── MINI card (Figma Arena 3395:25575) ───────────
+   * A 108px thumbnail, a two-line 14px title and a 12px avatar byline in a
+   * card with 8px padding. No engagement bar. The whole card is the link and
+   * it fills its parent's height, so a column of them can share a column. */
+  if (isMini) {
+    return (
+      <article
+        data-slot="content-card"
+        data-variant="mini"
+        className={cn(
+          'group/content-card relative flex h-full min-h-[88px] gap-2 overflow-hidden rounded-lg border border-white/5 bg-grey-200 p-2 text-white',
+          className
+        )}
+        onClick={onClick}
+        {...props}
+      >
+        <div
+          className="relative w-[108px] shrink-0 self-stretch overflow-hidden rounded-[4px] border border-white/5"
+          style={vtStyle}
+        >
+          <Image
+            src={item.imageUrl}
+            alt=""
+            presentation={item.imagePresentation}
+            className="size-full"
+            imgClassName="transition-transform duration-300 group-hover/content-card:scale-[1.03]"
+          />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 px-2">
+          <h3 className="line-clamp-2 text-sm leading-[1.25] tracking-[-0.42px] text-white">
+            {item.title}
+          </h3>
+          <div className="flex items-center gap-1">
+            <Avatar size="sm" className="size-3">
+              {item.author.avatarUrl ? <AvatarImage src={item.author.avatarUrl} alt="" /> : null}
+              <AvatarFallback className="text-[6px]">
+                {item.author.initials ?? item.author.name.slice(0, 1)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="min-w-0 truncate text-xs leading-[18px] tracking-[-0.36px] text-[#ccc4c4]">
+              {item.author.name}
+            </span>
+          </div>
+        </div>
+        {href ? (
+          <LinkComponent
+            href={href}
+            aria-label={item.title}
+            className="absolute inset-0 z-10 rounded-lg focus-visible:outline-2 focus-visible:outline-white/40"
+          />
+        ) : null}
+      </article>
     );
   }
 
