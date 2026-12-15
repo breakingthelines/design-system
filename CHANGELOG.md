@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.130.1]
+
+Fix: `ShortcutBar` and `ShortcutLink` were not exported from the package index.
+
 ## [0.130.0]
 
 - `TabbedPage` and `GameCentreTabRail` take `variant="filled"`: the Match Centre bar from Gab 2316:11223 with equal-width 44px tabs and a filled grey-200 active tab. The default stays the underline bar. Below `sm` the rail actions wrap onto their own row above the tabs.

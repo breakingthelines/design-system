@@ -29,6 +29,7 @@ export * from './components/ui/field';
 export * from './components/ui/gif-picker';
 export * from './components/ui/go-back';
 export * from './components/ui/filter-bar';
+export * from './components/ui/shortcut-bar';
 export * from './components/ui/filter-modal';
 export * from './components/ui/hero-card';
 export * from './components/ui/icon-button';
