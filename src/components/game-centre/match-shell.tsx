@@ -4,62 +4,55 @@ import * as React from 'react';
 
 import { imageChain, useSourceChain } from '#/components/ui/entity-asset-image';
 import { cn } from '#/lib/utils';
+import { useLinkComponent } from '#/components/ui/link-context';
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * Match shell + AD rail (Match Centre layout helpers)
+ * Match shell + house rail (Match Centre layout helpers)
  *
- * Layout primitives that frame the Match Centre body beneath the scoreboard
- * header + tab rail (Figma 2177-9474 Game Day / 2177-9665 Stats). They own the
- * column geometry only — every cell is `children`, so the page composes the
- * real modules (PotM, MatchTimeline, TeamStatsComparison, ShotMap …) into them.
+ * Layout primitives that frame the Match Centre body (Figma 2177-9474). They
+ * own the column geometry only: every cell is `children`, so the page composes
+ * the real modules into them.
  *
- *   - `MatchShell`        — the two-region grid: a flexible `main` content
- *                           column and an optional fixed-width `aside` rail
- *                           (where the AD slots live on wide screens). Two
- *                           presets via `columns`:
- *                             • `'three'` (Game Day) — content + rail.
- *                             • `'two'`   (Stats)    — content + rail, narrower
- *                               default content gap; rail optional.
- *                           The rail collapses below the content on narrow
- *                           viewports (it is never load-bearing).
- *   - `MatchAdRail`       — vertical stack wrapper for the rail's AD slots.
- *   - `MatchAdSlot`       — the gradient "AD" placeholder tile (house slot).
- *   - `MatchRecapStrip`   — the slim full-time recap bar ("FT · home n–n away").
+ *   - `MatchShell`        - one main column plus at most one rail. From `lg`
+ *                           (1024px) the rail docks to the right at 227px; below
+ *                           `lg` the rail is hidden and never stacks under the
+ *                           content (the page uses `MatchInlineSlot` instead).
+ *                           With no aside the main column takes the full width.
+ *   - `MatchAdRail`       - vertical stack for the rail's slots. Its last child is
+ *                           sticky so the rail never runs out while the main
+ *                           column scrolls.
+ *   - `MatchAdSlot`       - Gab's gradient frame. With `children` it holds a house
+ *                           promo (no "AD" label); without, the old placeholder.
+ *   - `MatchInlineSlot`   - a promo position inside the main column, shown only
+ *                           below `lg` where the rail is hidden.
+ *   - `MatchHousePromo`   - the render-only promo content for a slot.
+ *   - `MatchRecapStrip`   - the slim full-time recap bar.
  *
  * Render-only. No fetching, no router awareness. Tailwind handles the
- * responsive collapse so there is no JS breakpoint logic to drift.
+ * responsive switch so there is no JS breakpoint logic to drift.
  * ──────────────────────────────────────────────────────────────────────────── */
 
+/** @deprecated Both presets render the same layout. */
 export type MatchShellColumns = 'two' | 'three';
 
 export interface MatchShellProps {
   /** Primary content column (modules stacked by the page). */
   children: React.ReactNode;
-  /** Optional rail content (typically a `MatchAdRail`). Omit for no rail. */
+  /** Optional rail content (typically a `MatchAdRail`). Omit or pass null for no rail. */
   aside?: React.ReactNode;
-  /**
-   * Column preset. `three` is the Game Day layout, `two` the Stats layout.
-   * Both render main + optional rail; the preset only tunes spacing. Default:
-   * `three`.
-   */
+  /** @deprecated Both values produce the same layout. */
   columns?: MatchShellColumns;
   className?: string;
 }
 
 export function MatchShell({ children, aside, columns = 'three', className }: MatchShellProps) {
-  const hasAside = Boolean(aside);
+  const hasAside = aside !== null && aside !== undefined && aside !== false && aside !== '';
   return (
     <div
       data-slot="match-shell"
       data-columns={columns}
       data-has-aside={hasAside ? 'true' : 'false'}
-      className={cn(
-        'flex w-full flex-col gap-4',
-        // The rail docks to the right on wide screens; on narrow it stacks
-        // beneath the content. `xl` keeps it off small screens entirely.
-        hasAside && 'xl:flex-row xl:items-start',
-        className
-      )}
+      className={cn('flex w-full flex-col gap-4', hasAside && 'lg:flex-row', className)}
     >
       <div data-slot="match-shell-main" className="flex min-w-0 flex-1 flex-col gap-4">
         {children}
@@ -67,7 +60,7 @@ export function MatchShell({ children, aside, columns = 'three', className }: Ma
       {hasAside ? (
         <aside
           data-slot="match-shell-aside"
-          className="flex w-full shrink-0 flex-col gap-4 xl:w-[227px]"
+          className="hidden flex-col gap-4 lg:flex lg:w-[227px] lg:shrink-0 lg:self-stretch"
         >
           {aside}
         </aside>
@@ -83,35 +76,170 @@ export interface MatchAdRailProps {
 
 export function MatchAdRail({ children, className }: MatchAdRailProps) {
   return (
-    <div data-slot="match-ad-rail" className={cn('flex flex-col gap-4', className)}>
+    <div
+      data-slot="match-ad-rail"
+      className={cn(
+        'flex flex-1 flex-col gap-4',
+        // The last slot follows the page so the rail is never blank.
+        'lg:[&>*:last-child]:sticky lg:[&>*:last-child]:top-6',
+        className
+      )}
+    >
       {children}
     </div>
   );
 }
 
 export interface MatchAdSlotProps {
-  /** Slot height in px (house slots vary by position). Default: 339. */
+  /** Slot height in px for the rail variant (Gab: 400, 339, 355). Default: 339. */
   height?: number;
-  /** Label shown in the placeholder. Default: "AD". */
+  /** Label shown in the childless placeholder. Default: "AD". */
   label?: string;
+  /** Promo content. With children the slot has no label and is announced. */
+  children?: React.ReactNode;
+  /** `rail` is fixed height; `inline` grows with its content. Default: `rail`. */
+  variant?: 'rail' | 'inline';
   className?: string;
 }
 
-export function MatchAdSlot({ height = 339, label = 'AD', className }: MatchAdSlotProps) {
+export function MatchAdSlot({
+  height = 339,
+  label = 'AD',
+  children,
+  variant = 'rail',
+  className,
+}: MatchAdSlotProps) {
+  const hasChildren = children !== undefined && children !== null && children !== false;
+  const frame = cn(
+    'w-full overflow-hidden rounded-[4px] border border-white/[0.05]',
+    'bg-gradient-to-b from-[#191919] to-[#262525]',
+    variant === 'inline' && 'min-h-[120px]',
+    className
+  );
+  const style = variant === 'inline' ? { height: 'auto' } : { height };
+  if (hasChildren) {
+    return (
+      <div
+        data-slot="match-ad-slot"
+        data-variant={variant}
+        role="complementary"
+        aria-label="From Breaking the Lines"
+        style={style}
+        className={frame}
+      >
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       data-slot="match-ad-slot"
+      data-variant={variant}
       aria-hidden="true"
-      style={{ height }}
-      className={cn(
-        'flex w-full items-center justify-center overflow-hidden rounded-[4px] border border-white/[0.05]',
-        'bg-gradient-to-b from-[#191919] to-[#262525]',
-        className
-      )}
+      style={style}
+      className={cn(frame, 'flex items-center justify-center')}
     >
       <span className="text-[14px] font-semibold tracking-tight text-[var(--color-grey-500)]">
         {label}
       </span>
+    </div>
+  );
+}
+
+export interface MatchInlineSlotProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+/** A promo position in the main column, visible only where the rail is hidden. */
+export function MatchInlineSlot({ children, className }: MatchInlineSlotProps) {
+  return (
+    <div data-slot="match-inline-slot" className={cn('lg:hidden', className)}>
+      {children}
+    </div>
+  );
+}
+
+export interface MatchHousePromoAction {
+  label: string;
+  href?: string;
+  onClick?: () => void;
+}
+
+export interface MatchHousePromoProps {
+  /** Logo, crest or wordmark shown first. */
+  visual?: React.ReactNode;
+  title?: string;
+  body?: string;
+  action: MatchHousePromoAction;
+  layout?: 'rail' | 'inline';
+  className?: string;
+}
+
+const PROMO_ACTION_CLASS = cn(
+  'inline-flex min-h-11 touch-manipulation items-center justify-center rounded-[4px]',
+  'border border-white/10 px-4 text-[14px] font-semibold tracking-tight text-white',
+  'transition-colors hover:bg-white/5 focus-visible:outline focus-visible:outline-2',
+  'focus-visible:outline-offset-2 focus-visible:outline-white/40'
+);
+
+export function MatchHousePromo({
+  visual,
+  title,
+  body,
+  action,
+  layout = 'rail',
+  className,
+}: MatchHousePromoProps) {
+  const Link = useLinkComponent();
+  const inline = layout === 'inline';
+  const control = action.href ? (
+    <Link
+      href={action.href}
+      onClick={action.onClick}
+      className={cn(PROMO_ACTION_CLASS, inline ? 'w-full sm:w-auto sm:shrink-0' : 'w-full')}
+    >
+      {action.label}
+    </Link>
+  ) : (
+    <button
+      type="button"
+      onClick={action.onClick}
+      className={cn(PROMO_ACTION_CLASS, inline ? 'w-full sm:w-auto sm:shrink-0' : 'w-full')}
+    >
+      {action.label}
+    </button>
+  );
+  const text =
+    title || body ? (
+      <div className="flex min-w-0 flex-col gap-1">
+        {title ? (
+          <p className="text-[14px] font-semibold tracking-tight text-white">{title}</p>
+        ) : null}
+        {body ? (
+          <p className="text-[12px] leading-[18px] tracking-tight text-[var(--color-grey-500)]">
+            {body}
+          </p>
+        ) : null}
+      </div>
+    ) : null;
+  return (
+    <div
+      data-slot="match-house-promo"
+      data-layout={layout}
+      className={cn(
+        'flex h-full flex-col gap-4 p-5',
+        inline && 'sm:flex-row sm:items-center sm:gap-5',
+        className
+      )}
+    >
+      {visual ? (
+        <div className={cn('flex shrink-0 items-center', !inline && 'justify-start')}>{visual}</div>
+      ) : null}
+      {text ? <div className={cn(inline && 'sm:flex-1', !inline && 'flex-1')}>{text}</div> : null}
+      {!text && inline ? <div className="hidden sm:block sm:flex-1" /> : null}
+      {!text && !inline ? <div className="flex-1" /> : null}
+      {control}
     </div>
   );
 }
