@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { IssueCard } from '../issue-card';
 import { LinkProvider } from '../link-context';
@@ -47,6 +47,22 @@ describe('IssueCard', () => {
       </LinkProvider>
     );
     expect(markup).toContain('data-host');
+  });
+
+  it('keeps its click to itself inside a clickable ThoughtCard', () => {
+    let onClick: ((e: { stopPropagation: () => void }) => void) | undefined;
+    const Host = (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+      onClick = props.onClick as typeof onClick;
+      return <a {...props} />;
+    };
+    render(
+      <LinkProvider component={Host}>
+        <IssueCard {...base} href="/x" />
+      </LinkProvider>
+    );
+    const event = { stopPropagation: vi.fn() };
+    onClick?.(event);
+    expect(event.stopPropagation).toHaveBeenCalledTimes(1);
   });
 
   it('draws an empty plate when there is no cover yet', () => {

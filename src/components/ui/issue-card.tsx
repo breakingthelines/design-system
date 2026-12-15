@@ -72,7 +72,11 @@ function IssueCard({ variant = 'full', cover, title, meta, href, className }: Is
   const Link = useLinkComponent();
   const interactive = href != null;
   const Tag = (interactive ? Link : 'div') as React.ElementType;
-  const linkProps = interactive ? { href } : {};
+  // Inside a clickable ThoughtCard: the card's own link wins, the Thought's
+  // click does not also fire (it would navigate to the Thought instead).
+  const linkProps = interactive
+    ? { href, onClick: (e: React.MouseEvent) => e.stopPropagation() }
+    : {};
 
   const text = (
     <div className="min-w-0 flex-1">
