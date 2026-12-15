@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ThoughtCard } from '../thought-card';
