@@ -29,6 +29,7 @@ export * from './components/ui/field';
 export * from './components/ui/gif-picker';
 export * from './components/ui/go-back';
 export * from './components/ui/filter-bar';
+export * from './components/ui/shortcut-bar';
 export * from './components/ui/filter-modal';
 export * from './components/ui/hero-card';
 export * from './components/ui/icon-button';
@@ -390,3 +391,6 @@ export * from './components/ui/percentile-stat';
 export * from './components/ui/stat-group-card';
 export * from './components/ui/honour-card';
 export * from './components/ui/timeline-list';
+
+// Article reading toolbar (Figma 92:2934 in 1:670).
+export * from './components/ui/reading-bar';

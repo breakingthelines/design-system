@@ -210,13 +210,19 @@ export function PlayerOfTheMatchCard({
 }
 
 /** Gab's eyebrow (Figma 2316:11627): Star 16 + sentence-style label, white. */
-export function PotmEyebrow({ slot = 'player-of-the-match-card-eyebrow' }: { slot?: string }) {
+export function PotmEyebrow({
+  slot = 'player-of-the-match-card-eyebrow',
+  starClassName,
+}: {
+  slot?: string;
+  starClassName?: string;
+}) {
   return (
     <header
       data-slot={slot}
       className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-white"
     >
-      <Star weight="fill" aria-hidden="true" className="size-4" />
+      <Star weight="fill" aria-hidden="true" className={cn('size-4', starClassName)} />
       <span>Player of the Match</span>
     </header>
   );

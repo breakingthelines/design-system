@@ -9,6 +9,20 @@ const tabs = [
   { id: 'log', label: 'Log', disabled: true },
 ];
 
+describe('TabbedPage filled variant', () => {
+  it('renders equal-width 44px tabs with no indicator', () => {
+    const markup = render(
+      <TabbedPage tabs={tabs} value="overview" variant="filled" onValueChange={() => undefined}>
+        body
+      </TabbedPage>
+    );
+    expect(getSlotAttr(markup, 'tabbed-page-rail', 'data-variant')).toBe('filled');
+    expect(markup).toContain('min-h-11');
+    expect(markup).toContain('flex-1');
+    expect(hasSlot(markup, 'tabbed-page-tab-indicator')).toBe(false);
+  });
+});
+
 describe('TabbedPage rendering', () => {
   it('renders one tab per descriptor and surfaces the active id on the root', () => {
     const markup = render(

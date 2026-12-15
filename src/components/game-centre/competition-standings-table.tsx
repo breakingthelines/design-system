@@ -13,7 +13,7 @@ import { FallbackState, type FallbackReason } from './fallback-state';
  * The crest cell: walks the team's candidate addresses and shows the empty
  * square only when every one of them has missed. See `crestSources`.
  */
-function TeamCrest({ team }: { team: CompetitionStandingsTeam }) {
+function TeamCrest({ team, small }: { team: CompetitionStandingsTeam; small?: boolean }) {
   const sources = React.useMemo(() => {
     const list = [...(team.crestSources ?? [])];
     if (team.crestUrl && !list.includes(team.crestUrl)) list.push(team.crestUrl);
@@ -25,7 +25,10 @@ function TeamCrest({ team }: { team: CompetitionStandingsTeam }) {
     return (
       <span
         aria-hidden="true"
-        className="size-5 shrink-0 rounded-[3px] border border-white/10 bg-white/[0.04]"
+        className={cn(
+          small ? 'size-3' : 'size-5',
+          'shrink-0 rounded-[3px] border border-white/10 bg-white/[0.04]'
+        )}
       />
     );
   }
@@ -37,7 +40,7 @@ function TeamCrest({ team }: { team: CompetitionStandingsTeam }) {
       loading="lazy"
       ref={imgRef}
       onError={onError}
-      className="size-5 shrink-0 object-contain"
+      className={cn(small ? 'size-3' : 'size-5', 'shrink-0 object-contain')}
     />
   );
 }
@@ -158,6 +161,12 @@ export interface CompetitionStandingsTableProps {
    */
   compact?: boolean;
   /**
+   * `summary` is the Arena league panel's table (Figma 3395:25671): Club, Pld
+   * and Pts only, no header fill or card chrome, 12px type, rows of rank, 12px
+   * crest and name. Never scrolls sideways. Zones and form are not drawn.
+   */
+  variant?: 'table' | 'summary';
+  /**
    * Optional qualification / relegation bands. When provided, each row in a
    * band's rank range gets a thin coloured left rail and a legend renders below
    * the table. Omitted entirely when absent (the table never guesses zones).
@@ -191,10 +200,22 @@ export function CompetitionStandingsTable({
   state = 'ready',
   fallbackReason,
   compact = false,
+  variant = 'table',
   zones,
   className,
 }: CompetitionStandingsTableProps) {
   const Link = useLinkComponent();
+  if (variant === 'summary' && state === 'ready' && rows.length > 0) {
+    return (
+      <SummaryStandings
+        rows={rows}
+        highlightTeamId={highlightTeamId}
+        caption={caption}
+        className={className}
+        Link={Link}
+      />
+    );
+  }
   const wrapper = cn(
     'overflow-hidden rounded-[4px] border border-white/10 bg-[var(--color-grey-200)]',
     className
@@ -498,4 +519,83 @@ function formatGoalDifference(diff: number): string {
   if (!Number.isFinite(diff)) return '—';
   const rounded = Math.round(diff);
   return rounded > 0 ? `+${rounded}` : String(rounded);
+}
+
+function SummaryStandings({
+  rows,
+  highlightTeamId,
+  caption,
+  className,
+  Link,
+}: {
+  rows: readonly CompetitionStandingsRow[];
+  highlightTeamId?: string;
+  caption: string;
+  className?: string;
+  Link: ReturnType<typeof useLinkComponent>;
+}) {
+  return (
+    <div
+      data-slot="competition-standings-table"
+      data-state="ready"
+      data-variant="summary"
+      className={cn('flex flex-col gap-3', className)}
+    >
+      <table className="w-full border-collapse text-xs tracking-[-0.36px] text-white">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="text-[var(--color-entity-muted)]">
+            <th scope="col" className="px-2 pb-3 text-left font-normal">
+              Club
+            </th>
+            <th scope="col" className="w-9 px-1 pb-3 text-center font-normal">
+              <abbr title="Played" className="no-underline">
+                Pld
+              </abbr>
+            </th>
+            <th scope="col" className="w-9 px-1 pb-3 text-center font-normal text-white">
+              <abbr title="Points" className="no-underline">
+                Pts
+              </abbr>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="border-y border-white/5">
+          {rows.map((row) => {
+            const highlighted = isHighlighted(row, highlightTeamId);
+            return (
+              <tr
+                key={row.team.id ?? `rank-${row.rank}`}
+                data-slot="competition-standings-row"
+                data-highlighted={highlighted || undefined}
+                aria-current={highlighted ? 'true' : undefined}
+                className={cn(
+                  'border-b border-white/5 last:border-b-0',
+                  highlighted && 'bg-[var(--color-red-100)]/12'
+                )}
+              >
+                <th scope="row" className="px-2 py-3 text-left font-normal">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="w-4 shrink-0 tabular-nums">{row.rank}</span>
+                    <TeamCrest team={row.team} small />
+                    {row.team.href ? (
+                      <Link href={row.team.href} className="min-w-0 truncate hover:text-white/80">
+                        {row.team.name}
+                      </Link>
+                    ) : (
+                      <span className="min-w-0 truncate">{row.team.name}</span>
+                    )}
+                  </span>
+                </th>
+                <td className="px-1 py-3 text-center tabular-nums text-[var(--color-entity-muted)]">
+                  {row.played}
+                </td>
+                <td className="px-1 py-3 text-center tabular-nums">{row.points}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
 }

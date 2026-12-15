@@ -42,6 +42,11 @@ export interface TeamStatRow {
   homeText?: string;
   /** Explicit away display string, overrides the formatted value (e.g. "15/24"). */
   awayText?: string;
+  /**
+   * Draw the split line. Default true. Pass false for signed rows (for example
+   * goals minus xG) where a share of the total would misstate the values.
+   */
+  bar?: boolean;
 }
 
 export interface TeamStatsSection {
@@ -220,7 +225,7 @@ interface TeamStatRowItemProps {
   awayColor: string;
 }
 
-function TeamStatRowItem({ row, homeName, awayName, homeColor, awayColor }: TeamStatRowItemProps) {
+function TeamStatRowItem({ row, homeColor, awayColor }: TeamStatRowItemProps) {
   const homeDisplay = row.homeText ?? formatStat(row.home, row.format);
   const awayDisplay = row.awayText ?? formatStat(row.away, row.format);
   const split = barSplit(row.home, row.away);
@@ -249,23 +254,24 @@ function TeamStatRowItem({ row, homeName, awayName, homeColor, awayColor }: Team
           {awayDisplay}
         </span>
       </div>
-      <div
-        data-slot="team-stats-comparison-bar"
-        role="img"
-        aria-label={`${row.label}: ${homeName} ${homeDisplay}, ${awayName} ${awayDisplay}`}
-        className="flex h-0.5 w-full overflow-hidden bg-white/[0.06]"
-      >
-        <span
-          data-slot="team-stats-comparison-bar-home"
-          style={{ width: `${homePct}%`, backgroundColor: homeColor }}
-          className="h-full"
-        />
-        <span
-          data-slot="team-stats-comparison-bar-away"
-          style={{ width: `${awayPct}%`, backgroundColor: awayColor }}
-          className="h-full"
-        />
-      </div>
+      {row.bar === false ? null : (
+        <div
+          data-slot="team-stats-comparison-bar"
+          aria-hidden="true"
+          className="flex h-0.5 w-full overflow-hidden bg-white/[0.06]"
+        >
+          <span
+            data-slot="team-stats-comparison-bar-home"
+            style={{ width: `${homePct}%`, backgroundColor: homeColor }}
+            className="h-full"
+          />
+          <span
+            data-slot="team-stats-comparison-bar-away"
+            style={{ width: `${awayPct}%`, backgroundColor: awayColor }}
+            className="h-full"
+          />
+        </div>
+      )}
     </li>
   );
 }

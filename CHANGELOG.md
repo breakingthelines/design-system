@@ -5,6 +5,47 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.130.1]
+
+Fix: `ShortcutBar` and `ShortcutLink` were not exported from the package index.
+
+## [0.130.0]
+
+- `TabbedPage` and `GameCentreTabRail` take `variant="filled"`: the Match Centre bar from Gab 2316:11223 with equal-width 44px tabs and a filled grey-200 active tab. The default stays the underline bar. Below `sm` the rail actions wrap onto their own row above the tabs.
+- `TeamStatRow.bar: false` omits the split line for signed rows such as goals minus xG. The bar is now `aria-hidden`, since both values are already text.
+- `MatchShell`: the aside carries the single "From Breaking the Lines" landmark; slots no longer repeat it.
+- `EntityPanel` action links reach 44px on touch pointers (`touch-action: manipulation`).
+- `MatchHousePromo` rail layout centres its group in the slot, with a 16px title and 14px body.
+- `PlayerOfTheMatchBand`: the rating is `role="img"` so its label is announced, plus Gab's grey star, 8px gaps, avatar ring and rating blur.
+
+## [0.127.0]
+
+### Added: `ReadingBar`
+
+The article toolbar from Gab's Figma 92:2934 (frame 1:670). Left: the Focused
+Reading switch and the text size menu (Small, Medium, Large). Right: the player
+slot, which is `ready` (play, m:ss time, 1px seek line, 15 second skips, speed),
+`locked` (lock, "Listen to this article", the length and a Pro badge, one
+button) or `none` (no slot). Presentational: it holds no audio element. Phones
+wrap the player to a second line inside the box. Hit areas reach 44px on touch.
+
+## [0.126.0]
+
+### Added: `ThoughtComment` and `ThoughtsPanel` `countFilter`
+
+- `countFilter(kind, value)` decides which like and reply numbers a row prints,
+  on every nested reply too, so a host can apply its public count rule. Return
+  `undefined` to drop a number; the Like and Reply controls stay. "Reply (n)",
+  "n replies" and "View n replies" fall back to "Reply", "Replies" and "View
+  replies". Without it the row prints any count above 0, as before.
+
+### Changed: default counts never print 0
+
+- `EngagementBar` prints a count only above 0, so the default actions of
+  `ThoughtCard` and `ContentCard` no longer show "0". `HeroCard` does the same
+  for its like and comment numbers. A host with its own rule still passes
+  `undefined` to hide a number it does not want shown.
+
 ## [0.125.0]
 
 Match page option B shell and the Player of the Match band (Figma 2316:11627,
@@ -21,6 +62,21 @@ Match page option B shell and the Player of the Match band (Figma 2316:11627,
   layouts, 44px action).
 - New `PlayerOfTheMatchBand`. `PotmEyebrow` is now Gab's white 14px eyebrow with
   no uppercase or tracking.
+
+## [0.129.1]
+
+`ReadingBar`: choosing a text size closes the menu.
+
+## [0.129.0]
+
+New `ShortcutBar` and `ShortcutLink` for Arena's shortcut row (Figma 3395:25335):
+a 12px label and grey-100 links with a white/5 border, radius 8, padding 8 and
+a 16px icon; the row scrolls sideways and links are 44px tall on coarse
+pointers. `CompetitionStandingsTable` gets `variant="summary"` (Club, Pld, Pts,
+no scroll, 12px crest) for the Arena league panel (3395:25671). `ContentCard`
+portrait gets `overlay`, the poster card of Arena's Top 5 (3395:25482): full
+image, gradient to #0d0d0d, 16px author row, two-line title and standfirst, no
+counts.
 
 ## [0.124.0]
 

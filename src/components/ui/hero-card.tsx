@@ -205,7 +205,7 @@ function HeroCard({
               <div className="flex items-center gap-3.5">
                 <div className="inline-flex items-center gap-[5px]">
                   <Heart weight="fill" className="size-3 text-white sm:size-3.5" />
-                  {showCounts ? (
+                  {showCounts && item.stats.likes > 0 ? (
                     <span className="text-xs font-semibold tracking-[-0.42px] text-white sm:text-sm">
                       {formatCount(item.stats.likes)}
                     </span>
@@ -213,7 +213,7 @@ function HeroCard({
                 </div>
                 <div className="inline-flex items-center gap-2 overflow-hidden p-[5px] sm:gap-2.5">
                   <Chats weight="regular" className="size-3.5 text-white sm:size-4" />
-                  {showCounts ? (
+                  {showCounts && (item.stats.comments ?? 0) > 0 ? (
                     <span className="text-xs font-semibold tracking-[-0.42px] text-white sm:text-sm">
                       {formatCount(item.stats.comments ?? 0)}
                     </span>

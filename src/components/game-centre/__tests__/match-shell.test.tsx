@@ -41,6 +41,7 @@ describe('MatchShell', () => {
       </MatchShell>
     );
     const aside = sliceSlot(markup, 'match-shell-aside');
+    expect(aside).toContain('aria-label="From Breaking the Lines"');
     expect(aside).toContain('hidden');
     expect(aside).toContain('lg:flex');
     expect(aside).toContain('lg:w-[227px]');
@@ -113,8 +114,8 @@ describe('MatchAdRail + MatchAdSlot', () => {
     const slot = sliceSlot(markup, 'match-ad-slot');
     expect(slot).not.toContain('>AD<');
     expect(slot).not.toContain('aria-hidden');
-    expect(slot).toContain('role="complementary"');
-    expect(slot).toContain('aria-label="From Breaking the Lines"');
+    expect(slot).not.toContain('role=');
+    expect(slot).not.toContain('aria-label');
     expect(slot).toContain('height:400px');
   });
 
