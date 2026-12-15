@@ -88,4 +88,19 @@ describe('SiteFooter', () => {
     // Only the popover rows (a menu, sized as rows) take no ::after.
     expect(withoutHit.length).toBeLessThanOrEqual(1);
   });
+
+  it('gives each legal link a 44px touch target that never overlaps the wrapped row', () => {
+    // Text is 16px (leading-4); the ::after reaches 14px above and below, and
+    // wrapped rows sit 28px apart on touch, so the pitch is exactly 44px.
+    const legal = markup.match(/<a[^>]*>(Terms of Use|Privacy|Cookies|RSS|Sitemap)</g) ?? [];
+    expect(legal).toHaveLength(5);
+    for (const tag of legal) {
+      expect(tag).toContain('leading-4');
+      expect(tag).toContain('pointer-coarse:after:-inset-y-[14px]');
+      expect(tag).not.toMatch(/pointer-coarse:(min-h|h|py)-/);
+    }
+    const row = markup.match(/<nav class="([^"]*flex-wrap[^"]*gap-x-6[^"]*)"/)?.[1] ?? '';
+    expect(row).toContain('gap-y-2');
+    expect(row).toContain('pointer-coarse:gap-y-7');
+  });
 });
