@@ -242,7 +242,9 @@ function ThoughtComposer({
   // visibility, which a card-only, zero-character post shouldn't trigger);
   // `hasEditorContent` is what submit-gating actually needs, so a lineup
   // dropped in with no caption still enables Post.
-  const [hasEditorContent, setHasEditorContent] = React.useState(!!(initialBodyJson || initialText));
+  const [hasEditorContent, setHasEditorContent] = React.useState(
+    !!(initialBodyJson || initialText)
+  );
   const [activePicker, setActivePicker] = React.useState<ActivePicker>(null);
   const [selectedGif, setSelectedGif] = React.useState<GifSelection | null>(null);
 

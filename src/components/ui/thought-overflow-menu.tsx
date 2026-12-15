@@ -123,7 +123,13 @@ function ThoughtOverflowMenu({
   // Without any actionable handlers the menu is dead weight; skip render so
   // surfaces that don't wire actions (e.g. unauthenticated public reads)
   // don't show a confusing `…` that does nothing.
-  if (!onExpandToArticle && !onReport && !(canDelete && onDelete) && !pinAction && !(canEdit && onEdit)) {
+  if (
+    !onExpandToArticle &&
+    !onReport &&
+    !(canDelete && onDelete) &&
+    !pinAction &&
+    !(canEdit && onEdit)
+  ) {
     return null;
   }
 

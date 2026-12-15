@@ -57,7 +57,9 @@ describe('Edit in the overflow menu', () => {
 
   it('a card shows the menu only to its author', () => {
     const own = render(<ThoughtCard thought={thought} viewerId="author-1" onEdit={vi.fn()} />);
-    const other = render(<ThoughtCard thought={thought} viewerId="someone-else" onEdit={vi.fn()} />);
+    const other = render(
+      <ThoughtCard thought={thought} viewerId="someone-else" onEdit={vi.fn()} />
+    );
     expect(own).toContain('thought-overflow-menu-trigger');
     expect(other).not.toContain('thought-overflow-menu-trigger');
   });
