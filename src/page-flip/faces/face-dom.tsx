@@ -10,13 +10,28 @@
 import { useRef, useState } from 'react';
 
 import {
+  BYLINE_MAX_AVATARS,
+  bylineText,
+  clampCoverLine,
   clampQuoteText,
+  type CoverFaceSpec,
   type CoverTransform,
   type FaceImage,
   type FaceSpec,
   type HeadingFont,
 } from './face-spec';
-import { FACE_INSET_CQW, quoteSizeCqw, statSizeCqw } from './face-layout';
+import {
+  COVER_COLUMN_GAP_CQW,
+  COVER_LOGO_CQW,
+  COVER_LOGO_GAP_CQW,
+  COVER_TYPE as T,
+  FACE_INSET_CQW,
+  STAMP_ROTATE_DEG,
+  coverColumnWidthCqw,
+  coverLineSizeCqw,
+  quoteSizeCqw,
+  statSizeCqw,
+} from './face-layout';
 import { whitenLogo } from './whiten-logo';
 
 function headingClass(font: HeadingFont): string {
@@ -149,10 +164,10 @@ function CircleMedia({ media, size }: { media: FaceImage; size: string }) {
   );
 }
 
-const LOGO_CELL = cq(7.6, 24);
+const LOGO_CELL = cq(COVER_LOGO_CQW, 24);
 
 /** An engraved-white crest/logo (no background) or a bare white monogram — cover grids. */
-function BareLogo({ media }: { media: FaceImage }) {
+function BareLogo({ media, part }: { media: FaceImage; part: 'club' | 'league' }) {
   const box = { width: LOGO_CELL, height: LOGO_CELL };
   const monogram = (
     <span
@@ -166,18 +181,33 @@ function BareLogo({ media }: { media: FaceImage }) {
       {media.monogram}
     </span>
   );
-  if (!media.url) return monogram;
+  if (!media.url) return <span data-part={part}>{monogram}</span>;
   return (
-    <WhitenedLogo url={media.url} className="object-contain" style={box} fallback={monogram} />
+    <span data-part={part} className="grid">
+      <WhitenedLogo url={media.url} className="object-contain" style={box} fallback={monogram} />
+    </span>
   );
 }
 
+/** Stable keys for a list of images: the url (or monogram), suffixed when repeated. */
+function imageKeys(items: FaceImage[]): string[] {
+  const seen = new Map<string, number>();
+  return items.map((m) => {
+    const base = m.url ?? `m:${m.monogram}`;
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n ? `${base}#${n}` : base;
+  });
+}
+
 /** Up to four logos in a right-aligned 2-column grid. */
-function LogoGrid({ items }: { items: FaceImage[] }) {
+function LogoGrid({ items, part }: { items: FaceImage[]; part: 'club' | 'league' }) {
+  const list = items.slice(0, 4);
+  const keys = imageKeys(list);
   return (
-    <div style={{ gap: cq(1.8) }} className="grid grid-cols-2 justify-items-end">
-      {items.slice(0, 4).map((m, i) => (
-        <BareLogo key={i} media={m} />
+    <div style={{ gap: cq(COVER_LOGO_GAP_CQW) }} className="grid grid-cols-2 justify-items-end">
+      {list.map((m, i) => (
+        <BareLogo key={keys[i]} media={m} part={part} />
       ))}
     </div>
   );
@@ -243,12 +273,23 @@ function Masthead({ kicker, date }: { kicker?: string; date?: string }) {
 const PAGE_TONE =
   'bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(60,60,66,0.45),var(--color-grey-100,#1f1f1f)_72%)] bg-grey-100';
 
-export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: HeadingFont }) {
+export interface FaceDOMProps {
+  spec: FaceSpec;
+  headingFont: HeadingFont;
+  /**
+   * Opt in to animation hooks on the cover: the handle is one `<span data-part="char">`
+   * per character and the cover line one `<span data-part="word">` per word. Off by
+   * default, so the text stays a single node for readers and screen readers.
+   */
+  splitText?: boolean;
+}
+
+export function FaceDOM({ spec, headingFont, splitText = false }: FaceDOMProps) {
   // The outer box is the size container; the face fills it. cqw units inside
   // resolve against the page width, not the viewport.
   return (
     <div style={{ containerType: 'inline-size' }} className="size-full">
-      <FaceBody spec={spec} headingFont={headingFont} />
+      <FaceBody spec={spec} headingFont={headingFont} splitText={splitText} />
     </div>
   );
 }
@@ -290,63 +331,235 @@ function QuoteBody({
   );
 }
 
-function FaceBody({ spec, headingFont }: { spec: FaceSpec; headingFont: HeadingFont }) {
+function CoverStamp({ stamp }: { stamp: NonNullable<CoverFaceSpec['stamp']> }) {
+  return (
+    <span
+      data-part="stamp"
+      style={{
+        padding: `${cq(T.stampPadY)} ${cq(T.stampPadX)}`,
+        borderWidth: cq(T.stampBorder),
+        transform: `rotate(${STAMP_ROTATE_DEG}deg)`,
+        borderRadius: cq(0.8),
+      }}
+      className="flex shrink-0 flex-col items-center border-solid border-red-100 text-red-100"
+    >
+      <span
+        style={{ fontSize: cq(T.stampLabel), lineHeight: 1, letterSpacing: '0.2em' }}
+        className="font-sans font-bold whitespace-nowrap uppercase"
+      >
+        {stamp.label}
+      </span>
+      <span
+        style={{ fontSize: cq(T.stampValue), lineHeight: 1, marginTop: cq(0.7) }}
+        className="font-sans font-bold whitespace-nowrap"
+      >
+        {stamp.value}
+      </span>
+    </span>
+  );
+}
+
+function CoverBody({
+  spec,
+  hc,
+  padStyle,
+  splitText,
+}: {
+  spec: CoverFaceSpec;
+  hc: string;
+  padStyle: React.CSSProperties;
+  splitText: boolean;
+}) {
+  const line = spec.coverLine ? clampCoverLine(spec.coverLine) : '';
+  const columnCqw = coverColumnWidthCqw(spec.leagues?.length ?? 0);
+  const avatars = spec.byline?.avatars.slice(0, BYLINE_MAX_AVATARS) ?? [];
+  const avatarKeys = imageKeys(avatars);
+  const byText = spec.byline ? bylineText(spec.byline.handles) : '';
+  return (
+    <div
+      style={padStyle}
+      className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden bg-black text-white"
+    >
+      {spec.coverImage ? (
+        <img
+          src={spec.coverImage.url}
+          alt=""
+          style={coverStyle(spec.coverImage.transform)}
+          className="absolute inset-0 -z-20 size-full object-cover"
+          data-part="photo"
+        />
+      ) : (
+        <>
+          <div aria-hidden="true" className={`absolute inset-0 -z-20 ${PAGE_TONE}`} />
+          <img
+            src="/textures/mag-doodle.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-50"
+          />
+        </>
+      )}
+      {/* Darker overlay: whole-page darken + top/bottom gradients. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-black/60 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-black/95 to-transparent"
+      />
+
+      {/* Darker overlay: whole-page darken + top/bottom gradients. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-black/60 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-black/95 to-transparent"
+      />
+
+      {/* Top row: wordmark cluster (left) · clubs (right). */}
+      <div className="flex items-start justify-between">
+        <Masthead kicker={spec.kicker} date={spec.date} />
+        {spec.clubs?.length ? <LogoGrid items={spec.clubs} part="club" /> : null}
+      </div>
+
+      {/* Bottom row: text column (left) · leagues (right). */}
+      <div style={{ gap: cq(COVER_COLUMN_GAP_CQW) }} className="flex items-end justify-between">
+        <div style={{ width: `${columnCqw}cqw` }} className="flex min-w-0 flex-col">
+          {line ? (
+            <p
+              data-part="line"
+              style={{
+                fontSize: cq(coverLineSizeCqw(line, columnCqw)),
+                lineHeight: T.lhLine,
+                marginBottom: cq(T.gapBelowLine),
+                textShadow: '0 1px 12px rgba(0,0,0,0.5)',
+              }}
+              className={`${hc} line-clamp-3 font-bold tracking-tight text-white`}
+            >
+              {splitText
+                ? line.split(' ').map((w, i) => (
+                    <span key={`${i}:${w}`} data-part="word" className="inline-block">
+                      {w}
+                      {i < line.split(' ').length - 1 ? '\u00a0' : ''}
+                    </span>
+                  ))
+                : line}
+            </p>
+          ) : null}
+
+          {spec.thisWeek || spec.stamp ? (
+            <div
+              style={{ gap: cq(T.stampGap), marginBottom: cq(T.gapBelowWeek) }}
+              className="flex items-end justify-between"
+            >
+              {spec.thisWeek ? (
+                <div data-part="week" className="min-w-0 flex-1">
+                  <p
+                    style={{
+                      fontSize: cq(T.weekLabel),
+                      lineHeight: T.lhLabel,
+                      letterSpacing: '0.22em',
+                    }}
+                    className="font-sans font-bold text-red-100 uppercase"
+                  >
+                    {spec.thisWeek.label ?? 'This week'}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: cq(T.fixture),
+                      lineHeight: T.lhFixture,
+                      marginTop: cq(0.8),
+                    }}
+                    className="font-sans font-bold text-white"
+                  >
+                    {spec.thisWeek.fixture}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: cq(T.kickoff),
+                      lineHeight: T.lhKickoff,
+                      marginTop: cq(0.5),
+                    }}
+                    className="font-sans font-medium text-white/70"
+                  >
+                    {spec.thisWeek.kickoff}
+                  </p>
+                </div>
+              ) : (
+                <span className="flex-1" />
+              )}
+              {spec.stamp ? <CoverStamp stamp={spec.stamp} /> : null}
+            </div>
+          ) : null}
+
+          {byText ? (
+            <p
+              data-part="byline"
+              style={{ gap: cq(T.bylineGap), marginBottom: cq(T.gapBelowByline) }}
+              className="flex items-center font-sans font-semibold text-white/85"
+            >
+              {avatars.length ? (
+                <span className="flex shrink-0">
+                  {avatars.map((m, i) => (
+                    <span
+                      key={avatarKeys[i]}
+                      data-part="avatar"
+                      style={{ marginLeft: i ? `-${T.avatarOverlap}cqw` : 0 }}
+                      className="flex"
+                    >
+                      <CircleMedia media={{ ...m, fit: 'cover' }} size={cq(T.avatar)} />
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+              <span
+                style={{ fontSize: cq(T.bylineText), lineHeight: T.lhLabel }}
+                className="min-w-0"
+              >
+                {byText}
+              </span>
+            </p>
+          ) : null}
+
+          <p
+            data-part="handle"
+            style={{ fontSize: cq(T.handle, 11) }}
+            className={`min-w-0 truncate ${hc} leading-none font-bold tracking-wide text-white uppercase`}
+          >
+            {splitText
+              ? [...spec.handle].map((c, i) => (
+                  <span key={i} data-part="char" className="inline-block">
+                    {c}
+                  </span>
+                ))
+              : spec.handle}
+          </p>
+        </div>
+        {spec.leagues?.length ? <LogoGrid items={spec.leagues} part="league" /> : null}
+      </div>
+    </div>
+  );
+}
+
+function FaceBody({
+  spec,
+  headingFont,
+  splitText,
+}: {
+  spec: FaceSpec;
+  headingFont: HeadingFont;
+  splitText: boolean;
+}) {
   const hc = headingClass(headingFont);
   const padStyle = { padding: PAGE_PAD };
 
   if (spec.kind === 'cover') {
-    return (
-      <div
-        style={padStyle}
-        className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden bg-black text-white"
-      >
-        {spec.coverImage ? (
-          <img
-            src={spec.coverImage.url}
-            alt=""
-            style={coverStyle(spec.coverImage.transform)}
-            className="absolute inset-0 -z-20 size-full object-cover"
-          />
-        ) : (
-          <>
-            <div aria-hidden="true" className={`absolute inset-0 -z-20 ${PAGE_TONE}`} />
-            <img
-              src="/textures/mag-doodle.png"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-50"
-            />
-          </>
-        )}
-        {/* Darker overlay: whole-page darken + top/bottom gradients. */}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-black/60 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-black/95 to-transparent"
-        />
-
-        {/* Top row: wordmark cluster (left) · clubs (right). */}
-        <div className="flex items-start justify-between">
-          <Masthead kicker={spec.kicker} date={spec.date} />
-          {spec.clubs?.length ? <LogoGrid items={spec.clubs} /> : null}
-        </div>
-
-        {/* Bottom row: @handle (left, small) · leagues (right). */}
-        <div style={{ gap: cq(3) }} className="flex items-end justify-between">
-          <p
-            style={{ fontSize: cq(2.3, 11) }}
-            className={`min-w-0 truncate ${hc} leading-none font-bold tracking-wide text-white uppercase`}
-          >
-            {spec.handle}
-          </p>
-          {spec.leagues?.length ? <LogoGrid items={spec.leagues} /> : null}
-        </div>
-      </div>
-    );
+    return <CoverBody spec={spec} hc={hc} padStyle={padStyle} splitText={splitText} />;
   }
 
   if (spec.kind === 'photo') {

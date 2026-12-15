@@ -10,13 +10,22 @@ import {
   FACE_ASPECT,
   FACE_COLORS as C,
   headingFamily,
+  BYLINE_MAX_AVATARS,
+  bylineText,
+  clampCoverLine,
   clampQuoteText,
   type CoverTransform,
   type FaceImage,
   type FaceSpec,
   type HeadingFont,
 } from './face-spec';
-import { quoteSizeCqw } from './face-layout';
+import {
+  COVER_TYPE as T,
+  STAMP_ROTATE_DEG,
+  coverColumnWidthCqw,
+  coverLineSizeCqw,
+  quoteSizeCqw,
+} from './face-layout';
 import { whitenLogo } from './whiten-logo';
 
 /** Texture resolution. 1024×1368 (page aspect) reads crisp with anisotropy. */
@@ -353,13 +362,156 @@ function drawCoverFace(
     drawLogoGrid(ctx, spec.leagues, o.images, FACE_W - PAD, FACE_H - PAD, 'bottom', 70, 18);
   }
 
-  // Bottom-left: the @handle — small (≈1.5× the kicker), bold, UPPERCASE.
+  // Bottom-left text column, drawn bottom-up: handle, byline, "This week" row
+  // (stamp at its right end), cover line. Same metrics as FaceDOM (cqw → px).
+  const u = (cqw: number) => (cqw * FACE_W) / 100;
+  const colW = u(coverColumnWidthCqw(spec.leagues?.length ?? 0));
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.white;
-  font(ctx, 700, 24, hf);
-  const handle = truncate(ctx, spec.handle.toUpperCase(), FACE_W - PAD * 2 - 200);
+  font(ctx, 700, u(T.handle), hf);
+  const handle = truncate(ctx, spec.handle.toUpperCase(), colW);
   withTracking(ctx, '1.5px', () => ctx.fillText(handle, PAD, FACE_H - PAD));
+
+  // Handle box: leading-none, so its top is one font size above the bottom edge.
+  let y = FACE_H - PAD - u(T.handle) - u(T.gapBelowByline);
+
+  const byText = spec.byline ? bylineText(spec.byline.handles) : '';
+  if (byText && spec.byline) {
+    const d = u(T.avatar);
+    const avatars = spec.byline.avatars.slice(0, BYLINE_MAX_AVATARS);
+    const rowY = y - d;
+    const step = d - u(T.avatarOverlap);
+    avatars.forEach((m, i) => {
+      drawCircleMedia(
+        ctx,
+        { ...m, fit: 'cover' },
+        o.images,
+        PAD + d / 2 + i * step,
+        rowY + d / 2,
+        d / 2
+      );
+    });
+    const tx = avatars.length ? PAD + (avatars.length - 1) * step + d + u(T.bylineGap) : PAD;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    font(ctx, 600, u(T.bylineText), BODY_FAMILY);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(truncate(ctx, byText, PAD + colW - tx), tx, rowY + d / 2);
+    y = rowY - u(T.gapBelowWeek);
+  } else {
+    y += u(T.gapBelowByline) - u(T.gapBelowWeek);
+  }
+
+  if (spec.thisWeek || spec.stamp) {
+    // Stamp box (measured), then the week block to its left.
+    let stampW = 0;
+    let stampH = 0;
+    const sl = u(T.stampLabel);
+    const sv = u(T.stampValue);
+    const sb = u(T.stampBorder);
+    if (spec.stamp) {
+      font(ctx, 700, sl, BODY_FAMILY);
+      let lw = 0;
+      withTracking(
+        ctx,
+        `${sl * 0.2}px`,
+        () => (lw = ctx.measureText(spec.stamp!.label.toUpperCase()).width)
+      );
+      font(ctx, 700, sv, BODY_FAMILY);
+      const vw = ctx.measureText(spec.stamp.value).width;
+      stampW = Math.max(lw, vw) + u(T.stampPadX) * 2 + sb * 2;
+      stampH = sl + u(0.7) + sv + u(T.stampPadY) * 2 + sb * 2;
+    }
+    const weekW = colW - (spec.stamp ? stampW + u(T.stampGap) : 0);
+    let weekH = 0;
+    let fixtureLines: string[] = [];
+    if (spec.thisWeek) {
+      font(ctx, 700, u(T.fixture), BODY_FAMILY);
+      fixtureLines = wrapLines(ctx, spec.thisWeek.fixture, weekW);
+      weekH =
+        u(T.weekLabel) * T.lhLabel +
+        u(0.8) +
+        fixtureLines.length * u(T.fixture) * T.lhFixture +
+        u(0.5) +
+        u(T.kickoff) * T.lhKickoff;
+    }
+    const rowH = Math.max(weekH, stampH);
+    const rowTop = y - rowH;
+    if (spec.thisWeek) {
+      let wy = rowTop + rowH - weekH;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.red;
+      font(ctx, 700, u(T.weekLabel), BODY_FAMILY);
+      const lh = u(T.weekLabel) * T.lhLabel;
+      withTracking(ctx, `${u(T.weekLabel) * 0.22}px`, () =>
+        ctx.fillText((spec.thisWeek!.label ?? 'This week').toUpperCase(), PAD, wy + lh / 2)
+      );
+      wy += lh + u(0.8);
+      ctx.fillStyle = C.white;
+      font(ctx, 700, u(T.fixture), BODY_FAMILY);
+      const fh = u(T.fixture) * T.lhFixture;
+      for (const ln of fixtureLines) {
+        ctx.fillText(ln, PAD, wy + fh / 2);
+        wy += fh;
+      }
+      wy += u(0.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      font(ctx, 500, u(T.kickoff), BODY_FAMILY);
+      ctx.fillText(spec.thisWeek.kickoff, PAD, wy + (u(T.kickoff) * T.lhKickoff) / 2);
+    }
+    if (spec.stamp) {
+      const cx = PAD + colW - stampW / 2;
+      const cy = rowTop + rowH - stampH / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((STAMP_ROTATE_DEG * Math.PI) / 180);
+      ctx.strokeStyle = C.red;
+      ctx.lineWidth = sb;
+      ctx.beginPath();
+      ctx.roundRect(-stampW / 2 + sb / 2, -stampH / 2 + sb / 2, stampW - sb, stampH - sb, u(0.8));
+      ctx.stroke();
+      ctx.fillStyle = C.red;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      font(ctx, 700, sl, BODY_FAMILY);
+      const ly = -stampH / 2 + sb + u(T.stampPadY) + sl / 2;
+      // Tracking adds trailing space after the last glyph; nudge to keep it centred.
+      withTracking(ctx, `${sl * 0.2}px`, () =>
+        ctx.fillText(spec.stamp!.label.toUpperCase(), sl * 0.1, ly)
+      );
+      font(ctx, 700, sv, BODY_FAMILY);
+      ctx.fillText(spec.stamp.value, 0, ly + sl / 2 + u(0.7) + sv / 2);
+      ctx.restore();
+    }
+    y = rowTop - u(T.gapBelowLine);
+  } else {
+    y += u(T.gapBelowWeek) - u(T.gapBelowLine);
+  }
+
+  const line = spec.coverLine ? clampCoverLine(spec.coverLine) : '';
+  if (line) {
+    const size = u(coverLineSizeCqw(line, coverColumnWidthCqw(spec.leagues?.length ?? 0)));
+    const lh = size * T.lhLine;
+    font(ctx, 700, size, hf);
+    let lines = wrapLines(ctx, line, colW);
+    if (lines.length > 3) {
+      lines = lines.slice(0, 3);
+      lines[2] = truncate(ctx, `${lines[2]} \u2026`.replace(/ \u2026$/, ''), colW - size);
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle = C.white;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    withTracking(ctx, `${-size * 0.025}px`, () => {
+      lines.forEach((ln, i) => ctx.fillText(ln, PAD, y - (lines.length - i) * lh + lh / 2));
+    });
+    ctx.restore();
+  }
 }
 
 function eyebrow(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {

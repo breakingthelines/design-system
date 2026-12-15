@@ -101,6 +101,37 @@ export interface CoverFaceSpec {
    * reader follows. Absent → a dark textured cover (last resort).
    */
   coverImage?: { url: string; transform?: CoverTransform };
+  /** Who the reader follows: up to 3 avatars and one line, "With @btl, @tommy and 1 more". */
+  byline?: CoverByline;
+  /** "This week" call-out: the next fixture and its kick-off. */
+  thisWeek?: CoverThisWeek;
+  /** One stamp: "First call" with the call, or "First grade" with the grade. */
+  stamp?: CoverStamp;
+  /** First sentence of the reader's first Thought. Clamped with `clampCoverLine`. */
+  coverLine?: string;
+}
+
+export interface CoverByline {
+  /** Handles in follow order, with or without the leading "@". */
+  handles: string[];
+  /** Avatars for the first handles (at most 3 are drawn). */
+  avatars: FaceImage[];
+}
+
+export interface CoverThisWeek {
+  /** Default "This week". */
+  label?: string;
+  /** e.g. "AC Milan v Como". */
+  fixture: string;
+  /** Preformatted, e.g. "Sat 19 Dec, 17:00". */
+  kickoff: string;
+}
+
+export interface CoverStamp {
+  /** "First call" or "First grade". */
+  label: string;
+  /** The call as the sheet words it ("1-2"), or the grade. */
+  value: string;
 }
 
 /** Longest Thought shown on a quote face, in characters; more is cut with an ellipsis. */
@@ -175,6 +206,7 @@ export function collectFaceImageUrls(specs: FaceSpec[]): string[] {
       if (s.coverImage?.url) urls.add(s.coverImage.url);
       s.clubs?.forEach((m) => m.url && urls.add(m.url));
       s.leagues?.forEach((m) => m.url && urls.add(m.url));
+      s.byline?.avatars.slice(0, BYLINE_MAX_AVATARS).forEach((m) => m.url && urls.add(m.url));
     } else if (s.kind === 'content' && s.body.type === 'list') {
       s.body.items.forEach((it) => it.media.url && urls.add(it.media.url));
     } else if (s.kind === 'content' && s.body.type === 'quote') {
@@ -191,4 +223,36 @@ export function clampQuoteText(text: string): string {
   const t = text.trim();
   if (t.length <= QUOTE_MAX_CHARS) return t;
   return `${t.slice(0, QUOTE_MAX_CHARS).trimEnd()}\u2026`;
+}
+
+/** Most avatars drawn in a cover byline. */
+export const BYLINE_MAX_AVATARS = 3;
+
+/** Longest cover line, in characters. */
+export const COVER_LINE_MAX_CHARS = 60;
+
+/**
+ * A cover line from a Thought: the first sentence, cut at 60 characters on a word
+ * boundary, trailing full stop dropped. Idempotent. Three lines at most is the
+ * renderers' job (they size the type to fit).
+ */
+export function clampCoverLine(text: string): string {
+  const flat = text.trim().replace(/\s+/g, ' ');
+  const m = flat.match(/^.*?[.!?](?=\s|$)/);
+  let t = m ? m[0] : flat;
+  if (t.length > COVER_LINE_MAX_CHARS) {
+    const cut = t.slice(0, COVER_LINE_MAX_CHARS + 1);
+    const at = cut.lastIndexOf(' ');
+    t = (at > 0 ? cut.slice(0, at) : cut.slice(0, COVER_LINE_MAX_CHARS)).trimEnd();
+  }
+  return t.replace(/\.+$/, '').trimEnd();
+}
+
+/** "With @btl", "With @btl and @tommy", "With @btl, @tommy and 3 more". Empty for none. */
+export function bylineText(handles: string[]): string {
+  const h = handles.map((x) => `@${x.replace(/^@/, '')}`);
+  if (h.length === 0) return '';
+  if (h.length === 1) return `With ${h[0]}`;
+  if (h.length === 2) return `With ${h[0]} and ${h[1]}`;
+  return `With ${h[0]}, ${h[1]} and ${h.length - 2} more`;
 }
