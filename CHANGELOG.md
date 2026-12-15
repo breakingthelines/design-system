@@ -5,6 +5,16 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.126.0]
+
+### Added: `ThoughtComment` and `ThoughtsPanel` `countFilter`
+
+- `countFilter(kind, value)` decides which like and reply numbers a row prints,
+  on every nested reply too, so a host can apply its public count rule. Return
+  `undefined` to drop a number; the Like and Reply controls stay. "Reply (n)",
+  "n replies" and "View n replies" fall back to "Reply", "Replies" and "View
+  replies". Without it the row prints any count above 0, as before.
+
 ## [0.125.0]
 
 Match page option B shell and the Player of the Match band (Figma 2316:11627,
