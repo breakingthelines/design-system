@@ -200,7 +200,12 @@ export function MatchRow({ data, datedResult = false, trailing, className }: Mat
         />
       ) : null}
 
-      <div data-slot="match-row-top" className="flex min-w-0 items-center justify-between gap-3">
+      {/* The top line keeps its height while the competition and stadium names
+          load, so the card does not grow when they arrive. */}
+      <div
+        data-slot="match-row-top"
+        className="flex min-h-4 min-w-0 items-center justify-between gap-3"
+      >
         <p data-slot="match-row-context" className="min-w-0 truncate text-[var(--color-grey-500)]">
           {hasTop ? <MatchRowContext competition={data.competition} venue={data.venue} /> : null}
         </p>
