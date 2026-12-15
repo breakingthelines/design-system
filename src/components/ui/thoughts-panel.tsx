@@ -105,6 +105,8 @@ interface ThoughtsPanelProps {
   onReport?: (thought: PanelThought) => void;
   /** Fired when the author picks "Delete". */
   onDelete?: (thought: PanelThought) => void;
+  /** Fired when the author picks "Edit" (offered inside the thought's edit window). */
+  onEdit?: (thought: PanelThought) => void;
   /** Forwarded to every {@link ThoughtComment}: which like and reply numbers print. */
   countFilter?: ThoughtCommentCountFilter;
   /**
@@ -191,6 +193,7 @@ function ThoughtsPanel({
   onExpandToArticle,
   onReport,
   onDelete,
+  onEdit,
   countFilter,
   canPin = false,
   onPin,
@@ -630,6 +633,7 @@ function ThoughtsPanel({
                       onExpandToArticle={onExpandToArticle}
                       onReport={onReport}
                       onDelete={onDelete}
+                      onEdit={onEdit}
                       countFilter={countFilter}
                       canPin={canPin}
                       onPin={onPin}
