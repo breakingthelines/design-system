@@ -22,6 +22,10 @@ export const FACE_ASPECT = 1.28 / 1.71;
 export const FACE_COLORS = {
   black: '#0d0d0d',
   ink: '#0b0b0d',
+  /** Inner-page base tone (grey-100): lifts the page off the stage. */
+  page: '#1f1f1f',
+  /** Stage ground behind the book (grey-200). */
+  stage: '#151515',
   grey500: '#807c7c',
   grey300: '#2b2b2b',
   grey200: '#151515',

@@ -32,6 +32,7 @@ import {
   Vector3,
 } from 'three';
 
+import { FACE_COLORS } from '../faces/face-spec';
 import type { BookTexturePage } from '../faces/use-face-textures';
 
 const easingFactor = 0.5;
@@ -41,10 +42,32 @@ const outsideCurveStrength = 0.05;
 const turningCurveStrength = 0.09;
 
 /** Vertical offset of the book group, matched by the camera's aim. */
-const BOOK_GROUP_Y = 0.12;
+const BOOK_GROUP_Y = 0;
 
-/** The authored camera position, used as the base for the responsive dolly. */
-const CAMERA_HOME: readonly [number, number, number] = [2.28, 0.5, 3.18];
+/**
+ * Camera direction, used as the base for the responsive dolly. Square on to the
+ * pages (no yaw, no pitch), so the book reads upright at rest. Only the distance
+ * changes, see {@link cameraDistance}.
+ */
+const CAMERA_HOME: readonly [number, number, number] = [0, 0, 3];
+
+/** Share of the stage height a page may fill at rest (spec: at most 78%; 70% leaves room for the pager and the page curl). */
+const PAGE_FILL = 0.7;
+/** Share of the stage width the open spread may fill. */
+const SPREAD_FILL = 0.94;
+/** Vertical field of view of the camera, degrees. */
+const CAMERA_FOV = 40;
+
+/**
+ * Camera distance that keeps a page at most {@link PAGE_FILL} of the stage
+ * height and the whole open spread inside the stage width.
+ */
+export function cameraDistance(aspect: number): number {
+  const visibleAtUnit = 2 * Math.tan(MathUtils.degToRad(CAMERA_FOV / 2));
+  const byHeight = PAGE_HEIGHT / PAGE_FILL / visibleAtUnit;
+  const bySpread = (PAGE_WIDTH * 2) / SPREAD_FILL / (visibleAtUnit * Math.max(aspect, 0.1));
+  return Math.min(CAMERA_MAX_DISTANCE, Math.max(byHeight, bySpread));
+}
 
 const PAGE_WIDTH = 1.28;
 const PAGE_HEIGHT = 1.71;
@@ -257,20 +280,33 @@ function Book({
     return () => clearTimeout(timeout);
   }, [page]);
 
+  // Centre the book on the stage. A closed front cover sits to the right of the
+  // hinge, a closed back cover to the left, an open spread straddles it.
+  const shiftRef = useRef<Group>(null);
+  useFrame((_, delta) => {
+    const g = shiftRef.current;
+    if (!g) return;
+    const half = PAGE_WIDTH / 2;
+    const target = delayedPage === 0 ? -half : delayedPage >= pages.length ? half : 0;
+    easing.damp(g.position, 'x', target, 0.35, delta);
+  });
+
   return (
-    <group rotation-y={-Math.PI / 2}>
-      {pages.map((data, index) => (
-        <Page
-          key={index}
-          number={index}
-          totalPages={pages.length}
-          page={delayedPage}
-          opened={delayedPage > index}
-          bookClosed={delayedPage === 0 || delayedPage === pages.length}
-          data={data}
-          onSelect={onPageChange}
-        />
-      ))}
+    <group ref={shiftRef}>
+      <group rotation-y={-Math.PI / 2}>
+        {pages.map((data, index) => (
+          <Page
+            key={index}
+            number={index}
+            totalPages={pages.length}
+            page={delayedPage}
+            opened={delayedPage > index}
+            bookClosed={delayedPage === 0 || delayedPage === pages.length}
+            data={data}
+            onSelect={onPageChange}
+          />
+        ))}
+      </group>
     </group>
   );
 }
@@ -284,7 +320,7 @@ export interface Book3DProps {
    */
   page: number;
   onPageChange: (page: number) => void;
-  /** Resting tilt of the floating book, in degrees. Default 22 (readable but dimensional). */
+  /** Resting tilt of the floating book, in degrees. Default 0: upright, square on. */
   tiltDeg?: number;
   /** Allow drag-to-orbit. Default true. */
   interactive?: boolean;
@@ -297,25 +333,13 @@ export interface Book3DProps {
  * Reference viewport aspect the default camera framing was authored against.
  * At or above this the camera is left exactly as it was.
  */
-const CAMERA_REF_ASPECT = 1.2;
 /** Ceiling on the pull-back, so an extreme aspect can't shrink the book to nothing. */
-const CAMERA_MAX_DOLLY = 2.4;
+const CAMERA_MAX_DISTANCE = 7.2;
 
 /**
- * Keep the whole book in frame on a portrait viewport.
- *
- * The camera was a hardcoded `position: [2.28, 0.5, 3.18], fov: 40` with no
- * aspect awareness anywhere. That frames well on a landscape screen and fails
- * badly on a phone: at 390x844 the rendered book sat with ~35% of the frame
- * empty on the left while its right edge and bottom were clipped off-canvas —
- * the reader could see maybe half the issue and had no way to reach the rest,
- * because OrbitControls had also killed native pinch and pan (see below).
- *
- * The book is portrait (page aspect 0.748). When the VIEWPORT is narrower than
- * that, width is the binding constraint, so the camera dollies back along its
- * own axis — direction, tilt and composition are all preserved, the book just
- * sits further away and fits. Clamped at both ends: never closer than the
- * authored framing, never so far that the ceremony becomes a postage stamp.
+ * Keep the whole book in frame at any viewport. The camera sits square on and
+ * only moves along its axis: {@link cameraDistance} pulls back until the open
+ * spread fits the width and a page fills at most 70% of the height.
  */
 /**
  * True on a coarse (touch) primary pointer. Evaluated once on mount so the
@@ -335,9 +359,9 @@ function ResponsiveCamera() {
   const size = useThree((state) => state.size);
 
   useEffect(() => {
-    const aspect = size.height > 0 ? size.width / size.height : CAMERA_REF_ASPECT;
-    const dolly = Math.min(CAMERA_MAX_DOLLY, Math.max(1, CAMERA_REF_ASPECT / aspect));
-    camera.position.set(CAMERA_HOME[0] * dolly, CAMERA_HOME[1] * dolly, CAMERA_HOME[2] * dolly);
+    const aspect = size.height > 0 ? size.width / size.height : 1.2;
+    const dist = cameraDistance(aspect);
+    camera.position.set(CAMERA_HOME[0], CAMERA_HOME[1], dist);
     // No `lookAt` here on purpose. When OrbitControls is mounted it owns the
     // camera's aim and re-applies its own `target` every frame, so a `lookAt`
     // set once from an effect is silently overwritten — it reads as a
@@ -354,7 +378,7 @@ export function Book3D({
   pages,
   page,
   onPageChange,
-  tiltDeg = 22,
+  tiltDeg = 0,
   interactive = true,
   className,
   style,
@@ -371,16 +395,16 @@ export function Book3D({
         shadows="percentage"
         frameloop="always"
         dpr={[1, 2]}
-        camera={{ position: [...CAMERA_HOME], fov: 40 }}
+        camera={{ position: [...CAMERA_HOME], fov: CAMERA_FOV }}
       >
         <ResponsiveCamera />
-        <color attach="background" args={['#08080a']} />
+        <color attach="background" args={[FACE_COLORS.stage]} />
         <group position-y={BOOK_GROUP_Y}>
           <Float
             rotation-x={-MathUtils.degToRad(tiltDeg)}
-            floatIntensity={0.28}
+            floatIntensity={0.12}
             speed={1.1}
-            rotationIntensity={0.2}
+            rotationIntensity={0}
           >
             <Book pages={pages} page={page} onPageChange={onPageChange} />
           </Float>

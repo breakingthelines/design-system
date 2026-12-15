@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.148.0]
+
+Issue #1 faces and reader for First Touch: an odd face count no longer leaves a blank page before the back cover (a filler page keeps the back cover outside), face type is sized in container units so long words never break mid-word, a 9% safe area on every face, a page tone for inner pages, and the book is framed square-on and centred.
+
 ## [0.147.0]
 
 The Matchday block and the programme issue skeleton say "Round" in their eyebrow, not "Matchday".

@@ -13,7 +13,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 
 import { collectFaceImageUrls, type FaceSpec, type HeadingFont } from './face-spec';
-import { drawFaceCanvas } from './draw-face-canvas';
+import { pairIntoLeaves } from '../book';
+import { drawFaceCanvas, drawFillerCanvas } from './draw-face-canvas';
 
 /** A physical leaf of the book: a front face and a back face. */
 export interface BookTexturePage {
@@ -115,26 +116,22 @@ export function useFaceTextures(
         return tex;
       });
 
-      // Pair faces into physical pages; pad to even with a blank ink page so the
-      // back cover lands on a real leaf and the book closes cleanly.
-      const padded = [...textures];
-      if (padded.length % 2 === 1) {
-        const blank = document.createElement('canvas');
-        blank.width = 8;
-        blank.height = 8;
-        const c = blank.getContext('2d');
-        if (c) {
-          c.fillStyle = '#0b0b0d';
-          c.fillRect(0, 0, 8, 8);
-        }
-        const blankTex = new CanvasTexture(blank);
-        blankTex.colorSpace = SRGBColorSpace;
-        padded.push(blankTex);
-      }
-      const pages: BookTexturePage[] = [];
-      for (let i = 0; i < padded.length; i += 2) {
-        pages.push({ front: padded[i], back: padded[i + 1] });
-      }
+      // Pair faces into physical leaves. An odd count gets a real filler page
+      // before the last face so the back cover is always the OUTSIDE of the last
+      // leaf; padding after it left the back on the inside and a blank outside.
+      const fillers: Texture[] = [];
+      const makeFiller = (): Texture => {
+        const tex = new CanvasTexture(drawFillerCanvas({ doodle }));
+        tex.colorSpace = SRGBColorSpace;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        fillers.push(tex);
+        return tex;
+      };
+      const pages: BookTexturePage[] = pairIntoLeaves(textures, makeFiller).map(
+        ([front, back]) => ({ front, back })
+      );
+      const padded = [...textures, ...fillers];
 
       disposeRef.current = padded;
       setState({ pages, ready: true });

@@ -3,10 +3,14 @@
 // renderer feed this, so the issue reads identically in either mode. Tasteful,
 // not a pixel-twin of the canvas: the dark token system, Inter/Le Monde
 // headings, real crests/photos with a monogram fallback.
+//
+// Every size is in container query units (cqw = 1% of the PAGE width), never
+// viewport units, so type and insets scale with the page whatever the window.
 
 import { useRef, useState } from 'react';
 
 import { type CoverTransform, type FaceImage, type FaceSpec, type HeadingFont } from './face-spec';
+import { FACE_INSET_CQW, statSizeCqw } from './face-layout';
 import { whitenLogo } from './whiten-logo';
 
 function headingClass(font: HeadingFont): string {
@@ -14,9 +18,9 @@ function headingClass(font: HeadingFont): string {
 }
 
 /** The BTL bracket mark. */
-function Mark({ className }: { className?: string }) {
+function Mark({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg viewBox="0 0 40 38.53" fill="none" className={className} aria-hidden="true">
+    <svg viewBox="0 0 40 38.53" fill="none" className={className} style={style} aria-hidden="true">
       <path
         d="M17.142 0V11.709H12.442V26.83H17.142V38.53H0V0H17.142Z"
         fill="var(--color-red-100, #eb0000)"
@@ -39,10 +43,12 @@ function Mark({ className }: { className?: string }) {
 function WhitenedLogo({
   url,
   className,
+  style,
   fallback,
 }: {
   url: string;
   className?: string;
+  style?: React.CSSProperties;
   fallback: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
@@ -69,18 +75,26 @@ function WhitenedLogo({
   };
 
   if (failed) return <>{fallback}</>;
-  return <canvas ref={drawTo} className={className} aria-hidden="true" />;
+  return <canvas ref={drawTo} className={className} style={style} aria-hidden="true" />;
 }
 
-function CircleMedia({ media, className }: { media: FaceImage; className?: string }) {
+/** A size in container-width units with a pixel floor so tiny pages stay legible. */
+const cq = (cqw: number, minPx = 0): string => (minPx ? `max(${minPx}px, ${cqw}cqw)` : `${cqw}cqw`);
+
+/** Safe-area padding shared by every face. */
+const PAGE_PAD = `${FACE_INSET_CQW}cqw`;
+
+function CircleMedia({ media, size }: { media: FaceImage; size: string }) {
   const [broken, setBroken] = useState(false);
+  const box = { width: size, height: size };
 
   // Crests + competition logos (contain) → the SAME engraved whitening the 3D
   // book uses (canvas), so the static poster matches. No art → BTL placeholder.
   if (media.fit === 'contain') {
     const placeholder = (
       <span
-        className={`grid shrink-0 place-items-center rounded-lg bg-white/[0.05] ring-1 ring-white/10 ${className ?? ''}`}
+        style={box}
+        className="grid shrink-0 place-items-center rounded-lg bg-white/[0.05] ring-1 ring-white/10"
       >
         <Mark className="h-1/2 w-auto" />
       </span>
@@ -89,7 +103,8 @@ function CircleMedia({ media, className }: { media: FaceImage; className?: strin
       return (
         <WhitenedLogo
           url={media.url}
-          className={`shrink-0 object-contain ${className ?? ''}`}
+          className="shrink-0 object-contain"
+          style={box}
           fallback={placeholder}
         />
       );
@@ -101,8 +116,8 @@ function CircleMedia({ media, className }: { media: FaceImage; className?: strin
   if (media.url && !broken) {
     return (
       <span
-        className={`grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-white/12 ${className ?? ''}`}
-        style={{ background: media.tint ?? 'var(--color-grey-200, #151515)' }}
+        style={{ ...box, background: media.tint ?? 'var(--color-grey-200, #151515)' }}
+        className="grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-white/12"
       >
         <img
           src={media.url}
@@ -116,32 +131,45 @@ function CircleMedia({ media, className }: { media: FaceImage; className?: strin
   }
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-full text-[0.72em] font-bold text-white ring-1 ring-white/12 ${className ?? ''}`}
-      style={{ background: media.tint ?? 'var(--color-grey-200, #151515)' }}
+      style={{
+        ...box,
+        fontSize: `calc(${size} * 0.36)`,
+        background: media.tint ?? 'var(--color-grey-200, #151515)',
+      }}
+      className="grid shrink-0 place-items-center rounded-full font-bold text-white ring-1 ring-white/12"
     >
       {media.monogram}
     </span>
   );
 }
 
+const LOGO_CELL = cq(7.6, 24);
+
 /** An engraved-white crest/logo (no background) or a bare white monogram — cover grids. */
 function BareLogo({ media }: { media: FaceImage }) {
+  const box = { width: LOGO_CELL, height: LOGO_CELL };
   const monogram = (
     <span
-      className="grid size-11 place-items-center text-sm font-bold text-white"
-      style={{ textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}
+      style={{
+        ...box,
+        fontSize: `calc(${LOGO_CELL} * 0.4)`,
+        textShadow: '0 1px 4px rgba(0,0,0,0.6)',
+      }}
+      className="grid place-items-center font-bold text-white"
     >
       {media.monogram}
     </span>
   );
   if (!media.url) return monogram;
-  return <WhitenedLogo url={media.url} className="size-11 object-contain" fallback={monogram} />;
+  return (
+    <WhitenedLogo url={media.url} className="object-contain" style={box} fallback={monogram} />
+  );
 }
 
 /** Up to four logos in a right-aligned 2-column grid. */
 function LogoGrid({ items }: { items: FaceImage[] }) {
   return (
-    <div className="grid grid-cols-2 justify-items-end gap-2.5">
+    <div style={{ gap: cq(1.8) }} className="grid grid-cols-2 justify-items-end">
       {items.slice(0, 4).map((m, i) => (
         <BareLogo key={i} media={m} />
       ))}
@@ -170,12 +198,65 @@ function Doodle() {
   );
 }
 
+/** The wordmark cluster shared by the cover and the back: mark, name, kicker, date. */
+function Masthead({ kicker, date }: { kicker?: string; date?: string }) {
+  return (
+    <div>
+      <div style={{ gap: cq(1.1) }} className="flex items-start">
+        <Mark style={{ height: cq(4.7, 22), marginTop: cq(0.3) }} className="w-auto" />
+        <span
+          style={{ fontSize: cq(3.5, 15) }}
+          className="font-sans leading-[0.92] font-extrabold lowercase"
+        >
+          breaking
+          <br />
+          the lines
+        </span>
+      </div>
+      {kicker ? (
+        <p
+          style={{ marginTop: cq(1.4), fontSize: cq(1.6, 9), letterSpacing: '0.22em' }}
+          className="text-left font-sans font-medium text-white uppercase"
+        >
+          {kicker}
+        </p>
+      ) : null}
+      {date ? (
+        <p
+          style={{ marginTop: cq(0.5), fontSize: cq(1.6, 9), letterSpacing: '0.16em' }}
+          className="text-left font-sans font-medium text-white/60 uppercase"
+        >
+          {date}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Tone of an inner page (grey-100), with the soft top light the canvas pages carry. */
+const PAGE_TONE =
+  'bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(60,60,66,0.45),var(--color-grey-100,#1f1f1f)_72%)] bg-grey-100';
+
 export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: HeadingFont }) {
+  // The outer box is the size container; the face fills it. cqw units inside
+  // resolve against the page width, not the viewport.
+  return (
+    <div style={{ containerType: 'inline-size' }} className="size-full">
+      <FaceBody spec={spec} headingFont={headingFont} />
+    </div>
+  );
+}
+
+function FaceBody({ spec, headingFont }: { spec: FaceSpec; headingFont: HeadingFont }) {
   const hc = headingClass(headingFont);
+  const padStyle = { padding: PAGE_PAD };
 
   if (spec.kind === 'cover') {
     return (
-      <div className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden bg-black p-8 text-white sm:p-9">
+      <div
+        style={padStyle}
+        className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden bg-black text-white"
+      >
         {spec.coverImage ? (
           <img
             src={spec.coverImage.url}
@@ -185,10 +266,7 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
           />
         ) : (
           <>
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 -z-20 bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(40,40,46,0.5),#0b0b0d_70%)]"
-            />
+            <div aria-hidden="true" className={`absolute inset-0 -z-20 ${PAGE_TONE}`} />
             <img
               src="/textures/mag-doodle.png"
               alt=""
@@ -210,33 +288,15 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
 
         {/* Top row: wordmark cluster (left) · clubs (right). */}
         <div className="flex items-start justify-between">
-          <div>
-            <div className="flex items-start gap-2.5">
-              <Mark className="mt-0.5 h-9 w-auto" />
-              <span className="font-sans text-2xl leading-[0.92] font-extrabold lowercase">
-                breaking
-                <br />
-                the lines
-              </span>
-            </div>
-            {spec.kicker ? (
-              <p className="mt-3 text-left font-sans text-[10px] font-medium tracking-[0.22em] text-white uppercase">
-                {spec.kicker}
-              </p>
-            ) : null}
-            {spec.date ? (
-              <p className="mt-1 text-left font-sans text-[10px] font-medium tracking-[0.16em] text-white/60 uppercase">
-                {spec.date}
-              </p>
-            ) : null}
-          </div>
+          <Masthead kicker={spec.kicker} date={spec.date} />
           {spec.clubs?.length ? <LogoGrid items={spec.clubs} /> : null}
         </div>
 
         {/* Bottom row: @handle (left, small) · leagues (right). */}
-        <div className="flex items-end justify-between gap-4">
+        <div style={{ gap: cq(3) }} className="flex items-end justify-between">
           <p
-            className={`min-w-0 truncate ${hc} text-base leading-none font-bold tracking-wide text-white uppercase`}
+            style={{ fontSize: cq(2.3, 11) }}
+            className={`min-w-0 truncate ${hc} leading-none font-bold tracking-wide text-white uppercase`}
           >
             {spec.handle}
           </p>
@@ -248,16 +308,25 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
 
   if (spec.kind === 'photo') {
     return (
-      <div className="relative isolate flex h-full w-full flex-col justify-end overflow-hidden bg-black p-8 text-white sm:p-9">
+      <div
+        style={padStyle}
+        className="relative isolate flex h-full w-full flex-col justify-end overflow-hidden bg-black text-white"
+      >
         <img src={spec.url} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
         {spec.eyebrow ? (
-          <p className="font-sans text-xs font-bold tracking-[0.18em] text-red-100 uppercase">
+          <p
+            style={{ fontSize: cq(2.5, 10), letterSpacing: '0.18em' }}
+            className="font-sans font-bold text-red-100 uppercase"
+          >
             {spec.eyebrow}
           </p>
         ) : null}
         {spec.caption ? (
-          <p className={`mt-1 ${hc} text-3xl leading-tight font-bold tracking-tight text-white`}>
+          <p
+            style={{ fontSize: cq(5.5, 18), marginTop: cq(0.8) }}
+            className={`${hc} leading-tight font-bold tracking-tight text-balance text-white`}
+          >
             {spec.caption}
           </p>
         ) : null}
@@ -267,49 +336,35 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
 
   if (spec.kind === 'back') {
     return (
-      <div className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden bg-black p-8 text-white sm:p-9">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(38,38,38,0.45),#000_72%)]"
-        />
+      <div
+        style={padStyle}
+        className={`relative isolate flex h-full w-full flex-col justify-between overflow-hidden text-white ${PAGE_TONE}`}
+      >
         <Doodle />
         {/* Top-left cluster — matches the cover. */}
-        <div>
-          <div className="flex items-start gap-2.5">
-            <Mark className="mt-0.5 h-9 w-auto" />
-            <span className="font-sans text-2xl leading-[0.92] font-extrabold lowercase">
-              breaking
-              <br />
-              the lines
-            </span>
-          </div>
-          {spec.kicker ? (
-            <p className="mt-3 text-left font-sans text-[10px] font-medium tracking-[0.22em] text-white uppercase">
-              {spec.kicker}
-            </p>
-          ) : null}
-          {spec.date ? (
-            <p className="mt-1 text-left font-sans text-[10px] font-medium tracking-[0.16em] text-white/60 uppercase">
-              {spec.date}
-            </p>
-          ) : null}
-        </div>
-        {/* Closing copy + red CTA. */}
-        <div className="flex flex-col">
+        <Masthead kicker={spec.kicker} date={spec.date} />
+        {/* Closing copy + red CTA. Wraps inside the safe area, never nowrap. */}
+        <div className="flex min-w-0 flex-col">
           <p
-            className={`max-w-sm ${hc} text-3xl leading-tight font-bold tracking-tight text-white`}
+            style={{ fontSize: cq(5.7, 18) }}
+            className={`${hc} leading-tight font-bold tracking-tight text-balance text-white`}
           >
             {spec.line}
           </p>
           {spec.ctaLead || spec.ctaAccent ? (
-            <p className="mt-5 font-sans text-xl font-bold text-white">
+            <p
+              style={{ marginTop: cq(5), fontSize: cq(3.7, 13) }}
+              className="font-sans font-bold text-balance text-white"
+            >
               {spec.ctaLead ? `${spec.ctaLead} ` : ''}
               {spec.ctaAccent ? <span className="text-red-100">{spec.ctaAccent}</span> : null}
             </p>
           ) : null}
         </div>
         {spec.colophon ? (
-          <p className="text-grey-500 font-sans text-[11px] font-medium">{spec.colophon}</p>
+          <p style={{ fontSize: cq(2.1, 9) }} className="text-grey-500 font-sans font-medium">
+            {spec.colophon}
+          </p>
         ) : null}
       </div>
     );
@@ -317,32 +372,45 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
 
   // content
   return (
-    <div className="relative isolate flex h-full w-full flex-col overflow-hidden bg-black p-8 text-white sm:p-9">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(38,38,38,0.45),#000_72%)]"
-      />
+    <div
+      style={padStyle}
+      className={`relative isolate flex h-full w-full flex-col overflow-hidden text-white ${PAGE_TONE}`}
+    >
       <Doodle />
-      <p className="font-sans text-xs font-bold tracking-[0.18em] text-red-100 uppercase">
+      <p
+        style={{ fontSize: cq(2.5, 10), letterSpacing: '0.18em' }}
+        className="font-sans font-bold text-red-100 uppercase"
+      >
         {spec.eyebrow}
       </p>
       {spec.heading ? (
-        <h2 className={`mt-2 ${hc} text-2xl leading-tight font-bold tracking-tight text-white`}>
+        <h2
+          style={{ marginTop: cq(1.2), fontSize: cq(5.9, 18) }}
+          className={`${hc} leading-tight font-bold tracking-tight text-balance text-white`}
+        >
           {spec.heading}
         </h2>
       ) : null}
-      <div className="mt-6 flex min-h-0 flex-1 flex-col">
+      <div style={{ marginTop: cq(4) }} className="flex min-h-0 flex-1 flex-col">
         {spec.body.type === 'list' ? (
-          <div className="flex flex-col gap-4">
+          <div style={{ gap: cq(3) }} className="flex flex-col">
             {spec.body.items.slice(0, 6).map((it, i) => (
-              <div key={i} className="flex items-center gap-3.5">
-                <CircleMedia media={it.media} className="size-14 text-base" />
+              <div key={i} style={{ gap: cq(2.6) }} className="flex items-center">
+                <CircleMedia media={it.media} size={cq(8.6, 28)} />
                 <div className="min-w-0">
-                  <p className="truncate font-sans text-lg leading-tight font-bold text-white">
+                  <p
+                    style={{ fontSize: cq(3.7, 13) }}
+                    className="truncate font-sans leading-tight font-bold text-white"
+                  >
                     {it.name}
                   </p>
                   {it.secondary ? (
-                    <p className="text-grey-500 truncate font-sans text-sm">{it.secondary}</p>
+                    <p
+                      style={{ fontSize: cq(2.7, 10) }}
+                      className="text-grey-500 truncate font-sans"
+                    >
+                      {it.secondary}
+                    </p>
                   ) : null}
                 </div>
               </div>
@@ -358,8 +426,11 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
                   : 'justify-center'
             }`}
           >
+            {/* Sized so the longest word fits one line: it wraps between words
+                only, never inside one. */}
             <p
-              className={`${hc} text-[clamp(40px,12vw,140px)] leading-[0.95] font-bold tracking-tight break-words text-white`}
+              style={{ fontSize: cq(statSizeCqw(spec.body.big, spec.body.unit)) }}
+              className={`${hc} leading-[0.95] font-bold tracking-tight text-white`}
             >
               {spec.body.big}
               {spec.body.unit ? (
@@ -370,7 +441,10 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
               ) : null}
             </p>
             {spec.body.caption ? (
-              <p className="text-grey-500 mt-5 max-w-xs font-sans text-base leading-relaxed">
+              <p
+                style={{ marginTop: cq(3.5), fontSize: cq(3.1, 12) }}
+                className="text-grey-500 font-sans leading-relaxed text-pretty"
+              >
                 {spec.body.caption}
               </p>
             ) : null}
@@ -378,7 +452,10 @@ export function FaceDOM({ spec, headingFont }: { spec: FaceSpec; headingFont: He
         )}
       </div>
       {spec.folio != null ? (
-        <p className="text-grey-500 mt-4 font-sans text-[11px] font-medium tabular-nums">
+        <p
+          style={{ marginTop: cq(2.4), fontSize: cq(2.1, 9) }}
+          className="text-grey-500 font-sans font-medium tabular-nums"
+        >
           {pad2(spec.folio)}
         </p>
       ) : null}

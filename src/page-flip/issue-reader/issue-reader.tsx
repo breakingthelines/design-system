@@ -10,10 +10,11 @@ import {
 
 import { AnimatePresence, motion } from 'framer-motion';
 
+import { leafCount } from '../book';
 import { hasWebGL, prefersReducedMotion } from '../capability';
 import { Book3D } from '../book-3d/book-3d';
 import { FaceDOM } from '../faces/face-dom';
-import type { FaceSpec, HeadingFont } from '../faces/face-spec';
+import { FACE_COLORS, type FaceSpec, type HeadingFont } from '../faces/face-spec';
 import { useFaceTextures } from '../faces/use-face-textures';
 
 /**
@@ -160,7 +161,9 @@ function Reader3D({
   forwardedRef: React.ForwardedRef<IssueReaderHandle>;
 }) {
   const { pages, ready } = useFaceTextures(specs, { headingFont, doodleUrl });
-  const maxLeaf = ready ? pages.length : Math.ceil(specs.length / 2);
+  // One leaf per pair of faces, filler included. Never past the last leaf, so a
+  // turn can't land on an unprinted page.
+  const maxLeaf = ready ? pages.length : leafCount(specs.length);
   const [page, setPageState] = useState(0);
   const coverOpenedFired = useRef(false);
   const reachedEndFired = useRef(false);
@@ -238,7 +241,7 @@ function Reader3D({
               inset: 0,
               display: 'grid',
               placeItems: 'center',
-              background: '#08080a',
+              background: FACE_COLORS.stage,
               transformOrigin: 'center 42%',
             }}
           >
@@ -406,7 +409,7 @@ function StaticReader({
         alignItems: 'center',
         gap: 24,
         padding: '24px 0',
-        background: '#08080a',
+        background: FACE_COLORS.stage,
       }}
     >
       {panels.map((panel, i) => (

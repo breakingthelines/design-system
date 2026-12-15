@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { facesAt, positionCount, turnFaces } from './book';
+import { facesAt, leafCount, pairIntoLeaves, positionCount, turnFaces } from './book';
 
 describe('book paper model', () => {
   describe('positionCount', () => {
@@ -85,5 +85,41 @@ describe('book paper model', () => {
         }
       }
     });
+  });
+});
+
+const filler = () => 'filler';
+
+describe('pairIntoLeaves', () => {
+  it('pairs an even list as is, so the last face is the outside of the last leaf', () => {
+    expect(pairIntoLeaves(['cover', 'a', 'b', 'back'], filler)).toEqual([
+      ['cover', 'a'],
+      ['b', 'back'],
+    ]);
+  });
+
+  it('inserts the filler before the back face on an odd list, never after it', () => {
+    // Three faces (cover, picks, back) used to close on a blank leaf.
+    expect(pairIntoLeaves(['cover', 'picks', 'back'], filler)).toEqual([
+      ['cover', 'picks'],
+      ['filler', 'back'],
+    ]);
+  });
+
+  it('puts the filler behind a lone cover', () => {
+    expect(pairIntoLeaves(['cover'], filler)).toEqual([['cover', 'filler']]);
+  });
+
+  it('gives no leaves for no faces', () => {
+    expect(pairIntoLeaves([], filler)).toEqual([]);
+  });
+
+  it('always ends on the last face, for any count', () => {
+    for (let n = 2; n <= 9; n++) {
+      const faces = Array.from({ length: n }, (_, i) => `f${i}`);
+      const leaves = pairIntoLeaves(faces, filler);
+      expect(leaves.at(-1)?.[1]).toBe(`f${n - 1}`);
+      expect(leaves).toHaveLength(leafCount(n));
+    }
   });
 });
