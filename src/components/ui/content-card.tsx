@@ -246,16 +246,7 @@ function ContentCard({
             </span>
           </div>
           <h3 className="line-clamp-2 text-xl leading-tight font-semibold tracking-[-0.6px] text-white">
-            {href ? (
-              <LinkComponent
-                href={href}
-                className="after:absolute after:inset-0 after:content-['']"
-              >
-                {item.title}
-              </LinkComponent>
-            ) : (
-              item.title
-            )}
+            {item.title}
           </h3>
           {item.excerpt ? (
             <p className="line-clamp-2 text-sm leading-[18px] tracking-[-0.126px] text-[var(--color-entity-muted)]">
@@ -263,6 +254,13 @@ function ContentCard({
             </p>
           ) : null}
         </div>
+        {href ? (
+          <LinkComponent
+            href={href}
+            aria-label={item.title}
+            className="absolute inset-0 z-10 rounded-lg"
+          />
+        ) : null}
       </article>
     );
   }
