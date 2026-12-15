@@ -100,11 +100,11 @@ describe('ThoughtComposer — an attached card', () => {
     expect(hasSlot(renderComposer(), 'thought-composer-attachment')).toBe(false);
   });
 
-  it('counts as content: Post is enabled with no text, from the first paint', () => {
+  it('counts as content: Create is enabled with no text, from the first paint', () => {
     const withCard = renderComposer({ placeholder: 'Add a line', attachment: card });
-    expect(postState(withCard)).toBe('enabled');
-    // Without the card the composer starts collapsed, with no Post at all.
-    expect(postState(renderComposer({ placeholder: 'Add a line' }))).toBe('absent');
+    expect(createState(withCard)).toBe('enabled');
+    // Without the card the composer starts collapsed, with no Create at all.
+    expect(createState(renderComposer({ placeholder: 'Add a line' }))).toBe('absent');
   });
 
   it('hides the image and GIF controls, and keeps emoji', () => {
@@ -124,8 +124,8 @@ describe('ThoughtComposer — an attached card', () => {
   });
 });
 
-function postState(markup: string): 'enabled' | 'disabled' | 'absent' {
-  const m = markup.match(/<button[^>]*>(?:(?!<\/button>).)*Post(?:(?!<\/button>).)*<\/button>/s);
+function createState(markup: string): 'enabled' | 'disabled' | 'absent' {
+  const m = markup.match(/<button[^>]*>(?:(?!<\/button>).)*Create(?:(?!<\/button>).)*<\/button>/s);
   if (!m) return 'absent';
   return /\sdisabled=""/.test(m[0].split('>')[0]) ? 'disabled' : 'enabled';
 }
