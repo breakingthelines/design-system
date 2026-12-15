@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.154.0]
+
+Thought editing. `ThoughtItem` takes `edited` (shows a small "Edited" label after the time on `ThoughtCard` and `ThoughtComment`) and `editableUntil` (ISO time the author's edit window closes). `ThoughtOverflowMenu` takes `canEdit` and `onEdit`; "Edit" shows to the author only while `editableUntil` is in the future, checked each time the menu opens (`isThoughtEditable` is exported). `ThoughtCard` and `ThoughtComment` take `onEdit` and pass `canEdit` from `viewerId === thought.publisherId`. `ThoughtComposer` takes `editing`, `initialBodyJson`, `initialText`, `submitLabel` (default "Save") and `onCancel`: it opens expanded and pre-filled, shows Save and Cancel, and does not clear itself on submit. `MiniEditor` takes `initialBodyJson` and `initialText`. Nothing changes when the new props are not passed.
+
 ## [0.153.0]
 
 No crest is whitened any more. Every club crest and competition logo on every page-flip face (cover, picks and inner pages) draws in full colour on the small light plate the cover introduced in 0.152.0, in both `FaceDOM` and `drawFaceCanvas`. The plate tone follows the mark: white for coloured or dark marks, grey (grey-500 at 94%) for white marks such as the Premier League lion and the white Ligue 1 mark, set per image with the new optional `FaceImage.plate` (`'white' | 'grey'`, default white; the platform keeps the list of light marks and passes the tone). `whitenLogo` is deleted, so inner crests no longer need a CORS-clean source to render. New export: the `CrestPlateTone` type. New stories: Page Flip / Crest Plates (Serie A, Premier League, Ligue 1, Como, Arsenal on the cover and an inner page, large and small).

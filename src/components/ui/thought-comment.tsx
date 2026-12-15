@@ -242,6 +242,8 @@ export interface ThoughtCommentProps {
   onReport?: (thought: ThoughtCommentThought) => void;
   /** Fired when the author picks "Delete". */
   onDelete?: (thought: ThoughtCommentThought) => void;
+  /** Fired when the author picks "Edit" (offered inside the thought's edit window). */
+  onEdit?: (thought: ThoughtCommentThought) => void;
   /**
    * The viewer may pin Thoughts on this surface (the piece's creator). Only a
    * root Thought gets the item; replies never do.
@@ -364,6 +366,7 @@ export function ThoughtComment({
   onExpandToArticle,
   onReport,
   onDelete,
+  onEdit,
   canPin = false,
   onPin,
   onUnpin,
@@ -741,6 +744,11 @@ export function ThoughtComment({
                     ) : (
                       <span className={metaTextClass}>{thought.createdAt}</span>
                     )}
+                    {thought.edited && (
+                      <span data-slot="thought-edited" className={metaTextClass}>
+                        Edited
+                      </span>
+                    )}
                   </>
                 )}
               </div>
@@ -754,6 +762,8 @@ export function ThoughtComment({
                 onExpandToArticle={onExpandToArticle ? () => onExpandToArticle(thought) : undefined}
                 onReport={onReport ? () => onReport(thought) : undefined}
                 onDelete={onDelete ? () => onDelete(thought) : undefined}
+                canEdit={!!viewerId && !!thought.publisherId && thought.publisherId === viewerId}
+                onEdit={onEdit ? () => onEdit(thought) : undefined}
                 canPin={canPin && !isReply}
                 pinned={!!thought.pinnedBy}
                 onPin={onPin ? () => onPin(thought) : undefined}
@@ -805,6 +815,11 @@ export function ThoughtComment({
                   ) : (
                     <span className={metaTextClass}>{thought.createdAt}</span>
                   ))}
+                {thought.edited && (
+                  <span data-slot="thought-edited" className={metaTextClass}>
+                    Edited
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -1258,6 +1273,7 @@ export function ThoughtComment({
               onExpandToArticle={onExpandToArticle}
               onReport={onReport}
               onDelete={onDelete}
+              onEdit={onEdit}
               blockRenderers={blockRenderers}
               density={density}
               actions={actions}
