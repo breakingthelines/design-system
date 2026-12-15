@@ -53,7 +53,7 @@ const SLOT_META: Record<SlotKey, SlotMeta> = {
   cover: { serial: '00', eyebrow: 'Cover', headline: 'The plate' },
   identity: { serial: '01', eyebrow: 'Identity', headline: 'Who is publishing' },
   footballScope: { serial: '02', eyebrow: 'Scope', headline: 'What football' },
-  matchday: { serial: '03', eyebrow: 'Matchday', headline: 'Fixtures in frame' },
+  matchday: { serial: '03', eyebrow: 'Round', headline: 'Fixtures in frame' },
   firstPick: { serial: '04', eyebrow: 'First pick', headline: 'A prediction on record' },
   firstRating: { serial: '05', eyebrow: 'First rating', headline: 'A match scored' },
   firstTake: { serial: '06', eyebrow: 'First take', headline: 'A line worth keeping' },

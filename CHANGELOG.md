@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.147.0]
+
+The Matchday block and the programme issue skeleton say "Round" in their eyebrow, not "Matchday".
+
 ## [0.146.0]
 
 `ContentCard variant="mini"` shows `item.readTime` at the right of the byline (Figma 720:15002). Nothing changes for items without a read time.
