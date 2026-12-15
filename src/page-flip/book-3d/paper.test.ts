@@ -8,6 +8,7 @@ import {
   curlOf,
   predictTurned,
   surf,
+  turnProgress,
   type BookLayout,
 } from './paper';
 
@@ -276,6 +277,31 @@ describe('drag, release and flick', () => {
       expect(sim.page).toBe(expected);
       expect(sim.leaves[0].active).toBe(false);
     }
+  });
+
+  it('a single page follows a swipe toward the screen edge 1:1 and lands past half way', () => {
+    for (const [travel, expected] of [
+      [0.8, 1],
+      [0.25, 0],
+    ] as const) {
+      const sim = mk(4, 'single');
+      const x0 = PAGE_W * 0.85;
+      sim.grab(x0, 0.5, 0);
+      sim.move(x0 - PAGE_W * travel);
+      for (let i = 0; i < 60; i++) sim.step(1 / 60);
+      sim.leaves[0].v = 0;
+      sim.release(1000);
+      expect(sim.page).toBe(expected);
+    }
+  });
+
+  it('turnProgress is 0 at the grab, 1 across the page, and clamped', () => {
+    const x0 = PAGE_W * 0.9;
+    expect(turnProgress(x0, x0)).toBe(0);
+    expect(turnProgress(x0 + 1, x0)).toBe(0);
+    expect(turnProgress(-PAGE_W, x0)).toBe(1);
+    const half = turnProgress(x0 - PAGE_W * 0.45, x0);
+    expect(half).toBeCloseTo(0.5, 5);
   });
 
   it('caps the speed a release keeps', () => {

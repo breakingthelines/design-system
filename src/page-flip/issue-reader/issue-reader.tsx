@@ -271,7 +271,12 @@ function Reader3D({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.12, ease: 'linear' }}
-            style={{ position: 'absolute', inset: 0 }}
+            // A single page keeps the pager's band (14px + 34px button) to itself, so the book
+            // centres between the top of the stage and the pager instead of behind it.
+            style={{
+              position: 'absolute',
+              inset: layout === 'single' ? '0 0 56px 0' : 0,
+            }}
           >
             <Book3D
               pages={pages}

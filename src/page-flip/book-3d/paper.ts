@@ -433,6 +433,13 @@ export class PaperSim {
       l.rT = Math.min(1, Math.max(0, 1 - (x - g.x0) / (PAGE_W * 0.9)));
       return;
     }
+    if (this.layout === 'single') {
+      // The spine is the screen's left edge, so a finger can never get past it for the hinge solve to
+      // fold the page over. The leaf follows the drag 1:1 instead: across the span it was grabbed from
+      // turns it, and a half way release lands it.
+      l.rT = turnProgress(x, g.x0);
+      return;
+    }
     l.rT = solveHinge(x, g.u, g.vg, l);
   }
 
@@ -499,6 +506,12 @@ export function solveHinge(x: number, u: number, vg: number, l: Leaf): number {
     else hi = m;
   }
   return (lo + hi) / 2;
+}
+
+/** A single page's forward drag: 0 where it was grabbed, 1 after dragging across the page toward the spine. */
+export function turnProgress(x: number, x0: number): number {
+  const span = Math.max(PAGE_W * 0.5, Math.min(PAGE_W * 0.9, x0));
+  return Math.min(1, Math.max(0, (x0 - x) / span));
 }
 
 /** Which side a released leaf will land on: its side of upright, unless it has the speed to carry over. */

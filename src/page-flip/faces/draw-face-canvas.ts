@@ -235,11 +235,19 @@ function drawBareLogo(
   const cx = x + size / 2;
   const cy = y + size / 2;
   if (img) {
-    const s = Math.min(size / img.width, size / img.height);
+    // Full-colour crest on a small light plate, so a dark or white mark both read
+    // on the near-black cover (the DOM `BareLogo` draws the same plate).
+    const inner = size * 0.78;
+    const s = Math.min(inner / img.width, inner / img.height);
     const dw = img.width * s;
     const dh = img.height * s;
-    const light = whitenLogo(img);
-    ctx.drawImage(light ?? img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, size * 0.2);
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    ctx.fill();
+    ctx.restore();
+    ctx.drawImage(img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
     return;
   }
   // No art → a bare white monogram (soft shadow keeps it legible over the photo).
