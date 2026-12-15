@@ -205,4 +205,26 @@ describe('ReadingBar', () => {
     expect(m).toContain('pointer-coarse:after:h-11');
     expect(m).toContain('pointer-coarse:h-11');
   });
+
+  it('locked: hides the length when it is unknown', () => {
+    const player = {
+      state: 'locked',
+      durationSeconds: 0,
+      onUnlock: vi.fn(),
+      unlockLabel: 'Sign in to listen',
+    } as const;
+    const m = render(<ReadingBar {...baseProps({ player })} />);
+    expect(hasSlot(m, 'reading-bar-locked-length')).toBe(false);
+    expect(m).not.toContain('0:00');
+  });
+
+  it('skip and speed controls are real touch boxes, not overlapping ::after areas', () => {
+    const m = render(<ReadingBar {...baseProps({ player: readyPlayer() })} />);
+    for (const slot of ['reading-bar-back', 'reading-bar-speed', 'reading-bar-forward']) {
+      const el = sliceSlot(m, slot);
+      expect(el).toContain('pointer-coarse:min-w-9');
+      expect(el).toContain('pointer-coarse:min-h-11');
+      expect(el).not.toContain('after:');
+    }
+  });
 });
