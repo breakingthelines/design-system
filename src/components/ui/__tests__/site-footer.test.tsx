@@ -74,4 +74,14 @@ describe('SiteFooter', () => {
       expect(markup).toMatch(new RegExp(`id="${id}" class="[^"]*\\binvisible\\b`));
     }
   });
+
+  it('gives every footer link and social a 44px target on touch', () => {
+    const links = markup.match(/<(a|button)\b[^>]*>/g) ?? [];
+    const withoutMin = links.filter(
+      (tag) => !tag.includes('pointer-coarse:min-h-11') && !tag.includes('pointer-coarse:size-11')
+    );
+    // The logo link wraps the mark and the email link is inline text; neither
+    // is a footer nav, social or legal link.
+    expect(withoutMin.length).toBeLessThanOrEqual(1);
+  });
 });

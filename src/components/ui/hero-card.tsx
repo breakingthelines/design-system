@@ -268,7 +268,7 @@ function HeroCard({
                   key={i}
                   type="button"
                   className={cn(
-                    'group/pill relative z-10 flex-1 cursor-pointer py-3',
+                    'group/pill relative z-10 flex-1 cursor-pointer py-3 pointer-coarse:py-5',
                     'before:block before:h-1 before:w-full before:rounded-full before:transition-colors',
                     i === activeSlide
                       ? 'before:bg-red-100'

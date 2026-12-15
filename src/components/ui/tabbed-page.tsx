@@ -105,9 +105,9 @@ export function TabbedPage({
                   'cursor-pointer',
                   filled
                     ? 'min-h-11 min-w-0 flex-1 justify-center rounded-[4px] text-[14px] tracking-tight'
-                    : 'bg-transparent',
+                    : 'bg-transparent pointer-coarse:min-h-11',
                   filled && (active ? 'bg-[var(--color-grey-200)]' : 'bg-transparent'),
-                  active ? 'text-white' : 'text-white/60 hover:text-white/80',
+                  active ? 'text-white' : 'text-white/60 hover:text-white/80 active:text-white',
                   'focus-visible:text-white',
                   'disabled:cursor-not-allowed disabled:opacity-40'
                 )}
