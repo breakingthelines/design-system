@@ -230,11 +230,17 @@ const defaultSocials: FooterSocialLink[] = [
   { platform: 'discord', href: 'https://discord.gg/RKsPDwjfJa' },
 ];
 
-// Legal links wrap onto rows 8px apart and sit 24px apart on a row, so on touch
-// each hit area takes 3px above and below and 11px a side: the neighbours split
-// the gaps and no two overlap.
+// Legal links are 16px tall (text-xs, leading-4) and sit 24px apart on a row.
+// On touch each one gets a 44px tall hit area: 14px above and below the text.
+// A phone wraps them (Sitemap, Docs, Features, Partners drop to a second row at
+// 390px), so the rows sit 28px apart there: 16 + 28 = 44, one row's hit area
+// ends where the next one's starts. With a mouse the rows keep 8px. Sideways
+// each hit area takes 11px of the 24px gap, so neighbours never overlap.
 const LEGAL_LINK =
-  "relative inline-flex items-center text-xs text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[11px] pointer-coarse:after:-inset-y-[3px] pointer-coarse:after:content-['']";
+  "relative inline-flex items-center text-xs leading-4 text-white/40 transition-colors hover:text-white/70 active:text-white/70 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[11px] pointer-coarse:after:-inset-y-[14px] pointer-coarse:after:content-['']";
+
+/** The legal row: 8px between wrapped rows, 28px on touch (see LEGAL_LINK). */
+const LEGAL_ROW = 'flex flex-wrap items-center gap-x-6 gap-y-2 pointer-coarse:gap-y-7';
 
 function SiteFooter({
   className,
@@ -316,7 +322,7 @@ function SiteFooter({
         {/* Legal bar */}
         {legalLinks.length > 0 && (
           <div className="border-t border-white/10 pt-6">
-            <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <nav className={LEGAL_ROW}>
               {legalLinks.map((link) =>
                 link.external ? (
                   <a

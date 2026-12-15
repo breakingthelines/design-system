@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.156.0]
+
+The footer's legal links get a 44px touch target. Each link keeps its drawn size (12px text on a 16px line); on a coarse pointer its transparent hit area now reaches 14px above and below (was 3px), and wrapped legal rows sit 28px apart instead of 8px, so a row's hit area ends where the next row's starts. At 390px the second row (Sitemap, Docs, Features, Partners) used to sit 24px below the first, under a 44px target. With a mouse the rows keep their 8px gap.
+
 ## [0.155.0]
 
 A shared First Touch issue. New `IssueCard`: the cover, title and date of an issue as a card, in two sizes (`variant="full"` for a feed and a Thought page, `"compact"` for a one-row profile list). The cover is a slot (`cover`): pass a page-flip `FaceDOM` of the cover spec and the card draws it at the reader's page width and scales it, so a small cover keeps the book's proportions. With an `href` the card is a link through the host link component and shows a caret; without one it is a plain block. `ThoughtComposer` takes an optional `attachment` node shown under the text. It counts as content (Post is enabled with no text), the composer starts expanded, and the image and GIF controls are hidden while it is attached (emoji stays); the card cannot be removed from inside the composer. Nothing changes when `attachment` is not passed. `ThoughtCard` and `ThoughtComment` now show the body of a Thought with no text when it holds a block (a lineup, a shared issue card): the body used to be skipped whenever the text was empty, so a card-only Thought rendered nothing. A body of only empty paragraphs (a GIF with no line) still shows none. New export: `bodyJsonHasBlocks`. New stories: UI / IssueCard.
