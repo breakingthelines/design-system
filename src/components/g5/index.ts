@@ -79,6 +79,7 @@ export type {
   MatchRowSide,
   MatchRowState,
   MatchRowLink,
+  MatchRowResultTone,
   MatchListProps,
   MatchListGroup,
 } from './match-row';

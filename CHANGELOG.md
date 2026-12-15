@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.143.0]
+
+`MatchRowData` takes `resultTone` (`win`, `draw` or `loss`). On a finished card it puts the result letter in the status slot (W in rating-good green, D grey, L red) and moves the kickoff date to the front of the top line. For a club's own Matches tab; unset, the card is unchanged.
+
 ## [0.142.0]
 
 `ArchetypeIcon`: the hexagon badge for each of the 36 archetypes, drawn in Gab's style from the Player Page Archetypes rows (Figma 3808:9130). A solid hexagon in `currentColor` with the glyph cut out of it, on a 24 grid with 1.5 strokes, so it holds at 16, 20 and 24 px in both themes. Props: `archetypeId`, `size` (default 20), `src` (an image URL or data URL drawn in the same box instead, with no hexagon, for an admin override) and `label` (decorative without it). An unknown id draws the hexagon alone. `ARCHETYPE_ICON_IDS` and `hasArchetypeIcon` are exported too.
