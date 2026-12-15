@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.140.1]
+
+`PlayerOfTheMatchBand` drops the "Rating / From the data provider" cell; the coloured rating box stays and the remaining match facts share the row.
+
 ## [0.140.0]
 
 League page restyle to Gab's frame 2452:12677.
