@@ -83,6 +83,16 @@ function parseBodyJson(bodyJson: string | undefined): SerializedNode[] | null {
   }
 }
 
+/**
+ * Whether a serialized body carries a block that is not a paragraph (a lineup, a
+ * shared issue card). A Thought with no text can still have a body worth
+ * showing when it does; one whose body is only empty paragraphs does not.
+ */
+export function bodyJsonHasBlocks(bodyJson: string | undefined): boolean {
+  const blocks = parseBodyJson(bodyJson);
+  return !!blocks && blocks.some((block) => !!block.type && block.type !== 'paragraph');
+}
+
 /** Wrap a text run in the trivial inline format tags carried by its bitmask. */
 function applyTextFormat(text: React.ReactNode, format: number): React.ReactNode {
   let node = text;

@@ -12,7 +12,7 @@ import { tierVariantMap } from '#/components/ui/author-line';
 import { EngagementBar, type EngagementAction } from '#/components/ui/engagement-bar';
 import { FromGradePill } from '#/components/ui/from-grade-pill';
 import { useLinkComponent } from '#/components/ui/link-context';
-import { ThoughtBody } from '#/components/ui/thought-body';
+import { ThoughtBody, bodyJsonHasBlocks } from '#/components/ui/thought-body';
 import { ThoughtOverflowMenu } from '#/components/ui/thought-overflow-menu';
 import type { ThoughtItem } from '#/types/content';
 
@@ -317,7 +317,7 @@ function ThoughtCard({
         {thought.fromGrade && <FromGradePill data={thought.fromGrade} />}
 
         {/* Body text — Book Antiqua 14px / 18px per Figma */}
-        {thought.body && (
+        {(thought.body || bodyJsonHasBlocks(thought.bodyJson)) && (
           <ThoughtBody
             body={thought.body}
             bodyJson={thought.bodyJson}
