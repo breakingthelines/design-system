@@ -57,6 +57,7 @@ export type {
   BackFaceSpec,
   ContentBody,
 } from './faces/face-spec';
+export type { CrestPlateTone } from './faces/crest-plate';
 export { FaceDOM } from './faces/face-dom';
 export type { FaceDOMProps } from './faces/face-dom';
 export { clampCoverLine, bylineText } from './faces/face-spec';

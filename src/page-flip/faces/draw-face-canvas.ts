@@ -5,6 +5,7 @@
 // crests/photos via drawImage, and the hand-drawn tactical doodle composites
 // faintly behind content pages (never the cover/photo).
 
+import type { CrestPlateTone } from './crest-plate';
 import {
   BODY_FAMILY,
   FACE_ASPECT,
@@ -26,7 +27,7 @@ import {
   coverLineSizeCqw,
   quoteSizeCqw,
 } from './face-layout';
-import { whitenLogo } from './whiten-logo';
+import { CREST_PLATE_FILL, CREST_PLATE_INNER, CREST_PLATE_RADIUS } from './crest-plate';
 
 /** Texture resolution. 1024×1368 (page aspect) reads crisp with anisotropy. */
 export const FACE_W = 1024;
@@ -123,6 +124,28 @@ function drawCover(
   ctx.restore();
 }
 
+/** A full-colour crest on a small rounded light plate; the tone follows the mark. */
+function drawCrestPlate(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  tone: CrestPlateTone | undefined,
+  x: number,
+  y: number,
+  size: number
+) {
+  const inner = size * CREST_PLATE_INNER;
+  const s = Math.min(inner / img.width, inner / img.height);
+  const dw = img.width * s;
+  const dh = img.height * s;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, size * CREST_PLATE_RADIUS);
+  ctx.fillStyle = CREST_PLATE_FILL[tone ?? 'white'];
+  ctx.fill();
+  ctx.restore();
+  ctx.drawImage(img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
+}
+
 /** Circular media tile: photo (cover) / crest (contain) / tinted monogram. */
 function drawCircleMedia(
   ctx: CanvasRenderingContext2D,
@@ -135,15 +158,10 @@ function drawCircleMedia(
   const img = media.url ? images.get(media.url) : undefined;
   const fit = media.fit ?? 'cover';
 
-  // Crests + competition logos (contain) → a flat WHITE badge, no disc, no ring.
+  // Crests + competition logos (contain) → full colour on the light plate.
   if (fit === 'contain') {
     if (img) {
-      const box = r * 1.85;
-      const s = Math.min(box / img.width, box / img.height);
-      const dw = img.width * s;
-      const dh = img.height * s;
-      const light = whitenLogo(img);
-      ctx.drawImage(light ?? img, cx - dw / 2, cy - dh / 2, dw, dh);
+      drawCrestPlate(ctx, img, media.plate, cx - r, cy - r, r * 2);
     } else {
       drawBTLPlaceholder(ctx, cx, cy, r);
     }
@@ -235,19 +253,8 @@ function drawBareLogo(
   const cx = x + size / 2;
   const cy = y + size / 2;
   if (img) {
-    // Full-colour crest on a small light plate, so a dark or white mark both read
-    // on the near-black cover (the DOM `BareLogo` draws the same plate).
-    const inner = size * 0.78;
-    const s = Math.min(inner / img.width, inner / img.height);
-    const dw = img.width * s;
-    const dh = img.height * s;
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x, y, size, size, size * 0.2);
-    ctx.fillStyle = 'rgba(255,255,255,0.94)';
-    ctx.fill();
-    ctx.restore();
-    ctx.drawImage(img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
+    // Full-colour crest on a small light plate (the DOM `BareLogo` draws the same plate).
+    drawCrestPlate(ctx, img, media.plate, x, y, size);
     return;
   }
   // No art → a bare white monogram (soft shadow keeps it legible over the photo).

@@ -20,9 +20,41 @@ describe('cover crests', () => {
     for (const part of ['club', 'league']) {
       const m = html.match(new RegExp(`<span data-part="${part}"[^>]*>(.*?)</span>`));
       expect(m, part).toBeTruthy();
-      expect(m![0]).toContain('bg-white');
+      expect(m![0]).toContain('data-plate="white"');
       expect(m![1]).toMatch(/<img[^>]+src="https:\/\/cdn\.example\/[a-z]+\.png"/);
     }
     expect(html).not.toContain('<canvas');
+  });
+});
+
+describe('inner-page crests', () => {
+  const inner: FaceSpec = {
+    kind: 'content',
+    eyebrow: 'Your football',
+    body: {
+      type: 'list',
+      items: [
+        {
+          media: {
+            url: 'https://cdn.example/pl.png',
+            monogram: 'PL',
+            fit: 'contain',
+            plate: 'grey',
+          },
+          name: 'Premier League',
+        },
+        {
+          media: { url: 'https://cdn.example/arsenal.png', monogram: 'AR', fit: 'contain' },
+          name: 'Arsenal',
+        },
+      ],
+    },
+  } as unknown as FaceSpec;
+
+  it('draws crests in colour on a plate whose tone follows the mark', () => {
+    const html = renderToStaticMarkup(<FaceDOM spec={inner} headingFont="inter" />);
+    expect(html).not.toContain('<canvas');
+    expect(html).toMatch(/data-plate="grey"[^>]*>\s*<img[^>]+pl\.png/);
+    expect(html).toMatch(/data-plate="white"[^>]*>\s*<img[^>]+arsenal\.png/);
   });
 });

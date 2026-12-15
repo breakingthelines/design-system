@@ -12,6 +12,8 @@
 // (cover, content, full-bleed photo, back); it is intentionally NOT a general
 // article-spread model.
 
+import type { CrestPlateTone } from './crest-plate';
+
 /** Heading typeface choice. Body copy is always Inter. */
 export type HeadingFont = 'inter' | 'le-monde';
 
@@ -65,6 +67,11 @@ export interface FaceImage {
   fit?: 'cover' | 'contain';
   /** Background tint behind a contained mark / while empty. */
   tint?: string;
+  /**
+   * Plate tone behind a contained crest or logo: `grey` for a white mark (the
+   * Premier League lion), `white` (default) for coloured or dark ones.
+   */
+  plate?: CrestPlateTone;
 }
 
 /** A media + name (+ secondary) row, used by `your football` / `who you read`. */
