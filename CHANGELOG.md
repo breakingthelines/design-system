@@ -5,6 +5,11 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.137.0]
+
+PlayerOfTheMatchBand takes `ratingFill`: a colour for the rating box, so the
+caller can show the rating band. White digits stay. Grey-300 when unset.
+
 ## [0.136.0]
 
 ContentCard `variant="list"` takes `hideEngagement`: the row drops the like and

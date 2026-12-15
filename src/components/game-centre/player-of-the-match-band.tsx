@@ -11,8 +11,8 @@ import { PotmEyebrow } from './player-of-the-match-card';
  *
  * Full-width band: Gab's eyebrow, then a gradient plate (avatar, name, club)
  * with the provider rating box on its right, then the player's match facts as
- * cells. The rating is the data provider's, shown as text in white on grey-300
- * (no BTL grade colours). The last cell is always "Rating / From the data
+ * cells. The rating is the data provider's, shown as white text on grey-300, or
+ * on `ratingFill` when the caller passes a band colour. The last cell is always "Rating / From the data
  * provider". From `sm` the plate and cells share one row with 1px rules between
  * cells; below `sm` the facts are lines under the plate.
  *
@@ -36,6 +36,8 @@ export interface PlayerOfTheMatchBandProps {
   clubCrestUrl?: string;
   /** Provider rating as shown, for example "7.8". */
   ratingText: string;
+  /** A fill for the rating box (a rating band colour). Grey-300 when unset. */
+  ratingFill?: string;
   /** The player's match facts, at most 4. The band adds the rating cell. */
   facts: readonly PlayerOfTheMatchFact[];
   className?: string;
@@ -53,6 +55,7 @@ export function PlayerOfTheMatchBand({
   clubCrestSources,
   clubCrestUrl,
   ratingText,
+  ratingFill,
   facts,
   className,
 }: PlayerOfTheMatchBandProps) {
@@ -118,6 +121,7 @@ export function PlayerOfTheMatchBand({
             data-slot="player-of-the-match-band-rating"
             role="img"
             aria-label={`Rating ${ratingText} from the data provider`}
+            style={ratingFill ? { backgroundColor: ratingFill } : undefined}
             className="shrink-0 rounded-[4px] border border-white/5 bg-[var(--color-grey-300)] p-2 text-[14px] font-semibold tabular-nums tracking-tight text-white backdrop-blur-[15px]"
           >
             <span aria-hidden="true">{ratingText}</span>
