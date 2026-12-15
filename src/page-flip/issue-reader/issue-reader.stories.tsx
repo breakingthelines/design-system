@@ -13,11 +13,15 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Open a frozen Issue. Content is structured FaceSpecs (one source of truth); on a ' +
-          'capable client it renders as a genuinely-3D Book3D (SkinnedMesh pages, real lighting + ' +
-          'contact shadows, crisp canvas-drawn type, real crests/photos, the owner doodle ' +
-          'composited into inner pages), and falls back to a calm static DOM column under ' +
-          'reduced-motion / no-WebGL. Powers the onboarding Issue #1 reveal (mode="reveal").',
+          'Open a frozen Issue. Content is structured FaceSpecs (one source of truth), drawn ' +
+          'to textures (crisp type, real crests/photos, the owner doodle composited into inner ' +
+          'pages). The page turn is paper: a developable cone curl bound at the spine, curling ' +
+          'from where it is held, falling under gravity when let go and landing flat. Drag, ' +
+          'flick, tap, arrow keys. The desktop shows a spread leaning back on a desk, a phone ' +
+          'one page at a time. It draws on demand (zero frames at rest), steps down a quality ' +
+          'tier if it cannot hold 60fps, and uses a CSS strip curl where WebGL2 is missing. ' +
+          'Under reduced motion it is a calm static column. Powers the onboarding Issue #1 ' +
+          'reveal (mode="reveal").',
       },
     },
   },
@@ -140,6 +144,41 @@ export const Reveal = meta.story({
         headingFont="inter"
         className="size-full"
       />
+    </Stage>
+  ),
+});
+
+/** One page at a time, as on a phone: 7 turns for 8 faces. Press the right 65% and drag left, or tap. */
+export const SinglePage = meta.story({
+  render: () => (
+    <Stage>
+      <div style={{ width: 390, height: 844, margin: '0 auto' }}>
+        <IssueReader
+          issue={issue}
+          specs={specs}
+          mode="reveal"
+          layout="single"
+          className="size-full"
+        />
+      </div>
+    </Stage>
+  ),
+});
+
+/** The CSS strip curl: the fallback for weak or missing WebGL2. Same fall, same gestures, no diagonal curl. */
+export const StripCurl = meta.story({
+  render: () => (
+    <Stage>
+      <IssueReader issue={issue} specs={specs} mode="reveal" quality="2d" className="size-full" />
+    </Stage>
+  ),
+});
+
+/** Quality pinned to the lowest WebGL tier: 14 x 6 leaf grid, DPR 1, no grain. */
+export const LowTier = meta.story({
+  render: () => (
+    <Stage>
+      <IssueReader issue={issue} specs={specs} mode="reveal" quality="low" className="size-full" />
     </Stage>
   ),
 });
