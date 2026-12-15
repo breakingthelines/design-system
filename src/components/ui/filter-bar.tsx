@@ -34,12 +34,30 @@ interface FilterBarProps extends React.ComponentProps<'div'> {
   searchValue?: string;
   /** Called when search input changes */
   onSearchChange?: (value: string) => void;
+  /**
+   * Called with the trimmed text when the search form is submitted (Enter or
+   * the keyboard's search key). Empty text does nothing.
+   */
+  onSearchSubmit?: (value: string) => void;
+  /** Accessible name of the search input and its form. */
+  searchLabel?: string;
   /** Called when search X button is clicked */
   onSearchClear?: () => void;
   /** Selected entities to display as chips below the bar */
   selectedEntities?: SelectedEntity[];
   /** Called when an entity chip is dismissed */
   onEntityRemove?: (entityId: string, filterValue: string) => void;
+}
+
+/**
+ * Trim a submitted search and hand it to `onSubmit`; empty text is dropped.
+ * Returns whether the callback ran.
+ */
+function submitFilterSearch(value: string, onSubmit?: (value: string) => void): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  onSubmit?.(trimmed);
+  return true;
 }
 
 function FilterBar({
@@ -52,6 +70,8 @@ function FilterBar({
   searchPlaceholder = 'Search',
   searchValue,
   onSearchChange,
+  onSearchSubmit,
+  searchLabel = 'Search',
   onSearchClear,
   selectedEntities = [],
   onEntityRemove,
@@ -76,7 +96,7 @@ function FilterBar({
                   data-slot="filter-chip"
                   onClick={() => onFilterChange?.(filter.value)}
                   className={cn(
-                    'inline-flex h-[34px] shrink-0 items-center gap-2 rounded-[8px] border px-4 py-3 cursor-pointer',
+                    'inline-flex h-[34px] shrink-0 items-center gap-2 rounded-[8px] border px-4 py-3 cursor-pointer pointer-coarse:h-11',
                     'font-[family-name:var(--font-content)] text-sm font-medium tracking-[-0.42px]',
                     'transition-colors',
                     isActive
@@ -114,19 +134,34 @@ function FilterBar({
         </div>
 
         {/* Right — search input, full-width on mobile */}
-        <div className="relative">
+        <form
+          role="search"
+          aria-label={searchLabel}
+          className="relative"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const field = e.currentTarget.elements.namedItem('q');
+            const value = field instanceof HTMLInputElement ? field.value : (searchValue ?? '');
+            submitFilterSearch(value, onSearchSubmit);
+          }}
+        >
           <MagnifyingGlass
             weight="regular"
             className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/50"
           />
           <input
-            type="text"
+            type="search"
+            name="q"
+            enterKeyHint="search"
+            aria-label={searchLabel}
+            autoComplete="off"
             placeholder={searchPlaceholder}
             value={searchValue}
             onChange={(e) => onSearchChange?.(e.target.value)}
             className={cn(
               'h-[34px] w-full rounded-[4px] border border-grey-300 bg-grey-100 pl-9 pr-8 sm:w-[300px]',
               'font-[family-name:var(--font-content)] text-base font-normal text-white sm:text-xs',
+              'pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden',
               'placeholder:text-[#807c7c]',
               'outline-none transition-colors focus:border-white/30'
             )}
@@ -138,12 +173,13 @@ function FilterBar({
                 onSearchClear?.();
                 onSearchChange?.('');
               }}
-              className="absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-white/40 transition-colors hover:text-white"
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-white/40 transition-colors hover:text-white pointer-coarse:size-11 pointer-coarse:right-0"
             >
               <X weight="bold" size={10} />
             </button>
           )}
-        </div>
+        </form>
       </div>
 
       {/* Second row — selected entity chips */}
@@ -177,4 +213,4 @@ function FilterBar({
   );
 }
 
-export { FilterBar, type FilterBarProps, type FilterChip, type SelectedEntity };
+export { FilterBar, submitFilterSearch, type FilterBarProps, type FilterChip, type SelectedEntity };
