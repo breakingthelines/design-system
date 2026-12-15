@@ -34,7 +34,7 @@ export function MatchdayBlock({
         <div className="mb-4 flex items-center gap-3">
           <span aria-hidden="true" className="h-[2px] w-8 shrink-0 bg-red-100" />
           <p className="font-display text-[11px] font-bold tracking-[0.32em] text-white/70 uppercase">
-            Matchday
+            Round
           </p>
         </div>
         <h2
