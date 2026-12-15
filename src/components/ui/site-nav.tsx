@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { useState, useRef, useCallback, useId, useLayoutEffect, useEffect } from 'react';
 import {
   motion,
@@ -125,6 +126,10 @@ interface SiteNavProps extends React.ComponentProps<'header'> {
   /** Popover content shown on bell hover (desktop) / click (mobile).
    *  When provided, replaces the simple onNotificationsClick behavior. */
   notificationPopover?: React.ReactNode;
+  /** Phone only: the bell opens this full screen instead of the popover menu.
+   *  It gets `close` for its back caret (and to call after a row navigates).
+   *  The sheet is not a page: the route does not change. */
+  notificationSheet?: (close: () => void) => React.ReactNode;
   /** URL the logo links to (default: '/') */
   logoHref?: string;
   /** Logo render prop */
@@ -720,6 +725,102 @@ interface NavDisclosureTriggerProps {
 }
 
 /**
+ * The phone bell's full-screen sheet. Opens over the page from the right
+ * (200ms, a strong ease-out; 150ms out), holds focus while open, locks the
+ * page scroll, closes on Escape and hands focus back to the bell. Reduced
+ * motion opens and closes instantly. It is a layer, not a route.
+ */
+function NavSheetTrigger({
+  label,
+  count,
+  reduceMotion,
+  renderSheet,
+}: {
+  label: string;
+  count?: number;
+  reduceMotion: boolean | null;
+  renderSheet: (close: () => void) => React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    // Focus the sheet's first control (the back caret) once it is in the DOM.
+    const frame = requestAnimationFrame(() => {
+      sheetRef.current?.querySelector<HTMLElement>('button, a[href]')?.focus();
+    });
+    const trigger = triggerRef.current;
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', onKey);
+      cancelAnimationFrame(frame);
+      trigger?.focus();
+    };
+  }, [open]);
+
+  const still = Boolean(reduceMotion);
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="relative flex size-8 items-center justify-center rounded-[4px] bg-white/5 text-grey-500 transition-colors hover:bg-white/10 hover:text-white pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']"
+      >
+        <IconPop hover={{ scale: 1.15, y: -2 }} reduceMotion={reduceMotion}>
+          <NotificationIcon className="size-[14px]" />
+        </IconPop>
+        {count !== undefined && count > 0 && (
+          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-red-100 text-[9px] font-bold text-white pointer-events-none">
+            {count > 9 ? '9+' : count}
+          </span>
+        )}
+      </button>
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <AnimatePresence>
+              {open ? (
+                <motion.div
+                  ref={sheetRef}
+                  key="nav-sheet"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Inbox"
+                  data-slot="nav-sheet"
+                  initial={still ? false : { opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    still
+                      ? { opacity: 0, transition: { duration: 0 } }
+                      : { opacity: 0, x: 24, transition: { duration: 0.15, ease: 'easeOut' } }
+                  }
+                  transition={{ duration: still ? 0 : 0.2, ease: [0.23, 1, 0.32, 1] }}
+                  className="fixed inset-0 z-[200] flex flex-col bg-grey-200 px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+                >
+                  {renderSheet(close)}
+                </motion.div>
+              ) : null}
+            </AnimatePresence>,
+            document.body
+          )
+        : null}
+    </>
+  );
+}
+
+/**
  * The open/close mechanism behind every SiteNav dropdown — tab submenus
  * (Media / About), Notifications, Create and Account.
  *
@@ -1021,6 +1122,7 @@ function SiteNav({
   signUpHref,
   notificationCount,
   notificationPopover,
+  notificationSheet,
   logoHref = '/',
   logo,
   onGoBack,
@@ -1420,7 +1522,14 @@ function SiteNav({
               </div>
             )}
             <div className="relative sm:hidden">
-              {notificationPopover ? (
+              {notificationSheet ? (
+                <NavSheetTrigger
+                  label="Notifications"
+                  count={notificationCount}
+                  reduceMotion={reduceMotion}
+                  renderSheet={notificationSheet}
+                />
+              ) : notificationPopover ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
