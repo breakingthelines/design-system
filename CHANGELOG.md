@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.139.0]
+
+On coarse pointers the `FixtureFilterBar` pills are 44px tall, and the team links in the `CompetitionStandingsTable` summary variant have a 44px hit area (the row does not grow). For the Arena league panel.
+
 ## [0.138.0]
 
 PlayerOfTheMatchBand takes `ratingFill`: a colour for the rating box, so the

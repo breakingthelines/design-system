@@ -49,4 +49,15 @@ describe('CompetitionStandingsTable summary', () => {
     expect(html).not.toContain('>W<');
     expect(html).toContain('aria-current="true"');
   });
+
+  it('gives a linked club a 44px hit area on touch without growing the row', () => {
+    const html = renderToStaticMarkup(
+      <CompetitionStandingsTable
+        rows={[{ ...rows[0], team: { id: 't1', name: 'Club 1', href: '/c/1' } }]}
+        variant="summary"
+      />
+    );
+    expect(html).toContain('[@media(pointer:coarse)]:py-[14px]');
+    expect(html).toContain('[@media(pointer:coarse)]:-my-[14px]');
+  });
 });

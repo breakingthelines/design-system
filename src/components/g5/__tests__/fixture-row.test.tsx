@@ -338,3 +338,10 @@ describe('fixture-row pure helpers', () => {
     expect(formatFixtureTime('2026-05-20T21:00:00Z')).not.toContain(':00');
   });
 });
+
+describe('FixtureFilterBar touch', () => {
+  it('pills are 44px tall on coarse pointers', () => {
+    const markup = render(<FixtureFilterBar />);
+    expect(markup).toContain('[@media(pointer:coarse)]:min-h-11');
+  });
+});

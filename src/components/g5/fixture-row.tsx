@@ -669,7 +669,7 @@ export function FixtureFilterBar({
               aria-pressed={isActive}
               onClick={() => onFilterChange?.(next)}
               className={cn(
-                'relative flex min-w-0 cursor-pointer items-center justify-center rounded-[4px] px-4 py-2 backdrop-blur-[15px]',
+                'relative flex min-w-0 cursor-pointer items-center justify-center rounded-[4px] px-4 py-2 backdrop-blur-[15px] [touch-action:manipulation] [@media(pointer:coarse)]:min-h-11',
                 'text-[12px] leading-[18px] font-medium whitespace-nowrap tracking-[-0.36px]',
                 'transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30',
                 // Active = elongated: claim the leftover width. Inactive = hug

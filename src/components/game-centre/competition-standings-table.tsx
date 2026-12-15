@@ -579,7 +579,10 @@ function SummaryStandings({
                     <span className="w-4 shrink-0 tabular-nums">{row.rank}</span>
                     <TeamCrest team={row.team} small />
                     {row.team.href ? (
-                      <Link href={row.team.href} className="min-w-0 truncate hover:text-white/80">
+                      <Link
+                        href={row.team.href}
+                        className="min-w-0 truncate hover:text-white/80 [touch-action:manipulation] [@media(pointer:coarse)]:-my-[14px] [@media(pointer:coarse)]:py-[14px]"
+                      >
                         {row.team.name}
                       </Link>
                     ) : (
