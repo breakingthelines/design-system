@@ -5,6 +5,15 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.130.0]
+
+- `TabbedPage` and `GameCentreTabRail` take `variant="filled"`: the Match Centre bar from Gab 2316:11223 with equal-width 44px tabs and a filled grey-200 active tab. The default stays the underline bar. Below `sm` the rail actions wrap onto their own row above the tabs.
+- `TeamStatRow.bar: false` omits the split line for signed rows such as goals minus xG. The bar is now `aria-hidden`, since both values are already text.
+- `MatchShell`: the aside carries the single "From Breaking the Lines" landmark; slots no longer repeat it.
+- `EntityPanel` action links reach 44px on touch pointers (`touch-action: manipulation`).
+- `MatchHousePromo` rail layout centres its group in the slot, with a 16px title and 14px body.
+- `PlayerOfTheMatchBand`: the rating is `role="img"` so its label is announced, plus Gab's grey star, 8px gaps, avatar ring and rating blur.
+
 ## [0.127.0]
 
 ### Added: `ReadingBar`

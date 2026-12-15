@@ -37,7 +37,7 @@ export interface EntityPanelProps extends Omit<
 }
 
 const ACTION_CLASS =
-  'inline-flex items-center gap-2 text-xs leading-[18px] tracking-[-0.03em] text-[var(--color-entity-muted)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+  'inline-flex touch-manipulation items-center gap-2 pointer-coarse:min-h-11 text-xs leading-[18px] tracking-[-0.03em] text-[var(--color-entity-muted)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 function EntityPanelActionLink({ action }: { action: EntityPanelAction }) {
   const content = (

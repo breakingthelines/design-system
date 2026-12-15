@@ -39,6 +39,8 @@ export interface GameCentreTabRailProps<TabId extends string = string> {
   onChange: (next: TabId) => void;
   /** Optional trailing rail content (e.g. a "share" icon button). */
   rail?: React.ReactNode;
+  /** `filled` is the Match Centre bar of equal-width 44px tabs. Default `underline`. */
+  variant?: 'underline' | 'filled';
   /** Active panel content. */
   children?: React.ReactNode;
   className?: string;
@@ -49,6 +51,7 @@ export function GameCentreTabRail<TabId extends string = string>({
   activeTab,
   onChange,
   rail,
+  variant,
   children,
   className,
 }: GameCentreTabRailProps<TabId>) {
@@ -68,6 +71,7 @@ export function GameCentreTabRail<TabId extends string = string>({
         value={activeTab}
         onValueChange={(next) => onChange(next as TabId)}
         rail={rail}
+        variant={variant}
       >
         {children ?? null}
       </TabbedPage>

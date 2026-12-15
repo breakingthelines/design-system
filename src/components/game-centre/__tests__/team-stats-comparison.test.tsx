@@ -16,6 +16,19 @@ describe('TeamStatsComparison', () => {
     expect(countSlot(html, 'team-stats-comparison-row')).toBe(2);
   });
 
+  it('hides the bar from assistive tech and omits it when bar is false', () => {
+    const html = render(
+      <TeamStatsComparison
+        homeName="A"
+        awayName="B"
+        rows={[...rows, { label: 'Goals minus xG', home: -0.4, away: 0.7, bar: false }]}
+      />
+    );
+    expect(countSlot(html, 'team-stats-comparison-row')).toBe(3);
+    expect(countSlot(html, 'team-stats-comparison-bar')).toBe(2);
+    expect(html).not.toContain('role="img"');
+  });
+
   it('uses Gab chrome by default and drops it when bare', () => {
     const full = render(<TeamStatsComparison homeName="A" awayName="B" rows={rows} />);
     expect(getSlotAttr(full, 'team-stats-comparison', 'class')).toContain('rounded-[4px]');
