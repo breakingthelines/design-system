@@ -126,3 +126,44 @@ describe('DataTable filled', () => {
     expect(m).not.toContain('data-total');
   });
 });
+
+describe('entity parts review fixes', () => {
+  it('uses the entity muted token, not grey-500, for muted text', () => {
+    const m = render(
+      <>
+        <EntityPanel title="T" action={{ label: 'View all', href: '/x' }}>
+          x
+        </EntityPanel>
+        <PercentileStat label="A" value="1" percentile={50} rankLabel="50th" />
+        <StatGroupCard title="G" items={[{ value: 1, label: 'Goals' }]} />
+        <TimelineList rows={[{ key: 'a', title: 'A', detail: 'Permanent', valueLabel: 'Fee' }]} />
+      </>
+    );
+    expect(m).not.toContain('text-[var(--color-grey-500)]');
+    expect(m).toContain('var(--color-entity-muted)');
+  });
+  it('puts dt before dd in source order and draws the warning mark', () => {
+    const m = render(
+      <StatGroupCard title="Cards" items={[{ value: 2, label: 'Yellow', tone: 'warning' }]} />
+    );
+    expect(m.indexOf('<dt')).toBeLessThan(m.indexOf('<dd'));
+    expect(hasSlot(m, 'stat-group-card-mark')).toBe(true);
+    expect(m).not.toContain('text-[var(--color-rating-mid)]');
+  });
+  it('draws the glow and tick on a percentile row', () => {
+    const m = render(<PercentileStat label="A" percentile={50} rankLabel="50th" />);
+    expect(m).toContain('shadow-[0_0_8px_var(--color-red-100)]');
+    expect(hasSlot(m, 'percentile-stat-tick')).toBe(true);
+  });
+  it('shows a league badge and names the current club for screen readers', () => {
+    const m = render(
+      <TimelineList rows={[{ key: 'a', title: 'A', leagueLogoUrl: '/l.png', current: true }]} />
+    );
+    expect(hasSlot(m, 'timeline-league')).toBe(true);
+    expect(m).toContain('Current club');
+  });
+  it('keeps two identical season boxes distinct', () => {
+    const m = render(<HonourCard competition="C" seasons={['16-17', '16-17']} />);
+    expect(countSlot(m, 'honour-card-season')).toBe(2);
+  });
+});

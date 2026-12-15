@@ -7,6 +7,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [0.121.0]
 
+Colour tokens `--color-entity-muted` (#a29e9e), `--color-entity-soft`
+(#ccc4c4), `--color-entity-row` and `--color-entity-row-current` carry the muted
+text and row fills; the entity parts no longer use grey-500 for text or repeat
+hex values. PercentileStat gains the red glow and the 1x5 tick; TimelineRow gains
+`leagueLogoUrl`, the current-dot glow and a "Current club" screen-reader label;
+StatGroupCard puts `dt` before `dd` and draws the yellow-card mark instead of
+tinting the number; HonourCard keys boxes by position.
+
 Entity page parts from Gab's Player Page (Figma e5dghsmu54gH7g6KumhS0Q).
 
 ### Added: `EntityPanel`

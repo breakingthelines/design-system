@@ -64,7 +64,7 @@ function PercentileStat({
         {value !== undefined ? (
           <span
             data-slot="percentile-stat-value"
-            className="text-xs tracking-[-0.03em] text-[var(--color-grey-500)]"
+            className="text-xs tracking-[-0.03em] text-[var(--color-entity-muted)]"
           >
             {value}
           </span>
@@ -80,10 +80,15 @@ function PercentileStat({
         >
           <div
             data-slot="percentile-stat-fill"
-            className="h-[3px] rounded-[4px] bg-[var(--color-red-300)]"
+            className="h-[3px] rounded-[4px] bg-[var(--color-red-300)] shadow-[0_0_8px_var(--color-red-100)]"
             style={{ width: `${pct}%` }}
           />
         </div>
+        <span
+          data-slot="percentile-stat-tick"
+          aria-hidden
+          className="h-[5px] w-px shrink-0 bg-white/40"
+        />
         <span
           data-slot="percentile-stat-rank"
           className="min-w-[3.25ch] text-right text-base font-semibold tracking-[-0.03em] text-white"

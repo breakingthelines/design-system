@@ -17,6 +17,8 @@ export interface TimelineRowData {
   crestUrl?: string;
   title: string;
   titleHref?: string;
+  /** The league's badge, drawn small after the name (3809:12501). */
+  leagueLogoUrl?: string;
   year?: string;
   detail?: string;
   value?: string;
@@ -33,6 +35,7 @@ function TimelineRow({
   crestUrl,
   title,
   titleHref,
+  leagueLogoUrl,
   year,
   detail,
   value,
@@ -50,7 +53,7 @@ function TimelineRow({
       <div
         className={cn(
           'flex items-center gap-2 rounded-[4px] border border-white/5 p-2',
-          current ? 'bg-[#2b2b2b80]' : 'bg-[#1f1f1f40]'
+          current ? 'bg-[var(--color-entity-row-current)]' : 'bg-[var(--color-entity-row)]'
         )}
       >
         <span
@@ -58,7 +61,9 @@ function TimelineRow({
           aria-hidden
           className={cn(
             'z-10 size-3 shrink-0 rounded-full',
-            current ? 'bg-[var(--color-red-100)]' : 'bg-[#ccc4c4]'
+            current
+              ? 'bg-[var(--color-red-100)] shadow-[0_0_8px_var(--color-red-100)]'
+              : 'bg-[var(--color-entity-soft)]'
           )}
         />
         <div className="flex min-w-0 flex-1 items-center gap-2 p-2">
@@ -71,22 +76,33 @@ function TimelineRow({
             />
           ) : null}
           <div className="flex min-w-0 flex-col gap-2">
-            {titleHref ? (
-              <a
-                href={titleHref}
-                className="truncate text-sm font-semibold tracking-[-0.03em] text-white hover:underline"
-              >
-                {title}
-              </a>
-            ) : (
-              <span className="truncate text-sm font-semibold tracking-[-0.03em] text-white">
-                {title}
-              </span>
-            )}
+            <span className="flex min-w-0 items-center gap-1">
+              {titleHref ? (
+                <a
+                  href={titleHref}
+                  className="truncate text-sm font-semibold tracking-[-0.03em] text-white hover:underline"
+                >
+                  {title}
+                </a>
+              ) : (
+                <span className="truncate text-sm font-semibold tracking-[-0.03em] text-white">
+                  {title}
+                </span>
+              )}
+              {leagueLogoUrl ? (
+                <img
+                  data-slot="timeline-league"
+                  src={leagueLogoUrl}
+                  alt=""
+                  className="size-[14px] shrink-0 object-contain"
+                />
+              ) : null}
+              {current ? <span className="sr-only">Current club</span> : null}
+            </span>
             {year || detail ? (
               <span className="flex gap-1 text-xs tracking-[-0.03em]">
                 {year ? <span className="text-white">{year}</span> : null}
-                {detail ? <span className="text-[var(--color-grey-500)]">{detail}</span> : null}
+                {detail ? <span className="text-[var(--color-entity-muted)]">{detail}</span> : null}
               </span>
             ) : null}
           </div>
@@ -97,7 +113,9 @@ function TimelineRow({
             className="flex shrink-0 flex-col items-end gap-2 text-xs tracking-[-0.03em]"
           >
             <span className="text-white">{value}</span>
-            {valueLabel ? <span className="text-[var(--color-grey-500)]">{valueLabel}</span> : null}
+            {valueLabel ? (
+              <span className="text-[var(--color-entity-muted)]">{valueLabel}</span>
+            ) : null}
           </div>
         ) : null}
       </div>

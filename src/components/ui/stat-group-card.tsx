@@ -7,9 +7,9 @@ import { cn } from '#/lib/utils';
  *
  * Figma 3808:9337 ("This season") holds four of these (3808:9343): a grey-100
  * card, 5% white border, 4px radius, 8px padding; a 14px icon with a 12px
- * label in #ccc4c4; then the numbers, 20px semibold white over a 12px muted
+ * label in #ccc4c4 (entity-soft); then the numbers, 20px semibold white over a 12px muted
  * caption, in 80px cells with 12px between. A `tone` colours the number
- * (Gab's yellow-card box is the one case: tone "warning").
+ * (Gab's yellow-card mark is the one case: tone "warning" keeps the number white and draws the mark beside it).
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export type StatGroupTone = 'default' | 'positive' | 'warning';
@@ -29,7 +29,7 @@ export interface StatGroupCardProps extends Omit<React.HTMLAttributes<HTMLDivEle
 const TONE: Record<StatGroupTone, string> = {
   default: 'text-white',
   positive: 'text-[var(--color-rating-good)]',
-  warning: 'text-[var(--color-rating-mid)]',
+  warning: 'text-white',
 };
 
 function StatGroupCard({ title, icon, items, className, ...props }: StatGroupCardProps) {
@@ -50,7 +50,7 @@ function StatGroupCard({ title, icon, items, className, ...props }: StatGroupCar
         ) : null}
         <span
           data-slot="stat-group-card-title"
-          className="text-xs leading-[18px] tracking-[-0.03em] text-[#ccc4c4]"
+          className="text-xs leading-[18px] tracking-[-0.03em] text-[var(--color-entity-soft)]"
         >
           {title}
         </span>
@@ -62,18 +62,25 @@ function StatGroupCard({ title, icon, items, className, ...props }: StatGroupCar
             data-slot="stat-group-card-item"
             className="flex min-w-[80px] flex-col justify-center gap-2 p-2"
           >
+            <dt className="order-2 text-xs leading-[18px] tracking-[-0.03em] text-[var(--color-entity-muted)]">
+              {item.label}
+            </dt>
             <dd
               data-tone={item.tone ?? 'default'}
               className={cn(
-                'm-0 text-xl leading-none font-semibold tracking-[-0.03em]',
+                'm-0 order-1 flex items-center gap-1 text-xl leading-none font-semibold tracking-[-0.03em]',
                 TONE[item.tone ?? 'default']
               )}
             >
+              {item.tone === 'warning' ? (
+                <span
+                  data-slot="stat-group-card-mark"
+                  aria-hidden
+                  className="h-3.5 w-2.5 shrink-0 rounded-[2px] bg-[var(--color-rating-mid)]"
+                />
+              ) : null}
               {item.value}
             </dd>
-            <dt className="text-xs leading-[18px] tracking-[-0.03em] text-[var(--color-grey-500)]">
-              {item.label}
-            </dt>
           </div>
         ))}
       </dl>

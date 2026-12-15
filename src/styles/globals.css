@@ -138,6 +138,13 @@
   --color-rating-mid: #d9b800;
   --color-rating-low: #bf0000;
 
+  /* Entity page text and rows. Muted is the platform value (#a29e9e, 6.6:1 on
+     grey-100); grey-500 stays for borders and non-text marks. */
+  --color-entity-muted: #a29e9e;
+  --color-entity-soft: #ccc4c4;
+  --color-entity-row: rgba(31, 31, 31, 0.25);
+  --color-entity-row-current: rgba(43, 43, 43, 0.5);
+
   --color-cyan-100: rgba(0, 235, 235, 0.2);
   --color-cyan-500: #00ebeb;
 
