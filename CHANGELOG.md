@@ -5,6 +5,14 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.132.0]
+
+ThoughtsPanel can pin. New props `canPin`, `onPin` and `onUnpin` (also on
+ThoughtComment and ThoughtOverflowMenu): the overflow menu offers "Pin" on a root
+Thought and "Unpin" on the pinned one, never on a reply. The panel lists the
+Thought with `pinnedBy` first and keeps the existing "Pinned by {name}" line.
+There is no thumbs-down control anywhere (asserted by test).
+
 ## [0.131.0]
 
 FilterBar search is a real form: `<form role="search">` around a `type="search"`
