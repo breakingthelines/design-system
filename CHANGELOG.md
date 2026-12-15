@@ -5,6 +5,15 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.121.0]
+
+### Added: `ProfileHero` partner
+
+- `partner: { name, url? }` shows a "Partner" badge beside the name (the
+  same secondary badge as "Pro") and the business as its own link line below
+  the counts, `{name} ↗`, with `rel="nofollow noopener noreferrer"`. Without a
+  URL the line is plain text.
+
 ## [0.120.1]
 
 ### Fixed: `MatchRow` top line keeps its height

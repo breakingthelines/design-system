@@ -61,6 +61,19 @@ interface ProfileHeroProps extends React.ComponentProps<'div'> {
   onFollowingClick?: () => void;
   /** Click handler for the member count (squads) */
   onMemberCountClick?: () => void;
+  /**
+   * An active Breaking The Lines partnership. Shows a "Partner" badge next to
+   * the name and the business as its own link line below the counts. The
+   * link is never followed.
+   */
+  partner?: ProfileHeroPartner;
+}
+
+interface ProfileHeroPartner {
+  /** Business name, e.g. "Andy's Bet Club" */
+  name: string;
+  /** https URL of the business; without it the line is plain text */
+  url?: string;
 }
 
 function ProfileHero({
@@ -85,6 +98,7 @@ function ProfileHero({
   onFollowersClick,
   onFollowingClick,
   onMemberCountClick,
+  partner,
   ...props
 }: ProfileHeroProps) {
   const { rotateX, rotateY, onMouseMove, onMouseLeave } = useTilt(4);
@@ -161,6 +175,15 @@ function ProfileHero({
                   {tier === 'LINE_BREAKERS' && (
                     <Badge variant="tintedBrand" className="text-[10px]">
                       Line Breaker
+                    </Badge>
+                  )}
+                  {partner && (
+                    <Badge
+                      variant="secondary"
+                      className="text-[10px]"
+                      data-slot="profile-hero-partner-badge"
+                    >
+                      Partner
                     </Badge>
                   )}
                 </div>
@@ -258,6 +281,24 @@ function ProfileHero({
               )}
             </div>
 
+            {/* Partner business: its own line below the counts, never followed */}
+            {partner &&
+              (partner.url ? (
+                <a
+                  href={partner.url}
+                  target="_blank"
+                  rel="nofollow noopener noreferrer"
+                  data-slot="profile-hero-partner-link"
+                  className="w-fit text-sm text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
+                >
+                  {partner.name} ↗
+                </a>
+              ) : (
+                <p data-slot="profile-hero-partner-link" className="text-sm text-foreground">
+                  {partner.name}
+                </p>
+              ))}
+
             {/* Social links */}
             {socialLinks && socialLinks.length > 0 && (
               <div className="flex items-center gap-5">
@@ -320,4 +361,4 @@ function ProfileHero({
   );
 }
 
-export { ProfileHero, type ProfileHeroProps };
+export { ProfileHero, type ProfileHeroProps, type ProfileHeroPartner };
