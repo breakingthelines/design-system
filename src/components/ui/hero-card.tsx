@@ -8,6 +8,7 @@ import { cn } from '#/lib/utils';
 import { motion as motionTokens } from '#/tokens/motion';
 import { useTilt } from '#/hooks/use-tilt';
 import { formatCount } from '#/lib/format';
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar';
 import { Image } from '#/components/ui/image';
 import { useLinkComponent } from '#/components/ui/link-context';
 import type { ContentItem } from '#/types/content';
@@ -54,6 +55,12 @@ interface HeroCardProps extends MotionSafeArticleProps {
    * icons and drops the numbers, for surfaces that show no counts.
    */
   showCounts?: boolean;
+  /**
+   * Where the author sits. `below-title` (default) keeps the red double-bar
+   * byline under the title. `above-title` draws a 16px avatar and the name
+   * above the title (Figma 146:5923 hero).
+   */
+  bylinePlacement?: 'below-title' | 'above-title';
 }
 
 function HeroCard({
@@ -67,12 +74,25 @@ function HeroCard({
   onSlideChange,
   viewTransitionName,
   showCounts = true,
+  bylinePlacement = 'below-title',
   ...props
 }: HeroCardProps) {
   const LinkComponent = useLinkComponent();
 
   // Mouse-tracking 3D tilt — gentle for the large hero card
   const tilt = useTilt(4);
+  const bylineAbove = bylinePlacement === 'above-title';
+  const avatarByline = (
+    <>
+      <Avatar size="sm" className="size-4">
+        {item.author.avatarUrl ? <AvatarImage src={item.author.avatarUrl} alt="" /> : null}
+        <AvatarFallback className="text-[8px]">{item.author.initials}</AvatarFallback>
+      </Avatar>
+      <span className="text-xs font-semibold leading-4 tracking-[-0.36px] text-white">
+        {item.author.name}
+      </span>
+    </>
+  );
 
   return (
     <motion.article
@@ -155,6 +175,25 @@ function HeroCard({
           <div className="flex flex-col gap-3 sm:gap-4 lg:gap-8">
             {/* Text content block */}
             <div className="flex flex-col gap-2 sm:gap-3 lg:gap-4">
+              {bylineAbove ? (
+                authorHref ? (
+                  <LinkComponent
+                    href={authorHref}
+                    data-slot="hero-card-byline"
+                    className="relative z-10 inline-flex min-h-6 items-center gap-1.5 self-start hover:opacity-80 [@media(pointer:coarse)]:min-h-11"
+                  >
+                    {avatarByline}
+                  </LinkComponent>
+                ) : (
+                  <div
+                    data-slot="hero-card-byline"
+                    className="inline-flex items-center gap-1.5 self-start"
+                  >
+                    {avatarByline}
+                  </div>
+                )
+              ) : null}
+
               {/* Title */}
               {href ? (
                 <LinkComponent href={href} className="group/title">
@@ -169,7 +208,7 @@ function HeroCard({
               )}
 
               {/* Author accent bar — double red bars */}
-              {authorHref ? (
+              {bylineAbove ? null : authorHref ? (
                 <LinkComponent
                   href={authorHref}
                   className="inline-flex items-center gap-1 group/author relative z-10"

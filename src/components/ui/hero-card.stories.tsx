@@ -103,3 +103,17 @@ export const ContainBleed = meta.story({
     </div>
   ),
 });
+
+export const AvatarBylineAboveTitle = meta.story({
+  name: 'Avatar byline above the title',
+  render: () => (
+    <div className="w-full max-w-5xl">
+      <HeroCard
+        item={item}
+        bylinePlacement="above-title"
+        authorHref="/zachlowy"
+        showCounts={false}
+      />
+    </div>
+  ),
+});

@@ -5,6 +5,12 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.134.0]
+
+HeroCard takes `bylinePlacement="above-title"`: a 16px avatar and the author name
+sit above the title (Figma 146:5923 hero) instead of the red double-bar byline
+under it. The default, `below-title`, is unchanged.
+
 ## [0.132.0]
 
 ThoughtsPanel can pin. New props `canPin`, `onPin` and `onUnpin` (also on
