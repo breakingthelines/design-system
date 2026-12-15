@@ -5,6 +5,14 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.131.0]
+
+FilterBar search is a real form: `<form role="search">` around a `type="search"`
+input with `enterKeyHint="search"` and a `searchLabel` prop for its accessible
+name. New `onSearchSubmit(value)` fires on Enter with the trimmed text and does
+nothing for empty text. On coarse pointers the input, chips and clear button are
+44px tall and the input text is 16px.
+
 ## 0.130.4
 
 - `ContentCard` portrait `overlay` poster: the whole card is the link. The stretched link was anchored to the bottom text block, so the image did nothing when tapped.
