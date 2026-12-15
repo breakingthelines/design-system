@@ -20,6 +20,35 @@ import {
 } from '../match-row';
 import { countSlot, getSlotAttr, hasSlot, render, sliceSlot, slotText } from './test-utils';
 
+describe('MatchRow result tone', () => {
+  const won = { ...matchFinishedLivEve, dateLabel: '8 Nov', resultTone: 'win' as const };
+
+  it('shows the result letter in the status slot and the date on the top line', () => {
+    const markup = render(<MatchRow data={won} />);
+    expect(slotText(markup, 'match-row-status')).toBe('W');
+    expect(getSlotAttr(markup, 'match-row-status', 'data-result')).toBe('win');
+    expect(slotText(markup, 'match-row-context')).toBe('8 Nov · Premier League · Anfield');
+  });
+
+  it('marks a draw and a loss', () => {
+    expect(
+      getSlotAttr(
+        render(<MatchRow data={{ ...won, resultTone: 'draw' }} />),
+        'match-row-status',
+        'data-result'
+      )
+    ).toBe('draw');
+    const lost = render(<MatchRow data={{ ...won, resultTone: 'loss' }} />);
+    expect(slotText(lost, 'match-row-status')).toBe('L');
+  });
+
+  it('leaves the card as drawn when no tone is set', () => {
+    const markup = render(<MatchRow data={{ ...matchFinishedLivEve, dateLabel: '8 Nov' }} />);
+    expect(slotText(markup, 'match-row-status')).toBe('FT');
+    expect(slotText(markup, 'match-row-context')).toBe('Premier League · Anfield');
+  });
+});
+
 describe('MatchRow', () => {
   it('shows "Competition · Stadium" with each part linked on its own', () => {
     const markup = render(<MatchRow data={matchLiveArsSheff} />);

@@ -85,7 +85,22 @@ export interface MatchRowData {
   timeLabel?: string;
   /** The match page. */
   href?: string;
+  /**
+   * A team's own page (a club's Matches tab): the finished card's status slot
+   * shows the result as a letter (W green, D grey, L red) and the kickoff date
+   * moves to the front of the top line. Unset everywhere else.
+   */
+  resultTone?: MatchRowResultTone;
 }
+
+export type MatchRowResultTone = 'win' | 'draw' | 'loss';
+
+const RESULT_LETTER: Record<MatchRowResultTone, string> = { win: 'W', draw: 'D', loss: 'L' };
+const RESULT_CLASS: Record<MatchRowResultTone, string> = {
+  win: 'text-[var(--color-rating-good)]',
+  draw: 'text-[var(--color-grey-500)]',
+  loss: 'text-[var(--color-red-100)]',
+};
 
 export interface MatchRowProps {
   data: MatchRowData;
@@ -123,11 +138,12 @@ function hasScores(data: MatchRowData): boolean {
 
 /** The word or minute on the right of the top line; empty for upcoming. */
 export function matchRowStatusText(
-  data: Pick<MatchRowData, 'state' | 'statusLabel' | 'dateLabel'>,
+  data: Pick<MatchRowData, 'state' | 'statusLabel' | 'dateLabel' | 'resultTone'>,
   datedResult = false
 ): string {
   if (data.state === 'upcoming') return '';
   if (data.state === 'live') return data.statusLabel?.trim() || 'Live';
+  if (data.state === 'finished' && data.resultTone) return RESULT_LETTER[data.resultTone];
   if (data.state === 'finished') {
     const label = data.statusLabel?.trim() || 'FT';
     if (!datedResult || !data.dateLabel) return label;
@@ -156,9 +172,13 @@ export function matchRowAccessibleLabel(data: MatchRowData, datedResult = false)
   const status = matchRowStatusText(data, datedResult);
   if (hasScores(data)) {
     const base = `${home} ${data.scoreHome}, ${away} ${data.scoreAway}`;
+    const outcome = data.resultTone ? `, ${data.resultTone}` : '';
     const pens = data.penalties
       ? `, ${data.penalties.home}-${data.penalties.away} on penalties`
       : '';
+    if (data.resultTone) {
+      return [`${base}${pens}${outcome}`, data.dateLabel].filter(Boolean).join(', ');
+    }
     return `${base}${pens}${status ? `, ${status}` : ''}`;
   }
   const when = [data.dateLabel, data.timeLabel].filter(Boolean).join(' ');
@@ -175,7 +195,9 @@ export function MatchRow({ data, datedResult = false, trailing, className }: Mat
   const late = data.state === 'live' && (data.lateLive ?? Boolean(data.statusLabel?.includes('+')));
   const showScores = hasScores(data);
   const winner = showScores ? matchRowShootoutWinner(data) : undefined;
-  const hasTop = Boolean(data.competition || data.venue);
+  const tone = data.state === 'finished' ? data.resultTone : undefined;
+  const topDate = tone ? data.dateLabel : undefined;
+  const hasTop = Boolean(data.competition || data.venue || topDate);
 
   return (
     <div
@@ -207,19 +229,24 @@ export function MatchRow({ data, datedResult = false, trailing, className }: Mat
         className="flex min-h-4 min-w-0 items-center justify-between gap-3"
       >
         <p data-slot="match-row-context" className="min-w-0 truncate text-[var(--color-grey-500)]">
-          {hasTop ? <MatchRowContext competition={data.competition} venue={data.venue} /> : null}
+          {hasTop ? (
+            <MatchRowContext date={topDate} competition={data.competition} venue={data.venue} />
+          ) : null}
         </p>
         {status ? (
           <span
             data-slot="match-row-status"
             data-late={late || undefined}
+            data-result={tone}
             className={cn(
               'shrink-0 whitespace-nowrap tabular-nums',
-              data.state === 'live' || data.state === 'halftime'
-                ? late
-                  ? 'text-[var(--color-red-100)]'
-                  : 'text-white'
-                : 'text-[var(--color-grey-500)]'
+              tone
+                ? cn('font-semibold', RESULT_CLASS[tone])
+                : data.state === 'live' || data.state === 'halftime'
+                  ? late
+                    ? 'text-[var(--color-red-100)]'
+                    : 'text-white'
+                  : 'text-[var(--color-grey-500)]'
             )}
           >
             {status}
@@ -265,18 +292,21 @@ export function MatchRow({ data, datedResult = false, trailing, className }: Mat
 }
 
 function MatchRowContext({
+  date,
   competition,
   venue,
 }: {
+  date?: string;
   competition?: MatchRowLink;
   venue?: MatchRowLink;
 }) {
   const parts = [competition, venue].filter((part): part is MatchRowLink => Boolean(part?.label));
   return (
     <>
+      {date ? <span data-slot="match-row-date">{date}</span> : null}
       {parts.map((part, index) => (
         <React.Fragment key={`${index}-${part.label}`}>
-          {index > 0 ? ' · ' : null}
+          {index > 0 || date ? ' · ' : null}
           <MatchRowContextPart part={part} slot={part === competition ? 'competition' : 'venue'} />
         </React.Fragment>
       ))}
