@@ -11,8 +11,16 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { leafCount } from '../book';
-import { hasWebGL, prefersReducedMotion } from '../capability';
+import { prefersReducedMotion } from '../capability';
 import { Book3D } from '../book-3d/book-3d';
+import type { BookLayout } from '../book-3d/paper';
+import {
+  TIERS,
+  readDevice,
+  resolveLayout,
+  startingMode,
+  type QualityPreference,
+} from '../book-3d/quality';
 import { FaceDOM } from '../faces/face-dom';
 import { FACE_COLORS, type FaceSpec, type HeadingFont } from '../faces/face-spec';
 import { useFaceTextures } from '../faces/use-face-textures';
@@ -24,12 +32,13 @@ import { useFaceTextures } from '../faces/use-face-textures';
  * The reader takes the issue as structured {@link FaceSpec}s (one source of
  * truth for page content) and renders them one of two ways:
  *
- *  • **3D** (capable client): a genuinely-3D {@link Book3D} — SkinnedMesh pages
- *    bent by a bone chain, real lighting + contact shadows. Faces are drawn to
- *    CanvasTextures (crisp type, real crests/photos, the owner's doodle
- *    composited into inner pages).
- *  • **Static fallback** (no WebGL / reduced-motion / SSR): a flat scroll-snap
- *    column of the same faces as DOM. No flip, no curl — deliberately calm.
+ *  • **Page turn** (any client without reduced motion): {@link Book3D} — shader-
+ *    bent paper leaves drawn on demand, with a CSS strip curl where WebGL2 is
+ *    missing or too slow. Faces are drawn to textures (crisp type, real
+ *    crests/photos, the owner's doodle composited into inner pages). A phone
+ *    gets one page at a time, the desktop a spread leaning back on a desk.
+ *  • **Static fallback** (reduced-motion / SSR): a flat scroll-snap column of
+ *    the same faces as DOM. No flip, no curl — deliberately calm.
  *
  * There is no StPageFlip and no page-curl chrome. A `faces` (render-DOM) path
  * remains for callers that pre-render arbitrary page DOM (the shelved Programme
@@ -70,6 +79,13 @@ export interface IssueReaderProps {
   onCoverOpened?: () => void;
   /** Fired once when the reader reaches the final leaf. */
   onReachedEnd?: () => void;
+  /**
+   * `spread` at an aspect of 1.05 or wider and at least 700px, otherwise one page
+   * at a time. `auto` (default) follows the stage; a pinned value never swaps.
+   */
+  layout?: 'auto' | BookLayout;
+  /** Pin a quality tier, or `2d` for the CSS strip curl. `auto` starts on the device's tier and steps down. */
+  quality?: QualityPreference;
   className?: string;
   style?: React.CSSProperties;
   'aria-label'?: string;
@@ -94,6 +110,8 @@ export const IssueReader = forwardRef<IssueReaderHandle, IssueReaderProps>(funct
     doodleUrl = DEFAULT_DOODLE,
     onCoverOpened,
     onReachedEnd,
+    layout,
+    quality,
     className,
     style,
     'aria-label': ariaLabelProp,
@@ -103,7 +121,7 @@ export const IssueReader = forwardRef<IssueReaderHandle, IssueReaderProps>(funct
   // Capability resolved once on mount. This component is mounted client-only
   // (the platform lazy-imports it), so `window` exists; no hydration flash.
   const [use3D] = useState(
-    () => typeof window !== 'undefined' && !!specs?.length && hasWebGL() && !prefersReducedMotion()
+    () => typeof window !== 'undefined' && !!specs?.length && !prefersReducedMotion()
   );
 
   const ariaLabel =
@@ -128,6 +146,8 @@ export const IssueReader = forwardRef<IssueReaderHandle, IssueReaderProps>(funct
           doodleUrl={doodleUrl}
           onCoverOpened={onCoverOpened}
           onReachedEnd={onReachedEnd}
+          layoutPref={layout}
+          quality={quality}
           forwardedRef={ref}
         />
       ) : (
@@ -151,6 +171,8 @@ function Reader3D({
   doodleUrl,
   onCoverOpened,
   onReachedEnd,
+  layoutPref = 'auto',
+  quality,
   forwardedRef,
 }: {
   specs: FaceSpec[];
@@ -158,12 +180,33 @@ function Reader3D({
   doodleUrl: string;
   onCoverOpened?: () => void;
   onReachedEnd?: () => void;
+  layoutPref?: 'auto' | BookLayout;
+  quality?: QualityPreference;
   forwardedRef: React.ForwardedRef<IssueReaderHandle>;
 }) {
-  const { pages, ready } = useFaceTextures(specs, { headingFont, doodleUrl });
-  // One leaf per pair of faces, filler included. Never past the last leaf, so a
-  // turn can't land on an unprinted page.
-  const maxLeaf = ready ? pages.length : leafCount(specs.length);
+  // Faces are drawn at the width the starting tier wants: 1024, or 768 on mid and low.
+  const [textureWidth] = useState(() => {
+    const mode = startingMode(readDevice(), quality);
+    return TIERS[mode === '2d' ? 'low' : mode].faceWidth;
+  });
+  const { pages, faces, filler, ready, revision } = useFaceTextures(specs, {
+    headingFont,
+    doodleUrl,
+    textureWidth,
+  });
+  // The layout the stage resolved to. The book reports it, and every swap.
+  const [layout, setLayout] = useState<BookLayout>(() =>
+    layoutPref === 'auto' ? resolveLayout(window.innerWidth, window.innerHeight) : layoutPref
+  );
+  // A spread turns one leaf per pair of faces, filler included. A single page
+  // turns one per face, and the last face stays up. Never past the last leaf, so
+  // a turn can't land on an unprinted page.
+  const maxLeaf =
+    layout === 'single'
+      ? Math.max(0, specs.length - 1)
+      : ready
+        ? pages.length
+        : leafCount(specs.length);
   const [page, setPageState] = useState(0);
   const coverOpenedFired = useRef(false);
   const reachedEndFired = useRef(false);
@@ -221,28 +264,42 @@ function Reader3D({
     <>
       <AnimatePresence initial={false}>
         {ready ? (
+          // The book is already the size of the CSS cover it replaces, so the
+          // canvas fades in at scale 1 and nothing grows.
           <motion.div
             key="book"
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            style={{ position: 'absolute', inset: 0, transformOrigin: 'center 42%' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.12, ease: 'linear' }}
+            style={{ position: 'absolute', inset: 0 }}
           >
-            <Book3D pages={pages} page={page} onPageChange={setPage} />
+            <Book3D
+              pages={pages}
+              faces={faces}
+              filler={filler}
+              revision={revision}
+              page={page}
+              onPageChange={setPage}
+              layout={layoutPref}
+              quality={quality}
+              onLayoutChange={(next, mapped) => {
+                setLayout(next);
+                setPageState(mapped);
+              }}
+            />
           </motion.div>
         ) : (
           <motion.div
             key="poster"
-            initial={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.04 }}
-            transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12, ease: 'linear' }}
             style={{
               position: 'absolute',
               inset: 0,
               display: 'grid',
               placeItems: 'center',
               background: FACE_COLORS.stage,
-              transformOrigin: 'center 42%',
             }}
           >
             <CoverPoster spec={coverSpec} headingFont={headingFont} />
@@ -290,10 +347,11 @@ function PageControl({
     height: 34,
     borderRadius: 999,
     border: '1px solid rgba(255,255,255,0.14)',
-    background: 'rgba(0,0,0,0.35)',
+    // Solid, no backdrop-filter: the browser would re-blur the canvas behind
+    // each button on every frame of a turn.
+    background: 'rgba(0,0,0,0.55)',
     color: '#fff',
     cursor: 'pointer',
-    backdropFilter: 'blur(6px)',
   };
   return (
     <div

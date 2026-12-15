@@ -62,11 +62,22 @@ export type { FaceDOMProps } from './faces/face-dom';
 export { clampCoverLine, bylineText } from './faces/face-spec';
 export { drawFaceCanvas, FACE_W, FACE_H } from './faces/draw-face-canvas';
 export { useFaceTextures } from './faces/use-face-textures';
-export type { BookTexturePage } from './faces/use-face-textures';
+export type {
+  BookTexturePage,
+  FaceTextures,
+  UseFaceTexturesOptions,
+} from './faces/use-face-textures';
 
-// The genuinely-3D book engine (react-three-fiber SkinnedMesh pages).
+// The page-turn book: shader-bent leaves, drawn on demand, with quality tiers and a
+// CSS strip-curl fallback. A phone gets one page at a time.
 export { Book3D } from './book-3d/book-3d';
-export type { Book3DProps } from './book-3d/book-3d';
+export type {
+  Book3DProps,
+  BookLayout,
+  QualityPreference,
+  QualityTier,
+  RenderMode,
+} from './book-3d/book-3d';
 
 // Responsive single/spread layout (DearFlip-style pageMode: AUTO).
 export { useBookLayout, SPREAD_MIN_WIDTH } from './use-book-layout';

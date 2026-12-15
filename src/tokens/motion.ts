@@ -40,6 +40,48 @@ export const motion = {
     // carries a touch of natural follow-through, and lands without a visible
     // bounce. Tuned for the FixtureFilterBar pill slide.
     glide: { type: 'spring' as const, stiffness: 340, damping: 32, mass: 1 },
+    // First Touch motion system (PAPER-FLIP.md section 6). Mass 1, so the
+    // framer-motion form is `stiffness: k, damping: c`.
+    /** 1 frame behind. Glued to the finger: a leaf under the finger, a photo pan. */
+    follow: { type: 'spring' as const, stiffness: 900, damping: 60, mass: 1 },
+    /** Settles in 570ms, no wobble. The book following the pointer. */
+    tilt: { type: 'spring' as const, stiffness: 170, damping: 26, mass: 1 },
+    /** Settles in 1180ms with one soft overshoot. The book let go; squaring up. */
+    rest: { type: 'spring' as const, stiffness: 60, damping: 9, mass: 1 },
+    /** Settles in 780ms. Lands, gives, settles. The book's drop onto the desk. */
+    arrive: { type: 'spring' as const, stiffness: 120, damping: 14, mass: 1 },
+    /** Settles in 510ms, no overshoot. Hand-off flight; chip to sheet; chip to reveal. */
+    carry: { type: 'spring' as const, stiffness: 140, damping: 22, mass: 1 },
+    /** Settles in 250ms. A leaf's curl and apex easing between held and free. */
+    shape: { type: 'spring' as const, stiffness: 260, damping: 32, mass: 1 },
+    /** Settles in 570ms. The corner lifting under a hovering pointer. */
+    hint: { type: 'spring' as const, stiffness: 170, damping: 26, mass: 1 },
+  },
+
+  // One-shot springs baked to CSS `linear()` so they run on the compositor
+  // (WAAPI or a keyframe), not in a JS loop. Pair each with its duration.
+  // Fallback for browsers without `linear()`: `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+  springEasing: {
+    carry: {
+      duration: 510,
+      easing:
+        'linear(0, 0.028, 0.096, 0.185, 0.282, 0.377, 0.469, 0.554, 0.63, 0.696, 0.752, 0.8, 0.84, 0.873, 0.901, 0.922, 0.94, 0.954, 0.965, 0.974, 0.981, 0.986, 0.99, 0.993, 1)',
+    },
+    arrive: {
+      duration: 780,
+      easing:
+        'linear(0, 0.055, 0.186, 0.35, 0.521, 0.677, 0.808, 0.911, 0.985, 1.034, 1.061, 1.072, 1.072, 1.064, 1.053, 1.041, 1.029, 1.018, 1.01, 1.003, 0.999, 0.996, 0.995, 0.995, 1)',
+    },
+    pop: {
+      duration: 530,
+      easing:
+        'linear(0, 0.067, 0.218, 0.406, 0.597, 0.766, 0.902, 1.001, 1.064, 1.098, 1.108, 1.101, 1.086, 1.066, 1.045, 1.027, 1.012, 1.001, 0.994, 0.99, 0.988, 0.989, 0.991, 0.993, 1)',
+    },
+    rest: {
+      duration: 1180,
+      easing:
+        'linear(0, 0.064, 0.214, 0.401, 0.592, 0.76, 0.898, 0.997, 1.061, 1.095, 1.106, 1.1, 1.085, 1.065, 1.045, 1.027, 1.012, 1.001, 0.994, 0.99, 0.989, 0.989, 0.991, 0.993, 1)',
+    },
   },
 
   // ─────────────────────────────────────────────────
@@ -151,6 +193,7 @@ export const motion = {
 export type MotionDuration = keyof typeof motion.duration;
 export type MotionEasing = keyof typeof motion.easing;
 export type MotionSpring = keyof typeof motion.spring;
+export type MotionSpringEasing = keyof typeof motion.springEasing;
 export type MotionPreset = keyof typeof motion.presets;
 export type MotionCeremony = keyof typeof motion.ceremony;
 export type MotionCeremonySpring = keyof typeof motion.ceremony.spring;
