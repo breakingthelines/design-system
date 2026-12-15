@@ -24,7 +24,10 @@ export interface EntityPanelAction {
   icon?: 'share';
 }
 
-export interface EntityPanelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+export interface EntityPanelProps extends Omit<
+  React.HTMLAttributes<HTMLElement>,
+  'title' | 'slot'
+> {
   /** A string, or a node such as a season dropdown. */
   title: React.ReactNode;
   action?: EntityPanelAction;
