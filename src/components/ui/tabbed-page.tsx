@@ -73,14 +73,14 @@ export function TabbedPage({
         data-variant={variant}
         className={cn(
           'flex items-center justify-between gap-3',
-          !filled && 'border-b border-white/10'
+          filled ? 'flex-wrap sm:flex-nowrap' : 'border-b border-white/10'
         )}
       >
         <nav
           data-slot="tabbed-page-tabs"
           role="tablist"
           aria-label="Page sections"
-          className={cn('flex items-center', filled && 'min-w-0 flex-1 gap-1')}
+          className={cn('flex items-center', filled && 'w-full min-w-0 gap-1 sm:w-auto sm:flex-1')}
         >
           {tabs.map((tab) => {
             const active = tab.id === value;
@@ -133,7 +133,15 @@ export function TabbedPage({
           })}
         </nav>
         {rail ? (
-          <div data-slot="tabbed-page-rail-actions" className="flex items-center gap-2">
+          <div
+            data-slot="tabbed-page-rail-actions"
+            className={cn(
+              'flex items-center gap-2',
+              // Phones: the actions take their own row above the tabs, so the four
+              // equal tabs keep the full width.
+              filled && 'order-first ml-auto sm:order-none sm:ml-0'
+            )}
+          >
             {rail}
           </div>
         ) : null}
