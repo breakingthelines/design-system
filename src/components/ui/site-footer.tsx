@@ -251,7 +251,12 @@ function SiteFooter({
       <div className="flex flex-col gap-24 lg:gap-[164px]">
         {/* Top row: logo + nav */}
         <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
-          <LinkComponent href={logoHref}>{logo ?? <BtlLogo className="size-10" />}</LinkComponent>
+          <LinkComponent
+            href={logoHref}
+            className="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']"
+          >
+            {logo ?? <BtlLogo className="size-10" />}
+          </LinkComponent>
           <nav className="flex flex-wrap items-center gap-8 lg:gap-12">
             {links.map((link) => (
               <FooterNavItem key={link.href} link={link} />
