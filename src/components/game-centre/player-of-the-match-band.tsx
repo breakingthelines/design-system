@@ -12,9 +12,10 @@ import { PotmEyebrow } from './player-of-the-match-card';
  * Full-width band: Gab's eyebrow, then a gradient plate (avatar, name, club)
  * with the provider rating box on its right, then the player's match facts as
  * cells. The rating is the data provider's, shown as white text on grey-300, or
- * on `ratingFill` when the caller passes a band colour. The last cell is always "Rating / From the data
- * provider". From `sm` the plate and cells share one row with 1px rules between
- * cells; below `sm` the facts are lines under the plate.
+ * on `ratingFill` when the caller passes a band colour. The rating lives in the
+ * box only; the cells carry facts and nothing else. From `sm` the plate and
+ * cells share one row with 1px rules between cells; below `sm` the facts are
+ * lines under the plate.
  *
  * Render-only. Router-agnostic through `useLinkComponent`.
  * ──────────────────────────────────────────────────────────────────────────── */
@@ -38,13 +39,12 @@ export interface PlayerOfTheMatchBandProps {
   ratingText: string;
   /** A fill for the rating box (a rating band colour). Grey-300 when unset. */
   ratingFill?: string;
-  /** The player's match facts, at most 4. The band adds the rating cell. */
+  /** The player's match facts, at most 4. */
   facts: readonly PlayerOfTheMatchFact[];
   className?: string;
 }
 
 const MAX_FACTS = 4;
-const RATING_FACT: PlayerOfTheMatchFact = { title: 'Rating', detail: 'From the data provider' };
 
 export function PlayerOfTheMatchBand({
   name,
@@ -60,7 +60,7 @@ export function PlayerOfTheMatchBand({
   className,
 }: PlayerOfTheMatchBandProps) {
   const Link = useLinkComponent();
-  const cells = [...facts.slice(0, MAX_FACTS), RATING_FACT];
+  const cells = facts.slice(0, MAX_FACTS);
   const nameNode = href ? (
     <Link href={href} className="truncate transition-colors hover:text-[var(--color-red-100)]">
       {name}
@@ -127,30 +127,32 @@ export function PlayerOfTheMatchBand({
             <span aria-hidden="true">{ratingText}</span>
           </span>
         </div>
-        <ul
-          data-slot="player-of-the-match-band-facts"
-          className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row sm:gap-0"
-        >
-          {cells.map((fact, i) => (
-            <li
-              key={`${fact.title}-${i}`}
-              data-slot="player-of-the-match-band-fact"
-              className={cn(
-                'text-[12px] leading-[18px] tracking-tight',
-                'sm:flex sm:min-w-0 sm:flex-1 sm:flex-col sm:justify-center sm:px-4',
-                i > 0 && 'sm:border-l sm:border-white/10'
-              )}
-            >
-              <b className="font-semibold text-white">{fact.title}</b>
-              {fact.detail ? (
-                <>
-                  {' '}
-                  <span className="text-[var(--color-grey-500)] sm:block">{fact.detail}</span>
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        {cells.length > 0 ? (
+          <ul
+            data-slot="player-of-the-match-band-facts"
+            className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row sm:gap-0"
+          >
+            {cells.map((fact, i) => (
+              <li
+                key={`${fact.title}-${i}`}
+                data-slot="player-of-the-match-band-fact"
+                className={cn(
+                  'text-[12px] leading-[18px] tracking-tight',
+                  'sm:flex sm:min-w-0 sm:flex-1 sm:flex-col sm:justify-center sm:px-4',
+                  i > 0 && 'sm:border-l sm:border-white/10'
+                )}
+              >
+                <b className="font-semibold text-white">{fact.title}</b>
+                {fact.detail ? (
+                  <>
+                    {' '}
+                    <span className="text-[var(--color-grey-500)] sm:block">{fact.detail}</span>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </section>
   );
