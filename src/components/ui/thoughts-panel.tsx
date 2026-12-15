@@ -16,6 +16,7 @@ import { EmojiPicker } from '#/components/ui/emoji-picker';
 import { GifPicker, type GifSelection, type GifItem } from '#/components/ui/gif-picker';
 import {
   ThoughtComment,
+  type ThoughtCommentCountFilter,
   type ThoughtCommentMedia,
   type ThoughtCommentThought,
 } from '#/components/ui/thought-comment';
@@ -104,6 +105,8 @@ interface ThoughtsPanelProps {
   onReport?: (thought: PanelThought) => void;
   /** Fired when the author picks "Delete". */
   onDelete?: (thought: PanelThought) => void;
+  /** Forwarded to every {@link ThoughtComment}: which like and reply numbers print. */
+  countFilter?: ThoughtCommentCountFilter;
   /** Additional class names on the panel container */
   className?: string;
 }
@@ -171,6 +174,7 @@ function ThoughtsPanel({
   onExpandToArticle,
   onReport,
   onDelete,
+  countFilter,
   className,
 }: ThoughtsPanelProps) {
   const composerRef = React.useRef<MiniEditorHandle>(null);
@@ -606,6 +610,7 @@ function ThoughtsPanel({
                       onExpandToArticle={onExpandToArticle}
                       onReport={onReport}
                       onDelete={onDelete}
+                      countFilter={countFilter}
                     />
                   ))}
                 </motion.div>

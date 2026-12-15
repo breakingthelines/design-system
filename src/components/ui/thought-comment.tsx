@@ -98,6 +98,21 @@ export type ThoughtCommentDensity = 'comfortable' | 'compact';
  */
 export type ThoughtCommentAction = 'reply' | 'like' | 'bookmark' | 'share';
 
+/** The two numbers a comment row can print: its likes and its replies. */
+export type ThoughtCommentCountKind = 'likes' | 'replies';
+
+/**
+ * Which number, if any, a row prints for a count. Return `undefined` to leave
+ * the number out and keep the control. The default prints any count above 0.
+ */
+export type ThoughtCommentCountFilter = (
+  kind: ThoughtCommentCountKind,
+  value: number
+) => number | undefined;
+
+const defaultCountFilter: ThoughtCommentCountFilter = (_kind, value) =>
+  value > 0 ? value : undefined;
+
 /** Today's set, and the default — so no existing call site changes. */
 const DEFAULT_ACTIONS: ThoughtCommentAction[] = ['reply', 'like', 'bookmark', 'share'];
 
@@ -302,6 +317,12 @@ export interface ThoughtCommentProps {
    * already own.
    */
   ownRowTint?: boolean;
+  /**
+   * Decides which like and reply numbers the row prints, and on every nested
+   * reply. A host with a public count rule passes it here; the row keeps the
+   * Like and Reply controls whatever it returns. Defaults to any count above 0.
+   */
+  countFilter?: ThoughtCommentCountFilter;
 }
 
 export function ThoughtComment({
@@ -346,6 +367,7 @@ export function ThoughtComment({
   isOwn = false,
   getIsOwn,
   ownRowTint = false,
+  countFilter = defaultCountFilter,
 }: ThoughtCommentProps) {
   const Link = useLinkComponent();
   const isOP = thought.isOriginalAuthor;
@@ -451,6 +473,10 @@ export function ThoughtComment({
 
   const replies = thought.replies ?? [];
   const replyCount = thought.replyCount ?? 0;
+  /* What the row prints, per the host's count rule. The controls and the
+     unloaded-replies logic above run on the real counts. */
+  const shownLikes = countFilter('likes', thought.stats.likes ?? 0);
+  const shownReplies = countFilter('replies', replyCount);
   const hasUnloadedReplies = replyCount > 0 && replies.length === 0;
   const thoughtIsBookmarked = getBookmarkState?.(thought.id) ?? isBookmarked;
   const thoughtReactionNotice = getReactionNotice?.(thought.id) ?? reactionNotice;
@@ -507,9 +533,7 @@ export function ThoughtComment({
       >
         <ThumbsUp size={actionIconSize} weight={thought.liked ? 'fill' : 'regular'} />
       </button>
-      {(thought.stats.likes ?? 0) > 0 && (
-        <span className={actionMetaClass}>{thought.stats.likes}</span>
-      )}
+      {shownLikes !== undefined && <span className={actionMetaClass}>{shownLikes}</span>}
     </div>
   ) : null;
   const handleShare = React.useCallback(
@@ -865,12 +889,14 @@ export function ThoughtComment({
                 onClick={() => onStartReply(thought.id)}
                 className={replyButtonClass}
               >
-                Reply{replyCount > 0 ? ` (${replyCount})` : ''}
+                Reply{shownReplies !== undefined ? ` (${shownReplies})` : ''}
               </button>
             )}
             {showsReply && !user && replyCount > 0 && (
               <span className={actionMetaClass}>
-                {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
+                {shownReplies !== undefined
+                  ? `${shownReplies} ${shownReplies === 1 ? 'reply' : 'replies'}`
+                  : 'Replies'}
               </span>
             )}
             {!stackedReactions && showsReactions ? (
@@ -1170,7 +1196,9 @@ export function ThoughtComment({
             'cursor-pointer font-content text-xs font-medium text-red-100 transition-colors hover:text-red-300 text-left'
           )}
         >
-          View {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
+          {shownReplies !== undefined
+            ? `View ${shownReplies} ${shownReplies === 1 ? 'reply' : 'replies'}`
+            : 'View replies'}
         </button>
       )}
 
@@ -1228,6 +1256,7 @@ export function ThoughtComment({
               isOwn={getIsOwn?.(reply.id) ?? false}
               getIsOwn={getIsOwn}
               ownRowTint={ownRowTint}
+              countFilter={countFilter}
             />
           ))}
         </div>
