@@ -50,6 +50,17 @@ Match page option B shell and the Player of the Match band (Figma 2316:11627,
 - New `PlayerOfTheMatchBand`. `PotmEyebrow` is now Gab's white 14px eyebrow with
   no uppercase or tracking.
 
+## [0.129.0]
+
+New `ShortcutBar` and `ShortcutLink` for Arena's shortcut row (Figma 3395:25335):
+a 12px label and grey-100 links with a white/5 border, radius 8, padding 8 and
+a 16px icon; the row scrolls sideways and links are 44px tall on coarse
+pointers. `CompetitionStandingsTable` gets `variant="summary"` (Club, Pld, Pts,
+no scroll, 12px crest) for the Arena league panel (3395:25671). `ContentCard`
+portrait gets `overlay`, the poster card of Arena's Top 5 (3395:25482): full
+image, gradient to #0d0d0d, 16px author row, two-line title and standfirst, no
+counts.
+
 ## [0.124.0]
 
 TeamStatsComparison follows Gab's frame 2177:9289: r4, white/5 border, grey-200,

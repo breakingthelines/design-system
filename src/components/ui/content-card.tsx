@@ -8,6 +8,7 @@ import { cn } from '#/lib/utils';
 import { motion as motionTokens } from '#/tokens/motion';
 import { useTilt } from '#/hooks/use-tilt';
 import { EngagementBar, type EngagementAction } from '#/components/ui/engagement-bar';
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar';
 import { Image } from '#/components/ui/image';
 import { useLinkComponent } from '#/components/ui/link-context';
 import type { ContentItem } from '#/types/content';
@@ -54,6 +55,13 @@ interface ContentCardProps extends MotionSafeArticleProps {
   authorHref?: string;
   /** CSS view-transition-name for the image container (shared element transitions) */
   viewTransitionName?: string;
+  /**
+   * Portrait only. Draws the poster card of Arena's Top 5 (Figma 3395:25482):
+   * the image fills the card, a gradient runs to #0d0d0d, and a 16px author
+   * row, a 20px two-line title and a 14px two-line standfirst sit at the
+   * bottom. No engagement bar. The card fills its parent's height.
+   */
+  overlay?: boolean;
 }
 
 /* ─────────────────────────────────────────────────
@@ -105,6 +113,7 @@ function ContentCard({
   href,
   authorHref,
   viewTransitionName,
+  overlay,
   ...props
 }: ContentCardProps) {
   const isList = variant === 'list';
@@ -194,6 +203,67 @@ function ContentCard({
           </div>
         </div>
       </motion.article>
+    );
+  }
+
+  /* ── PORTRAIT poster (Figma 3395:25482) ───────── */
+  if (isPortrait && overlay) {
+    return (
+      <article
+        data-slot="content-card"
+        data-variant="portrait"
+        data-overlay="true"
+        className={cn(
+          'group/content-card relative isolate h-full min-h-0 overflow-hidden rounded-lg border border-white/5 bg-grey-200 text-white',
+          className
+        )}
+        onClick={onClick}
+        {...props}
+      >
+        <div className="absolute inset-0" style={vtStyle}>
+          <Image
+            src={item.imageUrl}
+            alt=""
+            presentation={item.imagePresentation}
+            className="size-full"
+            imgClassName="transition-transform duration-300 group-hover/content-card:scale-[1.02]"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-transparent from-35% to-[#0d0d0d]"
+        />
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4">
+          <div className="flex items-center gap-2">
+            <Avatar size="sm" className="size-4">
+              {item.author.avatarUrl ? <AvatarImage src={item.author.avatarUrl} alt="" /> : null}
+              <AvatarFallback className="text-[8px]">
+                {item.author.initials ?? item.author.name.slice(0, 1)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="min-w-0 truncate text-xs leading-[18px] tracking-[-0.36px] text-white">
+              {item.author.name}
+            </span>
+          </div>
+          <h3 className="line-clamp-2 text-xl leading-tight font-semibold tracking-[-0.6px] text-white">
+            {href ? (
+              <LinkComponent
+                href={href}
+                className="after:absolute after:inset-0 after:content-['']"
+              >
+                {item.title}
+              </LinkComponent>
+            ) : (
+              item.title
+            )}
+          </h3>
+          {item.excerpt ? (
+            <p className="line-clamp-2 text-sm leading-[18px] tracking-[-0.126px] text-[var(--color-entity-muted)]">
+              {item.excerpt}
+            </p>
+          ) : null}
+        </div>
+      </article>
     );
   }
 
