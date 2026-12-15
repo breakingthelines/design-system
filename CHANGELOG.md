@@ -5,6 +5,37 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.120.0]
+
+### Added: `MatchRow` and `MatchList`
+
+- The one match listing: Gab's stacked card (Figma Thoughts 3414:27111, with
+  the Player Page "Next Matches" 3808:9194 for the upcoming state). A grey top
+  line "Competition · Stadium" (each part its own link) with the status on the
+  right, one line per team, and a right column holding the two scores or the
+  date over the 24-hour time.
+- Owner-approved states: upcoming, live (red minute in stoppage time), half
+  time, finished ("FT" / "AET"), penalties (level score, winner bold, "4-3
+  pens" under the scores), postponed / cancelled / abandoned / suspended
+  (muted, date and time struck through), unresolved team ("TBC", dashed
+  crest), loading (`MatchRowSkeleton`) and empty (one line).
+- `MatchList`: optional panel chrome with title, "View All" link and the
+  All / Live / Results / Upcoming tabs, headed groups, 1 to 3 columns,
+  `datedResults` for history lists, a trailing slot per card.
+- `formatMatchDate` ("Today", "8 Nov", "8 Nov 2024" with `year`) and
+  `formatMatchTime` ("15:00") in the viewer's time zone.
+- `FixtureRow` and `WhatsHappeningPanel` stay for consumers not yet moved.
+
+### Changed: `formatMatchKickoff` date reads "Sun 8 Nov"
+
+- The day is no longer padded ("Sun 08 Nov"), per the owner's date rule
+  ("8 Nov"). Match and team page headers pick it up.
+
+### Changed: `ThoughtsPanel` `count` is optional
+
+- Leave `count` out, or pass 0, and the header reads "Thoughts" with no
+  number, so hosts can apply the public count rule.
+
 ## [0.119.0]
 
 ### Added: `EntityPageShell` `variant="band"` and `facts`

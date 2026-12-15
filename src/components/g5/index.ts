@@ -60,6 +60,29 @@ export type {
   FixtureFilter,
 } from './fixture-row';
 
+// MatchRow + MatchList: the one match listing (Gab's stacked card, Figma
+// 3414:27111). FixtureRow above stays for consumers not yet moved.
+export {
+  MatchRow,
+  MatchRowSkeleton,
+  MatchList,
+  MATCH_LIST_EMPTY_LINE,
+  formatMatchDate,
+  formatMatchTime,
+  matchRowAccessibleLabel,
+  matchRowShootoutWinner,
+  matchRowStatusText,
+} from './match-row';
+export type {
+  MatchRowData,
+  MatchRowProps,
+  MatchRowSide,
+  MatchRowState,
+  MatchRowLink,
+  MatchListProps,
+  MatchListGroup,
+} from './match-row';
+
 export {
   WhatsHappeningPanel,
   groupFixturesByDate,

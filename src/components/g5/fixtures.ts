@@ -9,6 +9,7 @@
  */
 
 import type { FixtureRowData } from './fixture-row';
+import type { MatchRowData } from './match-row';
 import type { WhatsHappeningGroup } from './whats-happening-panel';
 import type { G5FixtureCardData, G5InboxObjective, G5Issue1Slots, G5SubjectRef } from './types';
 
@@ -279,3 +280,127 @@ export const whatsHappeningGroups: WhatsHappeningGroup[] = [
     fixtures: [rowUpcomingFlamengoVasco],
   },
 ];
+
+// ── MatchRow (Gab 3414:27111) ───────────────────────────────────────────────
+
+const pl = { label: 'Premier League', href: '/game/football/competition/pl/premier-league' };
+
+export const matchLiveArsSheff: MatchRowData = {
+  id: 'm-ars-shu',
+  state: 'live',
+  statusLabel: "85'",
+  competition: pl,
+  venue: { label: 'Emirates Stadium', href: '/game/football/team/ars/arsenal' },
+  home: { label: 'Arsenal', accentColor: '#db0007' },
+  away: { label: 'Sheffield United', accentColor: '#ee2737' },
+  scoreHome: 0,
+  scoreAway: 0,
+  href: '/game/football/g1/arsenal-sheffield-united',
+};
+
+export const matchLateLiveManUtdCity: MatchRowData = {
+  id: 'm-mun-mci',
+  state: 'live',
+  statusLabel: "90+2'",
+  competition: pl,
+  venue: { label: 'Old Trafford', href: '/game/football/team/mun/manchester-united' },
+  home: { label: 'Manchester United', accentColor: '#da291c' },
+  away: { label: 'Manchester City', accentColor: '#6cabdd' },
+  scoreHome: 3,
+  scoreAway: 1,
+  href: '/game/football/g2/manchester-united-manchester-city',
+};
+
+export const matchFinishedLivEve: MatchRowData = {
+  id: 'm-liv-eve',
+  state: 'finished',
+  statusLabel: 'FT',
+  competition: pl,
+  venue: { label: 'Anfield', href: '/game/football/team/liv/liverpool' },
+  home: { label: 'Liverpool', accentColor: '#c8102e' },
+  away: { label: 'Everton', accentColor: '#274488' },
+  scoreHome: 3,
+  scoreAway: 1,
+  href: '/game/football/g3/liverpool-everton',
+};
+
+export const matchUpcomingCheArs: MatchRowData = {
+  id: 'm-che-ars',
+  state: 'upcoming',
+  competition: pl,
+  venue: { label: 'Stamford Bridge', href: '/game/football/team/che/chelsea' },
+  home: { label: 'Chelsea', accentColor: '#034694' },
+  away: { label: 'Arsenal', accentColor: '#db0007' },
+  dateLabel: '19 Dec',
+  timeLabel: '15:00',
+  href: '/game/football/g4/chelsea-arsenal',
+};
+
+export const matchUpcomingTodayVilNew: MatchRowData = {
+  id: 'm-avl-new',
+  state: 'upcoming',
+  competition: pl,
+  venue: { label: 'Villa Park' },
+  home: { label: 'Aston Villa', accentColor: '#7a1d42' },
+  away: { label: 'Newcastle United', accentColor: '#9a9a9a' },
+  dateLabel: 'Today',
+  timeLabel: '20:00',
+};
+
+export const matchHalfTimeAtlSev: MatchRowData = {
+  id: 'm-atm-sev',
+  state: 'halftime',
+  competition: { label: 'La Liga' },
+  venue: { label: 'Metropolitano' },
+  home: { label: 'Atlético Madrid', accentColor: '#cb3524' },
+  away: { label: 'Sevilla', accentColor: '#f2f2f2' },
+  scoreHome: 1,
+  scoreAway: 0,
+};
+
+export const matchAetVilNew: MatchRowData = {
+  id: 'm-avl-new-aet',
+  state: 'finished',
+  statusLabel: 'AET',
+  competition: { label: 'FA Cup' },
+  venue: { label: 'Villa Park' },
+  home: { label: 'Aston Villa', accentColor: '#7a1d42' },
+  away: { label: 'Newcastle United', accentColor: '#9a9a9a' },
+  scoreHome: 2,
+  scoreAway: 1,
+};
+
+export const matchPensBayRma: MatchRowData = {
+  id: 'm-bay-rma',
+  state: 'finished',
+  statusLabel: 'FT',
+  competition: { label: 'Champions League' },
+  venue: { label: 'Allianz Arena' },
+  home: { label: 'Bayern Munich', accentColor: '#dc052d' },
+  away: { label: 'Real Madrid', accentColor: '#febe10' },
+  scoreHome: 1,
+  scoreAway: 1,
+  penalties: { home: 4, away: 3 },
+};
+
+export const matchPostponedIntNap: MatchRowData = {
+  id: 'm-int-nap',
+  state: 'postponed',
+  competition: { label: 'Serie A' },
+  venue: { label: 'San Siro' },
+  home: { label: 'Inter', accentColor: '#0068a8' },
+  away: { label: 'Napoli', accentColor: '#12a0d7' },
+  dateLabel: '20 Dec',
+  timeLabel: '20:45',
+};
+
+export const matchTbcArs: MatchRowData = {
+  id: 'm-ars-tbc',
+  state: 'upcoming',
+  competition: { label: 'FA Cup' },
+  venue: { label: 'Emirates Stadium' },
+  home: { label: 'Arsenal', accentColor: '#db0007' },
+  away: { label: 'TBC', tbc: true },
+  dateLabel: '3 Mar',
+  timeLabel: '19:45',
+};

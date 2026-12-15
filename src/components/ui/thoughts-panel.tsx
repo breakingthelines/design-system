@@ -35,8 +35,11 @@ interface ThoughtsPanelProps {
   open: boolean;
   /** Close handler */
   onClose: () => void;
-  /** Total comment count displayed in header */
-  count: number;
+  /**
+   * Comment count in the header. Leave it out to show the heading alone: the
+   * host applies the public count rule (a number from 3, never 0).
+   */
+  count?: number;
   /** Thought/comment items to render */
   thoughts: PanelThought[];
   /** Current user info for the composer — omit to hide composer */
@@ -342,7 +345,9 @@ function ThoughtsPanel({
               {/* Title row */}
               <div className="flex items-center justify-between">
                 <h2 className="font-content text-xl font-semibold tracking-[-0.6px] text-white">
-                  {count} {count === 1 ? 'Thought' : 'Thoughts'}
+                  {count !== undefined && count > 0
+                    ? `${count} ${count === 1 ? 'Thought' : 'Thoughts'}`
+                    : 'Thoughts'}
                 </h2>
                 <button
                   type="button"
