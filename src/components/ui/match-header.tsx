@@ -644,13 +644,15 @@ export function formatMatchKickoff(
   const shortParts = intlPartsLookup(
     new Intl.DateTimeFormat('en-GB', {
       weekday: 'short',
-      day: '2-digit',
+      day: 'numeric',
       month: 'short',
       timeZone,
     }).formatToParts(date)
   );
-  const dateLabel =
-    `${shortParts.weekday ?? ''} ${shortParts.day ?? ''} ${shortParts.month ?? ''}`.trim();
+  // "Sun 8 Nov": the day unpadded, the month cut to three letters (some ICU
+  // builds give "Sept").
+  const shortMonth = (shortParts.month ?? '').replace(/\.$/, '').slice(0, 3);
+  const dateLabel = `${shortParts.weekday ?? ''} ${shortParts.day ?? ''} ${shortMonth}`.trim();
   const timeParts = intlPartsLookup(
     new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',

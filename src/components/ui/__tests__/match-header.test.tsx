@@ -300,4 +300,8 @@ describe('MatchHeader helpers', () => {
     expect(result.dateLabel).toContain('Tue');
     expect(result.dateLabel).toContain('May');
   });
+
+  it('formatMatchKickoff does not pad the day ("Sun 8 Nov")', () => {
+    expect(formatMatchKickoff('2026-11-08T15:00:00Z', 'Europe/London').dateLabel).toBe('Sun 8 Nov');
+  });
 });

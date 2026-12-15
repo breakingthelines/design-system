@@ -26,6 +26,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `formatMatchTime` ("15:00") in the viewer's time zone.
 - `FixtureRow` and `WhatsHappeningPanel` stay for consumers not yet moved.
 
+### Changed: `formatMatchKickoff` date reads "Sun 8 Nov"
+
+- The day is no longer padded ("Sun 08 Nov"), per the owner's date rule
+  ("8 Nov"). Match and team page headers pick it up.
+
 ### Changed: `ThoughtsPanel` `count` is optional
 
 - Leave `count` out, or pass 0, and the header reads "Thoughts" with no
