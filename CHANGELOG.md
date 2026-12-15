@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.144.0]
+
+`ThoughtComposer`'s render-function `composerActions` gets a third argument, `submit`, which does what the composer's own Post button does (a no-op while that button is disabled). The lineup builder's Post (Figma 3414:27382) uses it to publish the thought. Existing two-argument callers are unaffected.
+
 ## [0.143.0]
 
 `MatchRowData` takes `resultTone` (`win`, `draw` or `loss`). On a finished card it puts the result letter in the status slot (W in rating-good green, D grey, L red) and moves the kickoff date to the front of the top line. For a club's own Matches tab; unset, the card is unchanged.

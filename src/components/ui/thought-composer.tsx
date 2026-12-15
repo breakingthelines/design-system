@@ -164,10 +164,14 @@ interface ThoughtComposerProps extends Omit<React.ComponentProps<'div'>, 'onSubm
    * opening) needs `expand()` to bring the editor into existence before (or
    * queued until) it dispatches anything — see `GameBlockToolbar` in platform
    * for the queue-until-`editor`-exists pattern this exists for.
+   *
+   * `submit` does what the composer's own Post button does (and is a no-op
+   * whenever that button is disabled), for a block with its own Post, such as
+   * the lineup builder (Figma 3414:27382).
    */
   composerActions?:
     | React.ReactNode
-    | ((editor: LexicalEditor | null, expand: () => void) => React.ReactNode);
+    | ((editor: LexicalEditor | null, expand: () => void, submit: () => void) => React.ReactNode);
 }
 
 function ThoughtComposer({
@@ -607,7 +611,9 @@ function ThoughtComposer({
               the composer is still collapsed — this row renders whether or
               not MiniEditor has mounted. */}
           {typeof composerActions === 'function'
-            ? composerActions(editor, handleExpand)
+            ? composerActions(editor, handleExpand, () =>
+                handleSubmit(editorRef.current?.getText() ?? '')
+              )
             : composerActions}
         </div>
 
