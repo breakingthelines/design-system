@@ -34,6 +34,8 @@ interface ThoughtCardProps extends Omit<React.ComponentProps<'article'>, 'childr
   onReport?: (thought: ThoughtItem) => void;
   /** Fired when the author picks "Delete". */
   onDelete?: (thought: ThoughtItem) => void;
+  /** Fired when the author picks "Edit" (offered inside the thought's edit window). */
+  onEdit?: (thought: ThoughtItem) => void;
   /**
    * Forwarded to the inner ThoughtBody so a host can render custom block types
    * (e.g. a lineup) read-only.
@@ -50,6 +52,7 @@ function ThoughtCard({
   onExpandToArticle,
   onReport,
   onDelete,
+  onEdit,
   blockRenderers,
   ...props
 }: ThoughtCardProps) {
@@ -196,6 +199,8 @@ function ThoughtCard({
                 onExpandToArticle={onExpandToArticle}
                 onReport={onReport}
                 onDelete={onDelete}
+                canEdit={!!viewerId && !!thought.publisherId && thought.publisherId === viewerId}
+                onEdit={onEdit}
                 tone="light"
                 className="ml-auto"
               />
@@ -231,6 +236,14 @@ function ThoughtCard({
                       {thought.createdAt}
                     </span>
                   ))}
+                {thought.edited && (
+                  <span
+                    data-slot="thought-edited"
+                    className="text-xs leading-none text-foreground/50 whitespace-nowrap"
+                  >
+                    Edited
+                  </span>
+                )}
               </div>
             )}
           </div>

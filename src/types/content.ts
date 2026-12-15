@@ -206,6 +206,15 @@ export interface ThoughtItem {
    * carries its own stack instead of inheriting its parent's.
    */
   reactions?: ThoughtReaction[];
+  /** True when the author edited the thought after posting. Shows a small "Edited" label beside the time. */
+  edited?: boolean;
+  /**
+   * ISO time until which the author may still edit this thought (posted time plus
+   * the server's edit window). The overflow menu offers "Edit" to the author only
+   * while now is before it; the server enforces the window, this only hides the
+   * action. Absent means the thought is not editable from here.
+   */
+  editableUntil?: string;
 }
 
 export interface CollectionItem {

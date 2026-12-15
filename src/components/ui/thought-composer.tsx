@@ -77,6 +77,19 @@ interface ThoughtComposerProps extends Omit<React.ComponentProps<'div'>, 'onSubm
    */
   handle?: string;
   placeholder?: string;
+  /**
+   * Edit mode: the composer opens expanded and pre-filled from `initialBodyJson`
+   * (a thought's serialized body, block nodes included, registered via
+   * {@link extraNodes}) or `initialText`, labels its button `submitLabel`
+   * (default "Save"), shows a Cancel button wired to `onCancel`, and does not
+   * clear itself after submit. Media pickers stay as the host configures them:
+   * leave `onImageUpload` and `gifs` off to keep attachments fixed.
+   */
+  editing?: boolean;
+  initialBodyJson?: string;
+  initialText?: string;
+  submitLabel?: string;
+  onCancel?: () => void;
   /** Called on post — text + optional media attachments */
   onSubmit?: (text: string, media?: ThoughtComposerMedia) => void;
   /** Upload handler — receives File, returns public URL. Replaces legacy onImageClick. */
@@ -182,6 +195,11 @@ function ThoughtComposer({
   displayName,
   handle,
   placeholder = 'Share your thoughts',
+  editing = false,
+  initialBodyJson,
+  initialText,
+  submitLabel = 'Save',
+  onCancel,
   onSubmit,
   onImageUpload,
   onImageClick,
@@ -214,9 +232,9 @@ function ThoughtComposer({
   // intermediary because the host (e.g. the grade-submit sheet) already has
   // its own context header. The internal Post button is also suppressed; the
   // host owns submit via the bundled `onChange(text, mentions)` callback.
-  const [expanded, setExpanded] = React.useState(compact);
+  const [expanded, setExpanded] = React.useState(compact || editing);
   const [remaining, setRemaining] = React.useState(MAX_CHARS);
-  const [hasText, setHasText] = React.useState(false);
+  const [hasText, setHasText] = React.useState(!!initialText);
   // Distinct from `hasText`: true when the editor holds ANY postable content —
   // typed text OR a host-inserted block (Lineup / Game Stats / StatsBomb) —
   // fed by MiniEditor's `isEmpty` (see `onChange` below). `hasText` stays
@@ -224,7 +242,7 @@ function ThoughtComposer({
   // visibility, which a card-only, zero-character post shouldn't trigger);
   // `hasEditorContent` is what submit-gating actually needs, so a lineup
   // dropped in with no caption still enables Post.
-  const [hasEditorContent, setHasEditorContent] = React.useState(false);
+  const [hasEditorContent, setHasEditorContent] = React.useState(!!(initialBodyJson || initialText));
   const [activePicker, setActivePicker] = React.useState<ActivePicker>(null);
   const [selectedGif, setSelectedGif] = React.useState<GifSelection | null>(null);
 
@@ -324,6 +342,9 @@ function ThoughtComposer({
     }
 
     onSubmit?.(text, media);
+    // An edit leaves the editor as it is: the host closes the dialog or keeps it
+    // open on an error, and clearing here would lose the author's text.
+    if (editing) return;
     editorRef.current?.clear();
     editorRef.current?.blur();
     setHasText(false);
@@ -400,6 +421,8 @@ function ThoughtComposer({
         <div className="flex-1 min-w-0">
           <MiniEditor
             placeholder={`${placeholder}`}
+            initialBodyJson={initialBodyJson}
+            initialText={initialText}
             submitOn="mod-enter"
             maxLength={MAX_CHARS}
             multiline
@@ -468,6 +491,8 @@ function ThoughtComposer({
             {expanded ? (
               <MiniEditor
                 placeholder={withEllipsis(placeholder)}
+                initialBodyJson={initialBodyJson}
+                initialText={initialText}
                 submitOn="mod-enter"
                 maxLength={MAX_CHARS}
                 multiline
@@ -634,6 +659,16 @@ function ThoughtComposer({
                 {remaining}
               </span>
             )}
+            {editing && onCancel && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
+                className="rounded-[4px] px-6 py-2"
+              >
+                Cancel
+              </Button>
+            )}
             <Button
               variant={canSubmit ? 'default' : 'outline'}
               data-shimmer="slow"
@@ -649,7 +684,7 @@ function ThoughtComposer({
                   : 'bg-grey-200 border-grey-300 hover:bg-grey-200 hover:border-[#807c7c]'
               )}
             >
-              Post
+              {editing ? submitLabel : 'Post'}
             </Button>
           </div>
         )}

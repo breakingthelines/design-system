@@ -63,6 +63,14 @@ interface MiniEditorHandle {
 interface MiniEditorProps {
   /** Placeholder text */
   placeholder?: string;
+  /**
+   * Initial content, read once on mount. `initialBodyJson` is a serialized
+   * Lexical state (a thought's `body_json`) and wins when it parses; otherwise
+   * `initialText` seeds a single paragraph. Block nodes in the state must be
+   * registered through {@link extraNodes}.
+   */
+  initialBodyJson?: string;
+  initialText?: string;
   /** Max character count (enforced via plugin) */
   maxLength?: number;
   /** Submit behaviour: 'enter' (panel inline), 'mod-enter' (standalone composer) */
@@ -238,12 +246,43 @@ function isRootEffectivelyEmpty(): boolean {
   return true;
 }
 
+/**
+ * The editor's starting state: the serialized body when there is one, else the
+ * plain text in one paragraph. Returns undefined for an empty editor. A body that
+ * fails to parse falls back to the text, which is the same content the thought
+ * stores in `content`.
+ */
+function buildInitialEditorState(bodyJson?: string, text?: string) {
+  if (!bodyJson && !text) return undefined;
+  return (editor: LexicalEditor) => {
+    if (bodyJson) {
+      try {
+        const state = editor.parseEditorState(bodyJson);
+        if (!state.isEmpty()) {
+          editor.setEditorState(state);
+          return;
+        }
+      } catch {
+        // fall through to the plain text
+      }
+    }
+    if (!text) return;
+    const root = $getRoot();
+    root.clear();
+    const paragraph = $createParagraphNode();
+    paragraph.append($createTextNode(text));
+    root.append(paragraph);
+  };
+}
+
 /* ────────────────────────────────────────────────────────────
  * MiniEditor
  * ──────────────────────────────────────────────────────────── */
 
 function MiniEditor({
   placeholder = 'Type something...',
+  initialBodyJson,
+  initialText,
   maxLength,
   submitOn,
   onSubmit,
@@ -265,6 +304,7 @@ function MiniEditor({
       onError: (error: Error) => console.error('[MiniEditor]', error),
       editable: !disabled,
       nodes: [MentionNode, ...(extraNodes ?? [])],
+      editorState: buildInitialEditorState(initialBodyJson, initialText),
     }),
     // Only used for initial render — intentionally excluding disabled
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -6,6 +6,7 @@ import {
   ArrowsOutIcon,
   DotsThreeIcon,
   FlagIcon,
+  PencilSimpleIcon,
   PushPinIcon,
   PushPinSlashIcon,
   TrashIcon,
@@ -67,6 +68,15 @@ export interface ThoughtOverflowMenuProps {
   /** Fired when the user picks "Delete". */
   onDelete?: (thought: ThoughtItem) => void;
   /**
+   * When true (the viewer is the author), "Edit" renders for as long as
+   * `thought.editableUntil` is in the future. The window is checked each time
+   * the menu opens, so the item is gone the moment it has passed without the
+   * card re-rendering.
+   */
+  canEdit?: boolean;
+  /** Fired when the author picks "Edit". */
+  onEdit?: (thought: ThoughtItem) => void;
+  /**
    * When true, the "Pin" / "Unpin" item renders. Hosts pass it for a ROOT
    * thought the viewer may pin (the piece's creator); never for a reply.
    */
@@ -87,12 +97,21 @@ export interface ThoughtOverflowMenuProps {
   className?: string;
 }
 
+/** True while the author's edit window is open. Read at render, which for the menu content is each open. */
+function isEditable(thought: ThoughtItem): boolean {
+  if (!thought.editableUntil) return false;
+  const until = Date.parse(thought.editableUntil);
+  return Number.isFinite(until) && Date.now() < until;
+}
+
 function ThoughtOverflowMenu({
   thought,
   canDelete = false,
   onExpandToArticle,
   onReport,
   onDelete,
+  canEdit = false,
+  onEdit,
   canPin = false,
   pinned = false,
   onPin,
@@ -104,7 +123,7 @@ function ThoughtOverflowMenu({
   // Without any actionable handlers the menu is dead weight; skip render so
   // surfaces that don't wire actions (e.g. unauthenticated public reads)
   // don't show a confusing `…` that does nothing.
-  if (!onExpandToArticle && !onReport && !(canDelete && onDelete) && !pinAction) {
+  if (!onExpandToArticle && !onReport && !(canDelete && onDelete) && !pinAction && !(canEdit && onEdit)) {
     return null;
   }
 
@@ -141,6 +160,17 @@ function ThoughtOverflowMenu({
         className="min-w-[180px]"
         onClick={(event: React.MouseEvent) => event.stopPropagation()}
       >
+        {canEdit && onEdit && isEditable(thought) && (
+          <DropdownMenuItem
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit(thought);
+            }}
+          >
+            <PencilSimpleIcon />
+            <span>Edit</span>
+          </DropdownMenuItem>
+        )}
         {pinAction && (
           <DropdownMenuItem
             onClick={(event) => {
@@ -194,4 +224,4 @@ function ThoughtOverflowMenu({
   );
 }
 
-export { ThoughtOverflowMenu };
+export { ThoughtOverflowMenu, isEditable as isThoughtEditable };
