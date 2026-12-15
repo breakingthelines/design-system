@@ -185,6 +185,15 @@ interface ThoughtComposerProps extends Omit<React.ComponentProps<'div'>, 'onSubm
   composerActions?:
     | React.ReactNode
     | ((editor: LexicalEditor | null, expand: () => void, submit: () => void) => React.ReactNode);
+  /**
+   * A card attached under the text (an `IssueCard`, for a shared First Touch
+   * issue). It counts as content, so Post is enabled with no text, and while it
+   * is attached the image and GIF controls are hidden (emoji stays): the card
+   * is the Thought's one attachment. It cannot be removed from inside the
+   * composer; the host closes the surface to drop it. The host posts it with the
+   * Thought; the composer only shows it.
+   */
+  attachment?: React.ReactNode;
 }
 
 function ThoughtComposer({
@@ -213,6 +222,7 @@ function ThoughtComposer({
   emojiEnabled = false,
   onEmojiClick,
   userId: _userId,
+  attachment,
   disabled = false,
   compact = false,
   onChange,
@@ -232,7 +242,8 @@ function ThoughtComposer({
   // intermediary because the host (e.g. the grade-submit sheet) already has
   // its own context header. The internal Post button is also suppressed; the
   // host owns submit via the bundled `onChange(text, mentions)` callback.
-  const [expanded, setExpanded] = React.useState(compact || editing);
+  // A composer opened with a card attached starts expanded: Post is live from the first paint.
+  const [expanded, setExpanded] = React.useState(compact || editing || attachment != null);
   const [remaining, setRemaining] = React.useState(MAX_CHARS);
   const [hasText, setHasText] = React.useState(!!initialText);
   // Distinct from `hasText`: true when the editor holds ANY postable content —
@@ -255,13 +266,15 @@ function ThoughtComposer({
   const [imageError, setImageError] = React.useState<string | null>(null);
 
   const isOverLimit = remaining < 0;
-  const hasContent = hasEditorContent || selectedGif !== null || imageUrl !== null;
+  const hasContent =
+    hasEditorContent || selectedGif !== null || imageUrl !== null || attachment != null;
   const canSubmit = hasContent && !isOverLimit && !disabled && !imageUploading;
 
-  const showImageButton = !!onImageUpload || !!onImageClick;
+  const hasAttachment = attachment != null;
+  const showImageButton = !hasAttachment && (!!onImageUpload || !!onImageClick);
   const useBuiltInGif = gifs !== undefined;
   const useBuiltInEmoji = emojiEnabled;
-  const showGifButton = useBuiltInGif || !!onGifClick;
+  const showGifButton = !hasAttachment && (useBuiltInGif || !!onGifClick);
   const showEmojiButton = useBuiltInEmoji || !!onEmojiClick;
 
   function clearImage() {
@@ -353,7 +366,8 @@ function ThoughtComposer({
     setSelectedGif(null);
     clearImage();
     setActivePicker(null);
-    setExpanded(false);
+    // A composer with a card attached stays open: Post is the only way on from it.
+    setExpanded(attachment != null);
   }
 
   function handleExpand() {
@@ -530,6 +544,9 @@ function ThoughtComposer({
           </div>
         </div>
       )}
+
+      {/* Attached card (an Issue card): sits under the text, above the actions */}
+      {hasAttachment && <div data-slot="thought-composer-attachment">{attachment}</div>}
 
       {/* Media preview (GIF or image — mutually exclusive) */}
       <AnimatePresence>
