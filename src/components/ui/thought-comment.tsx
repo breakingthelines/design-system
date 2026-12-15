@@ -25,7 +25,7 @@ import { tierVariantMap } from '#/components/ui/author-line';
 import { FromGradePill } from '#/components/ui/from-grade-pill';
 import { ThoughtOverflowMenu } from '#/components/ui/thought-overflow-menu';
 import { useLinkComponent } from '#/components/ui/link-context';
-import { ThoughtBody } from '#/components/ui/thought-body';
+import { ThoughtBody, bodyJsonHasBlocks } from '#/components/ui/thought-body';
 import {
   MiniEditor,
   type MiniEditorHandle,
@@ -869,7 +869,7 @@ export function ThoughtComment({
         {thought.fromGrade && <FromGradePill data={thought.fromGrade} tone="dark" />}
 
         {/* Body — full width, no longer inset into an avatar gutter. */}
-        {thought.body && (
+        {(thought.body || bodyJsonHasBlocks(thought.bodyJson)) && (
           <ThoughtBody
             body={thought.body}
             bodyJson={thought.bodyJson}
