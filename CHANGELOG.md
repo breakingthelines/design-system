@@ -50,6 +50,10 @@ Match page option B shell and the Player of the Match band (Figma 2316:11627,
 - New `PlayerOfTheMatchBand`. `PotmEyebrow` is now Gab's white 14px eyebrow with
   no uppercase or tracking.
 
+## [0.129.1]
+
+`ReadingBar`: choosing a text size closes the menu.
+
 ## [0.129.0]
 
 New `ShortcutBar` and `ShortcutLink` for Arena's shortcut row (Figma 3395:25335):

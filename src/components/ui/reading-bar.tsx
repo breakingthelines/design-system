@@ -321,7 +321,7 @@ function ReadingBar({
               onValueChange={(value) => onFontSizeChange(value as ReadingBarFontSize)}
             >
               {FONT_SIZES.map((size) => (
-                <DropdownMenuRadioItem key={size} value={size}>
+                <DropdownMenuRadioItem key={size} value={size} closeOnClick>
                   {FONT_SIZE_LABELS[size]}
                 </DropdownMenuRadioItem>
               ))}
