@@ -21,19 +21,23 @@ interface ShortcutBarProps extends Omit<React.ComponentProps<'nav'>, 'children'>
 }
 
 function ShortcutBar({ className, label = 'Shortcuts', children, ...props }: ShortcutBarProps) {
+  const labelId = React.useId();
   return (
     <nav
       data-slot="shortcut-bar"
-      aria-label={label}
+      aria-labelledby={labelId}
       className={cn('flex min-w-0 items-center gap-4', className)}
       {...props}
     >
-      <p className="shrink-0 text-xs leading-[18px] tracking-[-0.36px] text-[var(--color-entity-muted)]">
+      <p
+        id={labelId}
+        className="shrink-0 text-xs leading-[18px] tracking-[-0.36px] text-[var(--color-entity-muted)]"
+      >
         {label}
       </p>
       <div
         data-slot="shortcut-bar-links"
-        className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-m-1 flex min-w-0 items-center gap-1 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </div>

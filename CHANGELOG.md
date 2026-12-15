@@ -5,6 +5,11 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.130.4
+
+- `ContentCard` portrait `overlay` poster: the whole card is the link. The stretched link was anchored to the bottom text block, so the image did nothing when tapped.
+- `ShortcutBar`: the links row has 4px padding so focus rings are not clipped by its horizontal scroll, and the nav is named by its visible label (`aria-labelledby`) instead of repeating it.
+
 ## 0.130.3
 
 ReadingBar: on touch the rewind, speed and forward controls are real adjacent 36 x 44 boxes. Their ::after hit areas overlapped, so a tap on "1x" could skip forward. A locked player with no known length no longer prints 0:00.

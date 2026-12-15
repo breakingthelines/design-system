@@ -19,6 +19,8 @@ describe('ShortcutBar', () => {
     expect(html).toContain('href="https://studio.test/compose/new"');
     expect(html).toContain('[@media(pointer:coarse)]:min-h-11');
     expect(html).toContain('overflow-x-auto');
+    expect(html).toMatch(/aria-labelledby="[^"]+"/);
+    expect(html).not.toContain('aria-label="Shortcuts"');
   });
 });
 
