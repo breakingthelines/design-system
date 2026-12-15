@@ -17,7 +17,9 @@ describe('ProfileHero partner', () => {
     const link = sliceSlot(markup, 'profile-hero-partner-link') as string;
     expect(link).toContain('href="https://andysbetclub.co.uk"');
     expect(link).toContain('rel="nofollow noopener noreferrer"');
-    expect(link).toContain('Andy&#x27;s Bet Club ↗');
+    expect(link).toContain('Andy&#x27;s Bet Club');
+    expect(link).not.toContain('↗');
+    expect(link).toContain('<svg');
     // The badge sits beside the name, the link after the counts.
     expect(markup.indexOf('profile-hero-partner-badge')).toBeLessThan(markup.indexOf('Followers'));
     expect(markup.indexOf('profile-hero-partner-link')).toBeGreaterThan(
