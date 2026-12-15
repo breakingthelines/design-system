@@ -25,6 +25,16 @@ describe('ProfileHero partner', () => {
     );
   });
 
+  it('discloses a paid partner link as sponsored', () => {
+    const markup = render(
+      <ProfileHero
+        name="Brand"
+        partner={{ name: 'Acme', url: 'https://acme.example', paid: true }}
+      />
+    );
+    expect(sliceSlot(markup, 'profile-hero-partner-link')).toContain('rel="sponsored noopener"');
+  });
+
   it('renders the business as plain text without a URL', () => {
     const markup = render(<ProfileHero name="Andy Robson" partner={{ name: 'Club' }} />);
     expect(sliceSlot(markup, 'profile-hero-partner-link')).not.toContain('href=');

@@ -64,7 +64,7 @@ interface ProfileHeroProps extends React.ComponentProps<'div'> {
   /**
    * An active Breaking The Lines partnership. Shows a "Partner" badge next to
    * the name and the business as its own link line below the counts. The
-   * link is never followed.
+   * link is never followed: `sponsored` when paid, `nofollow` otherwise.
    */
   partner?: ProfileHeroPartner;
 }
@@ -74,6 +74,11 @@ interface ProfileHeroPartner {
   name: string;
   /** https URL of the business; without it the line is plain text */
   url?: string;
+  /**
+   * A paid partnership. The link is then disclosed as `sponsored noopener`;
+   * an unpaid one is `nofollow noopener noreferrer`. Neither is followed.
+   */
+  paid?: boolean;
 }
 
 function ProfileHero({
@@ -287,7 +292,7 @@ function ProfileHero({
                 <a
                   href={partner.url}
                   target="_blank"
-                  rel="nofollow noopener noreferrer"
+                  rel={partner.paid ? 'sponsored noopener' : 'nofollow noopener noreferrer'}
                   data-slot="profile-hero-partner-link"
                   className="w-fit text-sm text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
                 >

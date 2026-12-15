@@ -11,8 +11,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - `partner: { name, url? }` shows a "Partner" badge beside the name (the
   same secondary badge as "Pro") and the business as its own link line below
-  the counts, `{name} ↗`, with `rel="nofollow noopener noreferrer"`. Without a
-  URL the line is plain text.
+  the counts, `{name} ↗`. The link is `rel="nofollow noopener noreferrer"`, or
+  `sponsored noopener` with `paid: true`. Without a URL the line is plain text.
 
 ## [0.120.1]
 
