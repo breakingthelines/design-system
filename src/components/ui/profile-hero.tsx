@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUpRight, Bell } from '@phosphor-icons/react';
 import { cn } from '#/lib/utils';
 import { resolveSocialLinkType, socialLinkIcon, type SocialLinkType } from '#/lib/social-links';
 import { Button } from '#/components/ui/button';
@@ -56,6 +56,14 @@ interface ProfileHeroProps extends React.ComponentProps<'div'> {
   isSubscribed?: boolean;
   /** Whether the current user is following this profile */
   isFollowing?: boolean;
+  /**
+   * The follow bell: new pieces from this profile reach the follower's inbox
+   * (and their phone, when push is on). Shown next to "Following" only while
+   * `isFollowing` and `onNotifyToggle` are set.
+   */
+  isNotifying?: boolean;
+  /** Bell button handler */
+  onNotifyToggle?: () => void;
   /** Click handler for followers count */
   onFollowersClick?: () => void;
   /** Click handler for following count */
@@ -101,6 +109,8 @@ function ProfileHero({
   onSubscribe,
   isSubscribed,
   isFollowing,
+  isNotifying,
+  onNotifyToggle,
   onFollowersClick,
   onFollowingClick,
   onMemberCountClick,
@@ -108,6 +118,24 @@ function ProfileHero({
   ...props
 }: ProfileHeroProps) {
   const { rotateX, rotateY, onMouseMove, onMouseLeave } = useTilt(4);
+
+  const showBell = !!(onFollow && isFollowing && onNotifyToggle);
+  const bell = (placement: string) => (
+    <Button
+      data-slot="profile-hero-bell"
+      variant="outline"
+      size="icon-lg"
+      onClick={onNotifyToggle}
+      aria-pressed={!!isNotifying}
+      aria-label={isNotifying ? 'Stop notifying me' : 'Notify me about new pieces'}
+      className={cn(
+        "shrink-0 rounded-[4px] bg-grey-200 border-grey-300 backdrop-blur-[15px] hover:bg-grey-200 hover:border-[#807c7c] pointer-fine:after:absolute pointer-fine:after:-inset-1 pointer-fine:after:content-['']",
+        placement
+      )}
+    >
+      <Bell aria-hidden weight={isNotifying ? 'fill' : 'regular'} className="size-[18px]" />
+    </Button>
+  );
 
   return (
     <div
@@ -148,6 +176,10 @@ function ProfileHero({
             fallback={<BtlPlaceholder className="rounded-[inherit]" framed={false} />}
           />
         </motion.div>
+        {/* Phone: the bell sits on the banner's bottom-right edge, half over it,
+            aligned with the content column. From sm up it ends the action row.
+            One is display:none at each width, so there is one focus stop. */}
+        {showBell && bell('absolute right-0 bottom-0 z-30 translate-y-1/2 sm:hidden')}
       </div>
 
       {/* Profile content — avatar overlaps banner bottom */}
@@ -360,6 +392,7 @@ function ProfileHero({
                   {isSubscribed ? 'Subscribed' : 'Subscribe'}
                 </Button>
               )}
+              {showBell && bell('hidden sm:inline-flex')}
             </div>
           )}
         </div>

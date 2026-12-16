@@ -48,6 +48,24 @@ export const Following = meta.story({
     onFollow: () => {},
     onSubscribe: () => {},
     isFollowing: true,
+    onNotifyToggle: () => {},
+  },
+});
+
+export const FollowingWithBellOn = meta.story({
+  args: {
+    bannerUrl: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&h=400&fit=crop',
+    avatarUrl: 'https://i.pravatar.cc/300?u=zach',
+    name: 'Zach Lowy',
+    handle: 'zachlowy',
+    verified: true,
+    followers: 65200,
+    subscribers: 102,
+    onFollow: () => {},
+    onSubscribe: () => {},
+    isFollowing: true,
+    isNotifying: true,
+    onNotifyToggle: () => {},
   },
 });
 
