@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUpRight, Bell } from '@phosphor-icons/react';
 import { cn } from '#/lib/utils';
 import { resolveSocialLinkType, socialLinkIcon, type SocialLinkType } from '#/lib/social-links';
 import { Button } from '#/components/ui/button';
@@ -56,6 +56,14 @@ interface ProfileHeroProps extends React.ComponentProps<'div'> {
   isSubscribed?: boolean;
   /** Whether the current user is following this profile */
   isFollowing?: boolean;
+  /**
+   * The follow bell: new pieces from this profile reach the follower's inbox
+   * (and their phone, when push is on). Shown next to "Following" only while
+   * `isFollowing` and `onNotifyToggle` are set.
+   */
+  isNotifying?: boolean;
+  /** Bell button handler */
+  onNotifyToggle?: () => void;
   /** Click handler for followers count */
   onFollowersClick?: () => void;
   /** Click handler for following count */
@@ -101,6 +109,8 @@ function ProfileHero({
   onSubscribe,
   isSubscribed,
   isFollowing,
+  isNotifying,
+  onNotifyToggle,
   onFollowersClick,
   onFollowingClick,
   onMemberCountClick,
@@ -348,6 +358,23 @@ function ProfileHero({
                   className="flex-1 sm:w-[130px] sm:flex-none rounded-[4px] bg-grey-200 border-grey-300 backdrop-blur-[15px] hover:bg-grey-200 hover:border-[#807c7c]"
                 >
                   {isFollowing ? 'Following' : 'Follow'}
+                </Button>
+              )}
+              {onFollow && isFollowing && onNotifyToggle && (
+                <Button
+                  data-slot="profile-hero-bell"
+                  variant="outline"
+                  size="icon-lg"
+                  onClick={onNotifyToggle}
+                  aria-pressed={!!isNotifying}
+                  aria-label={isNotifying ? 'Stop notifying me' : 'Notify me about new pieces'}
+                  className="shrink-0 rounded-[4px] bg-grey-200 border-grey-300 backdrop-blur-[15px] hover:bg-grey-200 hover:border-[#807c7c] after:absolute after:-inset-1 after:content-['']"
+                >
+                  <Bell
+                    aria-hidden
+                    weight={isNotifying ? 'fill' : 'regular'}
+                    className="size-[18px]"
+                  />
                 </Button>
               )}
               {onSubscribe && (
