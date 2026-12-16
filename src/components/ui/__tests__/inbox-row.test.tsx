@@ -134,6 +134,45 @@ describe('InboxRow', () => {
     expect(hasSlot(render(<InboxRow now={NOW} entry={entry} />), 'inbox-follow-back')).toBe(false);
   });
 
+  it('never underlines, and turns the name and title red on row hover', () => {
+    const markup = render(
+      <InboxRow
+        now={NOW}
+        href="/x"
+        entry={inboxEntryOf(notice({ id: 'u', kind: 'published', actor: zach, body: 'John' }))}
+      />
+    );
+    expect(markup).not.toMatch(/hover:underline|[" ]underline[" ]/);
+    expect(getSlotAttr(markup, 'inbox-subject', 'class')).toContain(
+      'group-hover/inbox-row:text-red-100'
+    );
+    expect(markup).toMatch(/class="[^"]*hover:text-red-100[^"]*"[^>]*>Zach Lowy/);
+    expect(markup).toContain('group-hover/inbox-row:text-red-100');
+  });
+
+  it('draws Follow back in BTL red without dimming on hover', () => {
+    const entry = inboxEntryOf(notice({ id: 'f', kind: 'follow', actor: zach }));
+    const markup = render(<InboxRow now={NOW} entry={entry} followBack={{ onClick: () => {} }} />);
+    const cls = getSlotAttr(markup, 'inbox-follow-back', 'class') ?? '';
+    expect(cls).toContain('bg-red-100');
+    expect(cls).toContain('hover:bg-red-300');
+    expect(cls).not.toContain('hover:opacity');
+    expect(cls).toContain('focus-visible:ring-2');
+  });
+
+  it('wraps long words and holds the lists inside their own width', () => {
+    const row = render(
+      <InboxRow
+        now={NOW}
+        entry={inboxEntryOf(notice({ id: 'w', kind: 'published', actor: zach, body: 'x' }))}
+      />
+    );
+    expect(getSlotAttr(row, 'inbox-line', 'class')).toContain('[overflow-wrap:anywhere]');
+    expect(getSlotAttr(row, 'inbox-subject', 'class')).toContain('[overflow-wrap:anywhere]');
+    const panel = render(<InboxPanel activity={<p>a</p>} tasks={<p>t</p>} />);
+    expect(panel).toContain('overflow-x-hidden');
+  });
+
   it('draws faces under a bundle of more than two people', () => {
     const actors = ['Leo Thomas', 'Dean', 'Gabriel', 'Hank', 'Zeke'].map((name) => ({
       id: name,

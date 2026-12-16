@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+
 import preview from '#.storybook/preview';
 import { groupInbox, sortInboxTasks, type InboxActor, type InboxNotice } from './inbox-model';
 import { InboxEmpty, InboxGroups, InboxList, InboxRow } from './inbox-row';
@@ -260,4 +262,80 @@ export const WithActions = meta.story({
       />
     </ul>
   ),
+});
+
+const LONG_WORD = 'Supercalifragilisticexpialidocious'.repeat(4);
+const longHandle = face(`averylonghandle${'x'.repeat(60)}`);
+const longNotices: InboxNotice[] = [
+  n({
+    id: 'long-title',
+    kind: 'published',
+    actor: longHandle,
+    body: LONG_WORD,
+    coverUrl: `${CDN}686568a3-c02c-40a2-981d-a3abd1aa8308/20260624T184027Z-images-6-avatar.png`,
+    createdAt: ago(1),
+  }),
+  n({ id: 'long-follow', kind: 'follow', actor: longHandle, createdAt: ago(2) }),
+  n({
+    id: 'long-mention',
+    kind: 'mention',
+    actor: longHandle,
+    subject: LONG_WORD,
+    createdAt: ago(3),
+  }),
+];
+
+function LongActivity() {
+  return (
+    <InboxGroups
+      groups={groupInbox(longNotices)}
+      renderEntry={(entry) => (
+        <InboxRow
+          key={entry.key}
+          entry={entry}
+          href="#"
+          onOpen={(event) => event.preventDefault()}
+          followBack={entry.kind === 'follow' ? { onClick: () => undefined } : undefined}
+        />
+      )}
+    />
+  );
+}
+
+/** Nothing in the panel may scroll sideways, whatever a title or handle is. */
+async function expectNoSideScroll(canvasElement: HTMLElement) {
+  const nodes = [
+    canvasElement.querySelector('[data-slot="inbox-panel"]'),
+    ...canvasElement.querySelectorAll('[data-slot="tabs-content"]'),
+  ];
+  expect(nodes.length).toBeGreaterThan(1);
+  for (const node of nodes) {
+    expect((node as HTMLElement).scrollWidth).toBe((node as HTMLElement).clientWidth);
+  }
+}
+
+/** A title and a handle with no break points, in the 385px dropdown. */
+export const LongContentDropdown = meta.story({
+  render: () => (
+    <div className="bg-grey-200 h-[640px] w-[385px] rounded-[4px] border border-white/5 px-4">
+      <InboxPanel activity={<LongActivity />} tasks={<Tasks />} footer={footer} />
+    </div>
+  ),
+  play: ({ canvasElement }) => expectNoSideScroll(canvasElement),
+});
+
+/** The same at 390px, full screen. */
+export const LongContentPhone = meta.story({
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div className="bg-grey-200 h-[780px] w-[390px] px-4">
+      <InboxPanel
+        activity={<LongActivity />}
+        tasks={<Tasks />}
+        onBack={() => undefined}
+        footer={footer}
+      />
+    </div>
+  ),
+  play: ({ canvasElement }) => expectNoSideScroll(canvasElement),
 });
