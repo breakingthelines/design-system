@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.161.0]
+
+The follow bell moves out from between Following and Subscribe. From `sm` up it is the last button in the row (Following, Subscribe, bell). On a phone it is a 36px button on the banner's bottom-right edge, aligned with the content column, with the Button's 44px touch target, so the Following and Subscribe row keeps its two halves. Each width renders its own bell and hides the other with `display: none`, so there is one focus stop. Props and behaviour are unchanged.
+
 ## [0.160.0]
 
 The follow bell on `ProfileHero`. New props `isNotifying` and `onNotifyToggle`: while `isFollowing`, a bell button sits next to "Following", drawn at the follow button's 36px height with a 44px hit area (the Button's own on touch, an `after` inset with a mouse), outlined like it, with a regular bell when off and a filled one when on. Its label is "Notify me about new pieces" or "Stop notifying me", with `aria-pressed`. Hidden when not following, without `onNotifyToggle`, or without `onFollow`. Nothing changes when the props are not passed. New story: Following With Bell On.
