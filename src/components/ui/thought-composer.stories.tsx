@@ -1,8 +1,8 @@
-import { SoccerBall } from '@phosphor-icons/react';
-import { userEvent, within } from 'storybook/test';
+import { Plus } from '@phosphor-icons/react';
+import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
-import { ThoughtComposer } from './thought-composer';
+import { ThoughtComposer, ThoughtComposerToolbarButton } from './thought-composer';
 
 const meta = preview.meta({
   title: 'UI/ThoughtComposer',
@@ -208,23 +208,16 @@ export const Compact = meta.story({
 
 /**
  * Stand-in for the tier-gated `composerActions` slot a real host (the
- * `/thoughts` feed) passes for Pro+ viewers — see platform's
- * `GameBlockToolbar` in `app/components/lineup-thought.tsx`. Same markup:
- * an `h-8` icon button, no extra padding, a single `size-4` phosphor icon.
- * Free-tier viewers get `composerActions={undefined}`, so the toolbar is
- * three icons (image/GIF/emoji) instead of four — the two configs the footer
- * must render without overflow at every width, since design-system can't
- * assume which tier a given host's viewer is on.
+ * `/thoughts` feed) passes for Pro and up: platform's `GameBlockToolbar` in
+ * `app/components/lineup-thought.tsx`, one "+" that opens the game blocks
+ * menu. Free viewers get the same "+" locked. A host with no actions gets the
+ * three media glyphs and no hairline.
  */
 function ProComposerAction() {
   return (
-    <button
-      type="button"
-      aria-label="Add a game block"
-      className="flex h-8 cursor-pointer items-center justify-center rounded-[4px] text-[#807c7c] transition-colors hover:text-white"
-    >
-      <SoccerBall weight="regular" className="size-4" />
-    </button>
+    <ThoughtComposerToolbarButton aria-label="Add a game block">
+      <Plus weight="regular" className="size-5" />
+    </ThoughtComposerToolbarButton>
   );
 }
 
@@ -415,5 +408,48 @@ export const FooterGap600Pro = meta.story({
   ),
   play: async ({ canvasElement }) => {
     await expandAndType(canvasElement, FOOTER_PLAY_TEXT);
+  },
+});
+
+/**
+ * A 390px phone: the page keeps a 16px gutter each side, so the composer is
+ * 358px wide. The three media glyphs, the hairline, "+" and Create share one
+ * line.
+ */
+export const Toolbar390 = meta.story({
+  name: 'Toolbar – 390px phone, one line',
+  render: () => (
+    <div style={{ width: 358 }}>
+      <ThoughtComposer
+        initials={DEMO_USER.initials}
+        displayName={DEMO_USER.displayName}
+        handle={DEMO_USER.handle}
+        onSubmit={(text) => console.log('Submit:', text)}
+        onImageClick={() => {}}
+        onGifClick={() => {}}
+        onEmojiClick={() => {}}
+        composerActions={<ProComposerAction />}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText(/Share your thoughts\.\.\./));
+    const toolbar = canvasElement.querySelector('[data-slot="thought-composer-toolbar"]');
+    const create = canvas.getByRole('button', { name: 'Create' });
+    await expect(toolbar).not.toBeNull();
+    const bar = toolbar!.getBoundingClientRect();
+    const button = create.getBoundingClientRect();
+    const barMiddle = bar.top + bar.height / 2;
+    // Same row: Create's box spans the toolbar's middle line, to its right.
+    await expect(button.top).toBeLessThan(barMiddle);
+    await expect(button.bottom).toBeGreaterThan(barMiddle);
+    await expect(button.left).toBeGreaterThan(bar.right);
+    // Every control keeps its 20px drawn size.
+    for (const control of toolbar!.querySelectorAll('button')) {
+      const box = control.getBoundingClientRect();
+      await expect(Math.round(box.width)).toBe(20);
+      await expect(Math.round(box.height)).toBe(20);
+    }
   },
 });

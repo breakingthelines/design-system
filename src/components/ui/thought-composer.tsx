@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Image, Smiley, X, SpinnerGap } from '@phosphor-icons/react';
+import { Gif, Image, Smiley, X, SpinnerGap } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LexicalEditor } from 'lexical';
 
@@ -23,6 +23,42 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB client-side limit
 const ACCEPTED_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
 
 type ActivePicker = 'gif' | 'emoji' | null;
+
+/**
+ * One toolbar control (Figma 3414:26818): a 20px Phosphor glyph, grey at rest,
+ * white on hover, focus or while its menu is open. Controls sit 24px apart
+ * (`gap-6`), a 44px step.
+ *
+ * The drawn size never changes. On a coarse pointer an `::after` grows the hit
+ * area to 44px tall and the control's width plus the 24px gap, so each area
+ * meets its neighbour's in the middle of the gap and none overlap (the
+ * hand-sized case in `lib/hit-area`). The composer has no clipping ancestor
+ * inside it, so the areas may run into its padding.
+ */
+const TOOLBAR_BUTTON_CLASS =
+  'relative inline-flex size-5 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[2px] text-grey-500 outline-none transition-colors hover:text-white focus-visible:text-white focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/40 data-[popup-open]:text-white disabled:pointer-events-none disabled:opacity-50 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-11 pointer-coarse:after:w-[calc(100%+24px)] pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-[""]';
+
+/**
+ * A button styled as a composer toolbar control, for a host's
+ * {@link ThoughtComposerProps.composerActions}. Pass a 20px glyph
+ * (`className="size-5"`) as the child; anything else inside (a lock badge)
+ * keeps its own size.
+ * Works as a Popover trigger's `render` element.
+ */
+function ThoughtComposerToolbarButton({
+  className,
+  type = 'button',
+  ...props
+}: React.ComponentProps<'button'>) {
+  return (
+    <button
+      type={type}
+      data-slot="thought-composer-toolbar-button"
+      className={cn(TOOLBAR_BUTTON_CLASS, className)}
+      {...props}
+    />
+  );
+}
 
 interface ThoughtComposerMedia {
   gifUrl?: string;
@@ -158,9 +194,12 @@ interface ThoughtComposerProps extends Omit<React.ComponentProps<'div'>, 'onSubm
    */
   plugins?: React.ReactNode;
   /**
-   * Slot rendered in the composer's action/toolbar row, alongside the built-in
-   * media controls. Lets a host add its own action buttons (e.g. a tier-gated
-   * "Lineup" insert button) without design-system knowing about them.
+   * Slot rendered in the composer's action/toolbar row, after the built-in
+   * media controls and a hairline. Lets a host add its own action buttons (e.g.
+   * a tier-gated game blocks menu) without design-system knowing about them.
+   * Build them with {@link ThoughtComposerToolbarButton} so they share the
+   * glyph size, gap and touch area. A slot that renders nothing takes the
+   * hairline with it.
    *
    * Accepts either a plain node or a render function that receives the inner
    * {@link LexicalEditor} (or `null` before it mounts) plus an `expand`
@@ -406,8 +445,12 @@ function ThoughtComposer({
 
   // Preview for both GIF and image
   const hasMediaPreview = selectedGif || imagePreview;
-  const toolbarButtonClass =
-    'flex h-8 cursor-pointer items-center justify-center rounded-[4px] text-[#807c7c] transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-50';
+  const actions =
+    typeof composerActions === 'function'
+      ? composerActions(editor, handleExpand, () =>
+          handleSubmit(editorRef.current?.getText() ?? '')
+        )
+      : composerActions;
 
   return (
     <div
@@ -415,7 +458,8 @@ function ThoughtComposer({
       data-compact={compact || undefined}
       className={cn(
         'flex flex-col rounded-[4px] border border-white/[0.05] bg-[#151515]/90 shadow-[0_18px_60px_rgba(0,0,0,0.24)] backdrop-blur-[18px]',
-        compact ? 'min-h-[120px] gap-3 px-4 py-3' : 'min-h-[168px] gap-6 px-7 py-7',
+        // Phone padding is 16px so five controls and Create share one line at 390px.
+        compact ? 'min-h-[120px] gap-3 px-4 py-3' : 'min-h-[168px] gap-6 px-4 py-5 sm:px-7 sm:py-7',
         disabled && 'opacity-50',
         className
       )}
@@ -588,77 +632,64 @@ function ThoughtComposer({
       {/* Image error message */}
       {imageError && <p className="text-xs text-red-100">{imageError}</p>}
 
-      {/* Bottom row — media toolbar (left) + count/Post (right), full width.
-          Option B moved the avatar into a header row above, so the footer no
-          longer needs the old avatar-gutter indent (`pl-[62px]`) or the
-          shrink-to-fit / wrap-alignment logic that went with it. The toolbar
-          sits at the content's left edge and the count+Post cluster is pushed
-          right with `ml-auto` — the standard composer footer (media
-          bottom-left, Post bottom-right). `flex-wrap` stays only as an
-          overflow guard: on a very narrow Pro composer (~≤340px, where four
-          toolbar icons + count + Post can't share one line) the count+Post
-          cluster drops to its own line, and `ml-auto` keeps it right-aligned
-          there too — no overlap, no horizontal scroll. Compact mode (the
-          grade-submission sheet) keeps its original full-width
+      {/* Bottom row: the toolbar on the text column (left), count and Create
+          (right), on one line. `flex-wrap` stays only as an overflow guard for
+          a very narrow host; at 390px the full toolbar and Create fit. Compact
+          mode (the grade-submission sheet) keeps its full-width
           `justify-between` split. */}
       <div
         className={cn('mt-auto flex items-center gap-4', compact ? 'justify-between' : 'flex-wrap')}
       >
-        <div className={cn('flex items-center', compact ? 'gap-6 pl-0' : 'gap-9')}>
+        <div data-slot="thought-composer-toolbar" className="flex items-center gap-6">
           {showImageButton && (
-            <button
-              type="button"
+            <ThoughtComposerToolbarButton
               aria-label="Add image"
-              className={toolbarButtonClass}
               onClick={handleImageButtonClick}
               disabled={disabled || imageUploading}
             >
-              <Image weight="regular" className="size-4" />
-            </button>
+              <Image weight="regular" className="size-5" />
+            </ThoughtComposerToolbarButton>
           )}
           {showGifButton && (
-            <button
-              type="button"
+            <ThoughtComposerToolbarButton
               aria-label="Add GIF"
-              className={cn(
-                toolbarButtonClass,
-                'text-xs font-semibold tracking-[0.01em]',
-                activePicker === 'gif' && 'text-white'
-              )}
+              className={cn(activePicker === 'gif' && 'text-white')}
               onClick={() => {
                 if (useBuiltInGif) togglePicker('gif');
                 else onGifClick?.();
               }}
               disabled={disabled}
             >
-              GIF
-            </button>
+              <Gif weight="regular" className="size-5" />
+            </ThoughtComposerToolbarButton>
           )}
           {showEmojiButton && (
-            <button
-              type="button"
+            <ThoughtComposerToolbarButton
               aria-label="Add emoji"
-              className={cn(toolbarButtonClass, activePicker === 'emoji' && 'text-white')}
+              className={cn(activePicker === 'emoji' && 'text-white')}
               onClick={() => {
                 if (useBuiltInEmoji) togglePicker('emoji');
                 else onEmojiClick?.();
               }}
               disabled={disabled}
             >
-              <Smiley weight="regular" className="size-4" />
-            </button>
+              <Smiley weight="regular" className="size-5" />
+            </ThoughtComposerToolbarButton>
           )}
-          {/* Host-provided action slot (e.g. a tier-gated block-insert button).
-              Render-function form receives the inner editor so the host can
-              dispatch insert commands into the composer, plus `handleExpand`
-              (as `expand`) so it can bring the editor into existence first if
-              the composer is still collapsed — this row renders whether or
-              not MiniEditor has mounted. */}
-          {typeof composerActions === 'function'
-            ? composerActions(editor, handleExpand, () =>
-                handleSubmit(editorRef.current?.getText() ?? '')
-              )
-            : composerActions}
+          {/* Host-provided actions (e.g. the game blocks menu). The hairline is
+              this wrapper's ::before, 1 by 16px, pulled into the middle of the
+              24px gap so the rhythm holds; `empty:hidden` drops both when the
+              host renders nothing. The render-function form receives the inner
+              editor, `expand` (the toolbar renders before MiniEditor mounts)
+              and `submit`. */}
+          {actions != null && actions !== false && (
+            <div
+              data-slot="thought-composer-actions"
+              className="flex items-center gap-6 before:-mx-3 before:h-4 before:w-px before:shrink-0 before:bg-white/10 before:content-[''] empty:hidden"
+            >
+              {actions}
+            </div>
+          )}
         </div>
 
         {expanded && !compact && (
@@ -760,4 +791,9 @@ function ThoughtComposer({
   );
 }
 
-export { ThoughtComposer, type ThoughtComposerProps, type ThoughtComposerMedia };
+export {
+  ThoughtComposer,
+  ThoughtComposerToolbarButton,
+  type ThoughtComposerProps,
+  type ThoughtComposerMedia,
+};
