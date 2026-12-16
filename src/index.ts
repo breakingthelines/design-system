@@ -396,3 +396,6 @@ export * from './components/ui/timeline-list';
 
 // Article reading toolbar (Figma 92:2934 in 1:670).
 export * from './components/ui/reading-bar';
+export * from './components/ui/inbox-model';
+export * from './components/ui/inbox-row';
+export * from './components/ui/inbox-panel';
