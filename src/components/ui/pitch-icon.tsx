@@ -1,28 +1,23 @@
 import * as React from 'react';
+import type { Icon, IconWeight } from '@phosphor-icons/react';
+import IconBase from '@phosphor-icons/react/dist/lib/IconBase';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * PitchIcon: a football pitch seen from above, upright like a lineup card
  * (halfway line, centre circle, both goal boxes). The glyph for "lineup".
  *
- * Phosphor has no pitch, so this is drawn in Phosphor's construction to sit
- * beside its glyphs: a 256 grid, round caps and joins, `currentColor`, and the
- * same stroke per weight (light 12, regular 16, bold 24). It takes Phosphor's
- * `size` and `weight` props, so it drops into a slot typed for a Phosphor icon.
+ * Phosphor has no pitch, so this is a Phosphor icon built on its own
+ * `IconBase`: same 256 grid, round caps and joins, the same stroke per weight
+ * (thin 8, light 12, regular 16, bold 24; fill and duotone draw as regular),
+ * and the same props and `IconContext`. It drops in wherever a Phosphor `Icon`
+ * goes. It draws in `currentColor`; set the colour with CSS rather than the
+ * `color` prop.
  *
  * A pitch with formation dots was tried first: at 20px the dots fight the
  * lines and it reads as a keypad.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-export type PitchIconWeight = 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone';
-
-export interface PitchIconProps extends Omit<React.SVGProps<SVGSVGElement>, 'children'> {
-  /** Edge of the square box. Default `1em`, like Phosphor. */
-  size?: number | string;
-  /** Stroke weight, on Phosphor's scale. `fill` and `duotone` draw as `regular`. */
-  weight?: PitchIconWeight;
-}
-
-const STROKE: Record<PitchIconWeight, number> = {
+const STROKE: Record<IconWeight, number> = {
   thin: 8,
   light: 12,
   regular: 16,
@@ -31,28 +26,30 @@ const STROKE: Record<PitchIconWeight, number> = {
   duotone: 16,
 };
 
-function PitchIcon({ size = '1em', weight = 'regular', ...props }: PitchIconProps) {
+function pitch(strokeWidth: number): React.ReactElement {
   return (
-    <svg
-      data-slot="pitch-icon"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 256 256"
-      width={size}
-      height={size}
+    <g
       fill="none"
       stroke="currentColor"
-      strokeWidth={STROKE[weight] ?? STROKE.regular}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      aria-hidden={props['aria-label'] ? undefined : true}
-      {...props}
     >
       <rect x="48" y="16" width="160" height="224" rx="16" />
       <path d="M48 128H208" />
       <circle cx="128" cy="128" r="24" />
       <path d="M96 16V44H160V16M96 240V212H160V240" />
-    </svg>
+    </g>
   );
 }
+
+const WEIGHTS = new Map<IconWeight, React.ReactElement>(
+  (Object.keys(STROKE) as IconWeight[]).map((weight) => [weight, pitch(STROKE[weight])])
+);
+
+const PitchIcon: Icon = React.forwardRef((props, ref) => (
+  <IconBase ref={ref} data-slot="pitch-icon" {...props} weights={WEIGHTS} />
+));
+PitchIcon.displayName = 'PitchIcon';
 
 export { PitchIcon };

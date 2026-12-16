@@ -104,15 +104,17 @@ describe('ThoughtComposer toolbar', () => {
 });
 
 describe('PitchIcon', () => {
-  it('draws in currentColor at Phosphor strokes', () => {
+  it('draws in currentColor at Phosphor strokes and sizes', () => {
     expect(render(<PitchIcon />)).toContain('stroke="currentColor"');
     expect(render(<PitchIcon />)).toContain('stroke-width="16"');
     expect(render(<PitchIcon weight="bold" />)).toContain('stroke-width="24"');
+    expect(render(<PitchIcon weight="light" />)).toContain('stroke-width="12"');
     expect(render(<PitchIcon size={14} />)).toContain('width="14"');
+    expect(render(<PitchIcon />)).toContain('viewBox="0 0 256 256"');
   });
 
-  it('is decorative unless labelled', () => {
-    expect(render(<PitchIcon />)).toContain('aria-hidden="true"');
-    expect(render(<PitchIcon aria-label="Lineup" />)).not.toContain('aria-hidden');
+  it('names itself only when given alt text, like a Phosphor icon', () => {
+    expect(render(<PitchIcon alt="Lineup" />)).toContain('<title>Lineup</title>');
+    expect(render(<PitchIcon />)).not.toContain('<title>');
   });
 });
