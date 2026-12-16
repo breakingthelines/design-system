@@ -368,7 +368,7 @@ function ProfileHero({
                   onClick={onNotifyToggle}
                   aria-pressed={!!isNotifying}
                   aria-label={isNotifying ? 'Stop notifying me' : 'Notify me about new pieces'}
-                  className="shrink-0 rounded-[4px] bg-grey-200 border-grey-300 backdrop-blur-[15px] hover:bg-grey-200 hover:border-[#807c7c] after:absolute after:-inset-1 after:content-['']"
+                  className="shrink-0 rounded-[4px] bg-grey-200 border-grey-300 backdrop-blur-[15px] hover:bg-grey-200 hover:border-[#807c7c] pointer-fine:after:absolute pointer-fine:after:-inset-1 pointer-fine:after:content-['']"
                 >
                   <Bell
                     aria-hidden
