@@ -225,20 +225,29 @@ function InboxRow({
         />
         <InboxAvatar entry={entry} className="-ml-1" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p data-slot="inbox-line" className="text-sm leading-5 tracking-[-0.42px]">
+          <p
+            data-slot="inbox-line"
+            className="text-sm leading-5 tracking-[-0.42px] [overflow-wrap:anywhere]"
+          >
             {copy.who ? (
               copy.whoHref ? (
                 <Link
                   href={copy.whoHref}
                   className={cn(
-                    'relative z-10 font-medium no-underline hover:underline',
+                    'relative z-10 font-medium no-underline transition-colors hover:text-red-100 focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:outline-none motion-reduce:transition-none',
+                    'group-hover/inbox-row:text-red-100',
                     unread ? 'text-white' : 'text-white/70'
                   )}
                 >
                   {copy.who}
                 </Link>
               ) : (
-                <span className={cn('font-medium', unread ? 'text-white' : 'text-white/70')}>
+                <span
+                  className={cn(
+                    'font-medium transition-colors group-hover/inbox-row:text-red-100 motion-reduce:transition-none',
+                    unread ? 'text-white' : 'text-white/70'
+                  )}
+                >
                   {copy.who}
                 </span>
               )
@@ -250,7 +259,9 @@ function InboxRow({
             <p
               data-slot="inbox-subject"
               className={cn(
-                'line-clamp-2 text-sm leading-5 tracking-[-0.42px] break-words',
+                'line-clamp-2 text-sm leading-5 tracking-[-0.42px] [overflow-wrap:anywhere]',
+                copy.subjectStrong &&
+                  'transition-colors group-hover/inbox-row:text-red-100 motion-reduce:transition-none',
                 copy.subjectStrong ? (unread ? 'text-white' : 'text-white/70') : 'text-white/60'
               )}
             >
@@ -259,12 +270,18 @@ function InboxRow({
           ) : null}
           <InboxFaces actors={copy.faces} />
           {copy.showTime && timeText ? (
-            <span data-slot="inbox-time" className="text-grey-500 text-xs tracking-[-0.36px]">
+            <span
+              data-slot="inbox-time"
+              className="text-grey-500 text-xs [overflow-wrap:anywhere] tracking-[-0.36px]"
+            >
               {timeText}
             </span>
           ) : null}
           {meta ? (
-            <span data-slot="inbox-meta" className="text-grey-500 text-xs tracking-[-0.36px]">
+            <span
+              data-slot="inbox-meta"
+              className="text-grey-500 text-xs [overflow-wrap:anywhere] tracking-[-0.36px]"
+            >
               {meta}
             </span>
           ) : null}
@@ -285,7 +302,7 @@ function InboxRow({
             onClick={followBack.onClick}
             disabled={followBack.pending}
             aria-busy={followBack.pending || undefined}
-            className="relative z-10 mt-0.5 h-7 shrink-0 cursor-pointer rounded-[4px] bg-white px-2.5 text-xs font-medium tracking-[-0.36px] text-black transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+            className="relative z-10 mt-0.5 h-7 shrink-0 cursor-pointer rounded-[4px] bg-red-100 px-2.5 text-xs font-medium tracking-[-0.36px] text-white transition-colors outline-none hover:bg-red-300 focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
           >
             Follow back
           </button>

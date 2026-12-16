@@ -51,7 +51,7 @@ function InboxPanel({
   return (
     <div
       data-slot="inbox-panel"
-      className={cn('flex h-full min-h-0 flex-col', className)}
+      className={cn('-mx-2 flex h-full min-h-0 flex-col px-2', className)}
       {...props}
     >
       <div className="flex items-center justify-between gap-3 pt-3 pb-1">
@@ -107,15 +107,19 @@ function InboxPanel({
             {tasksUnread ? <span className="sr-only">, unread</span> : null}
           </TabsTrigger>
         </TabsList>
-        <TabsPanels className="flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden">
+        <TabsPanels className="-mx-2 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden">
           <TabsContent
             animated
             value="activity"
-            className="h-full overflow-y-auto overscroll-contain"
+            className="h-full overflow-x-hidden overflow-y-auto overscroll-contain px-2"
           >
             {activity}
           </TabsContent>
-          <TabsContent animated value="tasks" className="h-full overflow-y-auto overscroll-contain">
+          <TabsContent
+            animated
+            value="tasks"
+            className="h-full overflow-x-hidden overflow-y-auto overscroll-contain px-2"
+          >
             {tasks}
           </TabsContent>
         </TabsPanels>
