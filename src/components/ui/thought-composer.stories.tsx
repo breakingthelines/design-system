@@ -216,7 +216,7 @@ export const Compact = meta.story({
 function ProComposerAction() {
   return (
     <ThoughtComposerToolbarButton aria-label="Add a game block">
-      <Plus weight="regular" />
+      <Plus weight="regular" className="size-5" />
     </ThoughtComposerToolbarButton>
   );
 }

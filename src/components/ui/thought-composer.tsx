@@ -36,11 +36,13 @@ type ActivePicker = 'gif' | 'emoji' | null;
  * inside it, so the areas may run into its padding.
  */
 const TOOLBAR_BUTTON_CLASS =
-  'relative inline-flex size-5 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[2px] text-grey-500 outline-none transition-colors hover:text-white focus-visible:text-white focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/40 data-[popup-open]:text-white disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-11 pointer-coarse:after:w-[calc(100%+24px)] pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-[""]';
+  'relative inline-flex size-5 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[2px] text-grey-500 outline-none transition-colors hover:text-white focus-visible:text-white focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/40 data-[popup-open]:text-white disabled:pointer-events-none disabled:opacity-50 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-11 pointer-coarse:after:w-[calc(100%+24px)] pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-[""]';
 
 /**
  * A button styled as a composer toolbar control, for a host's
- * {@link ThoughtComposerProps.composerActions}. Pass a 20px glyph as the child.
+ * {@link ThoughtComposerProps.composerActions}. Pass a 20px glyph
+ * (`className="size-5"`) as the child; anything else inside (a lock badge)
+ * keeps its own size.
  * Works as a Popover trigger's `render` element.
  */
 function ThoughtComposerToolbarButton({
@@ -645,7 +647,7 @@ function ThoughtComposer({
               onClick={handleImageButtonClick}
               disabled={disabled || imageUploading}
             >
-              <Image weight="regular" />
+              <Image weight="regular" className="size-5" />
             </ThoughtComposerToolbarButton>
           )}
           {showGifButton && (
@@ -658,7 +660,7 @@ function ThoughtComposer({
               }}
               disabled={disabled}
             >
-              <Gif weight="regular" />
+              <Gif weight="regular" className="size-5" />
             </ThoughtComposerToolbarButton>
           )}
           {showEmojiButton && (
@@ -671,7 +673,7 @@ function ThoughtComposer({
               }}
               disabled={disabled}
             >
-              <Smiley weight="regular" />
+              <Smiley weight="regular" className="size-5" />
             </ThoughtComposerToolbarButton>
           )}
           {/* Host-provided actions (e.g. the game blocks menu). The hairline is

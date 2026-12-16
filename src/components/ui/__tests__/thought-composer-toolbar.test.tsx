@@ -24,7 +24,7 @@ const MEDIA = {
 
 const plus = (
   <ThoughtComposerToolbarButton aria-label="Add a game block">
-    <Plus weight="regular" />
+    <Plus weight="regular" className="size-5" />
   </ThoughtComposerToolbarButton>
 );
 
