@@ -97,7 +97,11 @@ export interface MatchHeaderProps {
   status: MatchHeaderStatus;
   /** Visual treatment. Default: `photo`. */
   variant?: MatchHeaderVariant;
-  /** Stadium photo. */
+  /**
+   * Stadium photo. With the `photo` variant it sits behind the header under a
+   * flat 74% black scrim; when it is missing or fails to load the magazine
+   * doodle shows instead (see {@link MatchHeaderBackdrop}).
+   */
   backgroundImageUrl?: string;
   /** Score (renders when status ≠ scheduled). */
   scoreHome?: number;
@@ -138,6 +142,58 @@ const STATUS_LABEL: Record<MatchHeaderStatus, string> = {
   cancelled: 'CANCELLED',
 };
 
+/** The magazine's doodle artwork, served from the host's `/textures`. */
+export const MATCH_HEADER_DOODLE_SRC = '/textures/mag-doodle.png';
+
+/**
+ * The picture behind a match header: a stadium photo under a flat 74% black
+ * scrim (no gradient, no blur), or, with no photo, the magazine's doodle
+ * artwork at 50% on ink under a flat 35% scrim, as on an empty magazine cover.
+ * A photo that fails to load falls back to the doodle. Absolutely positioned
+ * and `-z-10`: put it first inside a `relative isolate overflow-hidden` header.
+ * Score, names and crests are drawn above it and stay at full strength.
+ */
+export function MatchHeaderBackdrop({
+  imageUrl,
+  doodleSrc = MATCH_HEADER_DOODLE_SRC,
+}: {
+  imageUrl?: string;
+  doodleSrc?: string;
+}) {
+  const { src, onError, imgRef } = useSourceChain(imageUrl ? [imageUrl] : []);
+  return (
+    <div
+      data-slot="match-header-backdrop"
+      data-kind={src ? 'photo' : 'doodle'}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 bg-[#0b0b0d]"
+    >
+      {src ? (
+        <>
+          <img
+            key={src}
+            src={src}
+            alt=""
+            ref={imgRef}
+            onError={onError}
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div data-slot="match-header-scrim" className="absolute inset-0 bg-black/[0.74]" />
+        </>
+      ) : (
+        <>
+          <img
+            src={doodleSrc}
+            alt=""
+            className="absolute inset-0 size-full object-cover opacity-50"
+          />
+          <div data-slot="match-header-scrim" className="absolute inset-0 bg-black/35" />
+        </>
+      )}
+    </div>
+  );
+}
+
 export function MatchHeader({
   home,
   away,
@@ -161,7 +217,7 @@ export function MatchHeader({
   const LinkComponent = useLinkComponent();
   const isScheduled = status === 'scheduled' || status === 'postponed' || status === 'cancelled';
   const kickoff = formatMatchKickoff(kickoffIso, timeZone);
-  const isPhoto = variant === 'photo' && Boolean(backgroundImageUrl);
+  const isPhoto = variant === 'photo';
   const showXg = xgHome !== undefined || xgAway !== undefined;
   const statusLabel = clockLabel ?? STATUS_LABEL[status];
 
@@ -174,25 +230,11 @@ export function MatchHeader({
         'relative isolate flex w-full flex-col gap-5 overflow-hidden text-white',
         'rounded-[4px] border border-white/10',
         'px-6 py-7 sm:px-8 sm:py-8',
-        isPhoto ? 'bg-[var(--color-black)]' : 'bg-[var(--color-grey-200)]',
+        isPhoto ? 'bg-[#0b0b0d]' : 'bg-[var(--color-grey-200)]',
         className
       )}
     >
-      {isPhoto ? (
-        <div
-          data-slot="match-header-backdrop"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-        >
-          <img
-            src={backgroundImageUrl}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 size-full scale-110 object-cover blur-[20px]"
-          />
-          <div className="absolute inset-0 bg-black/60" />
-        </div>
-      ) : null}
+      {isPhoto ? <MatchHeaderBackdrop imageUrl={backgroundImageUrl} /> : null}
 
       <div
         data-slot="match-header-eyebrow"

@@ -132,8 +132,8 @@ export const Scheduled = meta.story({
   ),
 });
 
-export const PhotoFallsBackToFlat = meta.story({
-  name: 'Photo requested, no image (degrades to flat)',
+export const PhotoFallsBackToDoodle = meta.story({
+  name: 'Photo requested, no image (magazine doodle)',
   args: {
     home: arsenal,
     away: chelsea,

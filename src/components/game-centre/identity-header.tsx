@@ -112,6 +112,7 @@ export function IdentityHeader({
             home={identity.home}
             away={identity.away}
             status={status}
+            variant="flat"
             scoreHome={identity.scoreHome}
             scoreAway={identity.scoreAway}
             kickoffIso={meta?.kickoffIso}

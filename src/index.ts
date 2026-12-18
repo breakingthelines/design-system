@@ -137,6 +137,8 @@ export { MeanBox, type MeanBoxProps } from './components/ui/mean-box';
 
 export {
   MatchHeader,
+  MatchHeaderBackdrop,
+  MATCH_HEADER_DOODLE_SRC,
   formatMatchKickoff,
   initialsFromMatchLabel,
   type MatchHeaderProps,

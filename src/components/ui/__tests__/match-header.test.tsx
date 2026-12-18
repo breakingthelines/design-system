@@ -144,7 +144,7 @@ describe('MatchHeader photo-hero variant', () => {
     expect(hasSlot(markup, 'match-header-backdrop')).toBe(false);
   });
 
-  it('renders a blurred photo backdrop + scrim when variant=photo with an image', () => {
+  it('renders the stadium photo under a flat 74% scrim, with no blur and no gradient', () => {
     const markup = render(
       <MatchHeader
         home={home}
@@ -157,19 +157,28 @@ describe('MatchHeader photo-hero variant', () => {
       />
     );
     expect(getSlotAttr(markup, 'match-header', 'data-variant')).toBe('photo');
-    expect(hasSlot(markup, 'match-header-backdrop')).toBe(true);
+    expect(getSlotAttr(markup, 'match-header-backdrop', 'data-kind')).toBe('photo');
     expect(markup).toContain('https://example.com/stadium.jpg');
-    expect(markup).toContain('blur-[20px]');
-    // Photo variant uses bg-black/60 (darker scrim than previous bg-black/50)
-    // to keep the white scoreboard text legible on busy stadium photos.
-    expect(markup).toContain('bg-black/60');
+    expect(markup).toContain('bg-black/[0.74]');
+    expect(markup).not.toContain('blur-[20px]');
+    expect(markup).not.toContain('gradient');
+    expect(markup).not.toContain('mag-doodle.png');
   });
 
-  it('degrades to flat when variant=photo but no image is supplied', () => {
+  it('falls back to the magazine doodle (50% on ink, flat 35% scrim) when there is no photo', () => {
     const markup = render(
       <MatchHeader home={home} away={away} status="finished" variant="photo" />
     );
-    expect(getSlotAttr(markup, 'match-header', 'data-variant')).toBe('flat');
+    expect(getSlotAttr(markup, 'match-header', 'data-variant')).toBe('photo');
+    expect(getSlotAttr(markup, 'match-header-backdrop', 'data-kind')).toBe('doodle');
+    expect(markup).toContain('src="/textures/mag-doodle.png"');
+    expect(markup).toContain('opacity-50');
+    expect(markup).toContain('bg-black/35');
+    expect(markup).not.toContain('gradient');
+  });
+
+  it('keeps the doodle out of the flat variant', () => {
+    const markup = render(<MatchHeader home={home} away={away} status="finished" variant="flat" />);
     expect(hasSlot(markup, 'match-header-backdrop')).toBe(false);
   });
 

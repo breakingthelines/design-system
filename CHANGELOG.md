@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.173.0]
+
+`MatchHeader` background. The `photo` variant now always has a backdrop: the stadium photo under a flat 74% black scrim (no blur, no gradient; it was blurred under 60%), or, with no `backgroundImageUrl` or a photo that fails to load, the magazine doodle (`/textures/mag-doodle.png`, 50% on ink under a flat 35% black scrim, as on an empty magazine cover). The picture is the new exported `MatchHeaderBackdrop` (and `MATCH_HEADER_DOODLE_SRC`), so a host that draws its own header can use the same background; the host must serve `/textures/mag-doodle.png`. A `photo` header with no image used to degrade to the flat grey look and now shows the doodle; `IdentityHeader` passes `variant="flat"` so it is unchanged. Tests and story updated.
+
 ## [0.172.0]
 
 `Sheet` (bottom): dragging down to close now works from the body on a touch screen, and no longer fights a scrolling list inside it. The body's dismiss-drag ran on pointer events, which a phone cancels as soon as the finger starts a native pan, so a drag down from the content never got past `pointerdown` (only the 10px grab handle closed the sheet). Touch now uses native `touchstart` / `touchmove` / `touchend` on the body: a downward drag arms only when every scroller under the finger is at its top, calls `preventDefault` so the page and list do not pan with it, and an upward drag is left to the content. The gate reads the whole scroll chain from the touched element up to the body (new `chainScrollTop`), not the body alone: a list scrolled halfway inside an unscrolled body used to arm the drag. The backdrop is `touch-none`, so a drag on the dimmed page cannot pan it behind the sheet. Mouse and pen still drag the body through pointer events. New pure helpers `chainScrollTop`, `classifyTouchMove` and `isArmed` on the controller, with tests.
