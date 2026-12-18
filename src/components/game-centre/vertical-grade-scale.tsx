@@ -15,7 +15,7 @@ import {
  *
  * A six-row vertical input scale built for the BTL grade-submission sheet.
  * Six clickable rows arranged vertically with a red-intensity gradient
- * in the match page's rating band colours (1 teal, 2 green, 3 yellow, 4 amber, 5 and 6 red). Selected row gets a white ring + 100% opacity to confirm.
+ * in the match page's rating band colours (1 teal, 2 green, 3 yellow, 4 amber, 5 red, 6 dark red). Selected row gets a white ring + 100% opacity to confirm.
  *
  * Distinct from the existing `GradeScale` composite:
  *   - `GradeScale` is a horizontally-laid-out "row per grade" with

@@ -48,7 +48,7 @@ export const RATING_SCALE: readonly RatingScaleDescriptor[] = [
 /**
  * The band colour of a grade, the same tokens as the match page's rating chips
  * (`ratingBandColour` in viz): 1 teal, 2 green, 3 yellow, 4 a deeper amber of
- * that yellow, 5 and 6 red.
+ * that yellow, 5 red, 6 a deeper red.
  * White ink on every band. Unrated is neutral and handled by the caller.
  */
 export const GRADE_BAND_FILL: Record<RatingScaleValue, string> = {
