@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   canArmDismissDrag,
+  chainScrollTop,
+  classifyTouchMove,
   createDragToDismissController,
   type DragPointerEvent,
 } from '../sheet-drag';
@@ -160,5 +162,81 @@ describe('createDragToDismissController — the load-bearing gesture-arbitration
     controller.onPointerCancel(point(300, 300));
 
     expect(onDragEnd).toHaveBeenCalledWith({ dismissed: false });
+  });
+});
+
+describe('createDragToDismissController — isArmed', () => {
+  it('is armed from a pointer down at the top until the gesture ends', () => {
+    const controller = createDragToDismissController({
+      getScrollTop: () => 0,
+      onDrag: vi.fn(),
+      onDragEnd: vi.fn(),
+    });
+    expect(controller.isArmed()).toBe(false);
+    controller.onPointerDown(point(100, 0));
+    expect(controller.isArmed()).toBe(true);
+    controller.onPointerUp(point(110, 10));
+    expect(controller.isArmed()).toBe(false);
+  });
+
+  it('is never armed while the body has scroll remaining', () => {
+    const controller = createDragToDismissController({
+      getScrollTop: () => 12,
+      onDrag: vi.fn(),
+      onDragEnd: vi.fn(),
+    });
+    controller.onPointerDown(point(100, 0));
+    expect(controller.isArmed()).toBe(false);
+  });
+});
+
+describe('chainScrollTop', () => {
+  type Node = { scrollTop: number; parentElement: Node | null; scrolls: boolean };
+  const node = (scrollTop: number, scrolls: boolean, parent: Node | null): Node => ({
+    scrollTop,
+    scrolls,
+    parentElement: parent,
+  });
+  const scrolls = (n: { scrollTop: number; parentElement: unknown }) => (n as Node).scrolls;
+
+  it('reads a scrolled list nested inside an unscrolled body', () => {
+    const body = node(0, true, null);
+    const list = node(240, true, body);
+    const row = node(0, false, list);
+    expect(chainScrollTop(row, body, scrolls)).toBe(240);
+  });
+
+  it('is zero when every scroller on the chain is at the top', () => {
+    const body = node(0, true, null);
+    const list = node(0, true, body);
+    expect(chainScrollTop(list, body, scrolls)).toBe(0);
+  });
+
+  it('ignores elements that do not scroll, and stops at the boundary', () => {
+    const outside = node(500, true, null);
+    const body = node(0, true, outside);
+    const wrapper = node(80, false, body);
+    expect(chainScrollTop(wrapper, body, scrolls)).toBe(0);
+  });
+
+  it('falls back to the boundary when the gesture has no target', () => {
+    const body = node(30, true, null);
+    expect(chainScrollTop(null, body, scrolls)).toBe(30);
+  });
+});
+
+describe('classifyTouchMove', () => {
+  it('waits inside the slop', () => {
+    expect(classifyTouchMove({ deltaY: 3, armed: true })).toBe('pending');
+    expect(classifyTouchMove({ deltaY: -3, armed: true })).toBe('pending');
+  });
+
+  it('drags the sheet down only when armed', () => {
+    expect(classifyTouchMove({ deltaY: 20, armed: true })).toBe('dismiss-drag');
+    expect(classifyTouchMove({ deltaY: 20, armed: false })).toBe('scroll');
+  });
+
+  it('leaves an upward gesture to the content, armed or not', () => {
+    expect(classifyTouchMove({ deltaY: -20, armed: true })).toBe('scroll');
   });
 });
