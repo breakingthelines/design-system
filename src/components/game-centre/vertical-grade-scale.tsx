@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { cn } from "#/lib/utils";
 import {
+  GRADE_BAND_FILL,
   RATING_SCALE,
   ratingDescriptor,
   type RatingScaleValue,
@@ -14,7 +15,7 @@ import {
  *
  * A six-row vertical input scale built for the BTL grade-submission sheet.
  * Six clickable rows arranged vertically with a red-intensity gradient
- * from row 1 (full BTL red) to row 6 (greyed-out, ~10% opacity). Selected row gets a white ring + 100% opacity to confirm.
+ * in the match page's rating band colours (1 teal, 2 green, 3 yellow, 4 amber, 5 and 6 red). Selected row gets a white ring + 100% opacity to confirm.
  *
  * Distinct from the existing `GradeScale` composite:
  *   - `GradeScale` is a horizontally-laid-out "row per grade" with
@@ -44,18 +45,7 @@ export interface VerticalGradeScaleProps extends React.ComponentProps<"div"> {
   disabled?: boolean;
 }
 
-// Red-intensity gradient: row 1 = full BTL red; row 6 = greyed-out red.
-// Mirrors the GradeBox `GRADE_FILL` table but tuned for input tiles (no
-// label rendered inside the tile; the row's adjacent label slot carries
-// the qualitative descriptor on hover/selection).
-const ROW_FILL: Record<RatingScaleValue, string> = {
-  1: "bg-[var(--color-red-100)] text-white",
-  2: "bg-[color-mix(in_srgb,var(--color-red-100)_80%,transparent)] text-white",
-  3: "bg-[color-mix(in_srgb,var(--color-red-100)_60%,transparent)] text-white",
-  4: "bg-[color-mix(in_srgb,var(--color-red-100)_40%,transparent)] text-white/90",
-  5: "bg-[color-mix(in_srgb,var(--color-red-100)_20%,transparent)] text-white/75",
-  6: "bg-[color-mix(in_srgb,var(--color-red-100)_10%,transparent)] text-white/60",
-};
+const ROW_FILL = GRADE_BAND_FILL;
 
 function VerticalGradeScale({
   value,

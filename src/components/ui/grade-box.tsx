@@ -1,9 +1,13 @@
-'use client';
+"use client";
 
-import * as React from 'react';
+import * as React from "react";
 
-import { cn } from '#/lib/utils';
-import { ratingDescriptor, type RatingScaleValue } from './rating-scale';
+import { cn } from "#/lib/utils";
+import {
+  GRADE_BAND_FILL,
+  ratingDescriptor,
+  type RatingScaleValue,
+} from "./rating-scale";
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * GradeBox
@@ -29,9 +33,9 @@ import { ratingDescriptor, type RatingScaleValue } from './rating-scale';
  *   xl  — RatingsReceivedCard hero, ~96-128px
  * ──────────────────────────────────────────────────────────────────────────── */
 
-export type GradeBoxSize = 'xs' | 'sm' | 'lg' | 'xl';
+export type GradeBoxSize = "xs" | "sm" | "lg" | "xl";
 
-export interface GradeBoxProps extends React.ComponentProps<'div'> {
+export interface GradeBoxProps extends React.ComponentProps<"div"> {
   /**
    * Cast grade. 1 = Excellent (best); 6 = Poor (worst). Omit for an empty
    * "to rate" slot: an outlined box of the same size, with no number.
@@ -56,47 +60,37 @@ const SIZE_CONFIG: Record<
   { box: string; number: string; label: string; gap: string }
 > = {
   xs: {
-    box: 'h-4 w-4 min-w-4',
-    number: 'text-[10px] leading-none font-bold',
-    label: 'text-[8px] uppercase tracking-wide',
-    gap: 'gap-0.5',
+    box: "h-4 w-4 min-w-4",
+    number: "text-[10px] leading-none font-bold",
+    label: "text-[8px] uppercase tracking-wide",
+    gap: "gap-0.5",
   },
   sm: {
-    box: 'h-7 w-7 min-w-7',
-    number: 'text-base leading-none font-bold',
-    label: 'text-[10px] uppercase tracking-wide',
-    gap: 'gap-0.5',
+    box: "h-7 w-7 min-w-7",
+    number: "text-base leading-none font-bold",
+    label: "text-[10px] uppercase tracking-wide",
+    gap: "gap-0.5",
   },
   lg: {
-    box: 'h-16 w-16 min-w-16',
-    number: 'text-[40px] leading-none font-bold',
-    label: 'text-xs uppercase tracking-wide',
-    gap: 'gap-1',
+    box: "h-16 w-16 min-w-16",
+    number: "text-[40px] leading-none font-bold",
+    label: "text-xs uppercase tracking-wide",
+    gap: "gap-1",
   },
   xl: {
-    box: 'h-24 w-24 min-w-24',
-    number: 'text-[64px] leading-none font-bold',
-    label: 'text-sm uppercase tracking-wide',
-    gap: 'gap-1.5',
+    box: "h-24 w-24 min-w-24",
+    number: "text-[64px] leading-none font-bold",
+    label: "text-sm uppercase tracking-wide",
+    gap: "gap-1.5",
   },
 };
 
-// Red-intensity gradient: 1 = deepest BTL red; 6 = dim grey.
-// Uses arbitrary Tailwind values so the visual stays single-source-of-truth
-// here rather than embedded in tailwind.config.
-const GRADE_FILL: Record<RatingScaleValue, string> = {
-  1: 'bg-[var(--color-red-100)] text-white',
-  2: 'bg-[color-mix(in_srgb,var(--color-red-100)_75%,transparent)] text-white',
-  3: 'bg-[color-mix(in_srgb,var(--color-red-100)_50%,transparent)] text-white',
-  4: 'bg-[color-mix(in_srgb,var(--color-red-100)_25%,transparent)] text-white/90',
-  5: 'bg-[color-mix(in_srgb,var(--color-grey-300)_40%,transparent)] text-white/80',
-  6: 'bg-[color-mix(in_srgb,var(--color-grey-500)_30%,transparent)] text-white/70',
-};
+const GRADE_FILL = GRADE_BAND_FILL;
 
 function GradeBox({
   value,
-  emptyLabel = 'Not rated yet',
-  size = 'lg',
+  emptyLabel = "Not rated yet",
+  size = "lg",
   showLabel,
   className,
   ...props
@@ -108,7 +102,7 @@ function GradeBox({
         data-slot="grade-box"
         data-empty="true"
         data-size={size}
-        className={cn('inline-flex flex-col items-center', cfg.gap, className)}
+        className={cn("inline-flex flex-col items-center", cfg.gap, className)}
         {...props}
       >
         <div
@@ -116,33 +110,40 @@ function GradeBox({
           role="img"
           aria-label={emptyLabel}
           className={cn(
-            'flex items-center justify-center rounded-[4px] border border-dashed border-white/25',
-            cfg.box
+            "flex items-center justify-center rounded-[4px] border border-dashed border-white/25",
+            cfg.box,
           )}
         />
       </div>
     );
   }
   const descriptor = ratingDescriptor(value);
-  const shouldShowLabel = showLabel ?? (size === 'lg' || size === 'xl');
+  const shouldShowLabel = showLabel ?? (size === "lg" || size === "xl");
 
   return (
     <div
       data-slot="grade-box"
       data-value={value}
       data-size={size}
-      className={cn('inline-flex flex-col items-center', cfg.gap, className)}
+      className={cn("inline-flex flex-col items-center", cfg.gap, className)}
       {...props}
     >
       <div
         data-slot="grade-box-square"
-        className={cn('flex items-center justify-center rounded-[4px]', cfg.box, GRADE_FILL[value])}
+        className={cn(
+          "flex items-center justify-center rounded-[4px]",
+          cfg.box,
+          GRADE_FILL[value],
+        )}
         aria-label={`Grade ${value}, ${descriptor.label}`}
       >
         <span className={cn(cfg.number)}>{value}</span>
       </div>
       {shouldShowLabel ? (
-        <span data-slot="grade-box-label" className={cn('text-white/70', cfg.label)}>
+        <span
+          data-slot="grade-box-label"
+          className={cn("text-white/70", cfg.label)}
+        >
           {descriptor.shortLabel}
         </span>
       ) : null}

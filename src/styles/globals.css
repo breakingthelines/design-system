@@ -136,6 +136,8 @@
   --color-rating-top: #00bfb9;
   --color-rating-good: #19bf00;
   --color-rating-mid: #d9b800;
+  /* A deeper amber of the mid band, for grade 4 (white ink, about 4.4:1). */
+  --color-rating-mid-dark: #a07800;
   --color-rating-low: #bf0000;
 
   /* Entity page text and rows. Muted is the platform value (#a29e9e, 6.6:1 on
