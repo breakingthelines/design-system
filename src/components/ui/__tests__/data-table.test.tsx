@@ -214,4 +214,19 @@ describe('DataRow', () => {
     expect(row).toContain('max-md:grid-cols-[var(--dt-columns-sm)]');
     expect(row).not.toContain('before:content-[attr(data-label)]');
   });
+
+  it('draws one surface for the header and the rows on a phone', () => {
+    const markup = table(<DataRow>x</DataRow>, {
+      variant: 'filled',
+      mobileColumns: 'repeat(2, minmax(0, 1fr))',
+      mobileHeaderAlign: 'end',
+    });
+    const scroll = getSlotAttr(markup, 'data-table-scroll', 'class') ?? '';
+    expect(scroll).toContain('max-md:border');
+    expect(scroll).toContain('max-md:gap-0');
+    const row = getSlotAttr(markup, 'data-table-row', 'class') ?? '';
+    expect(row).toContain('max-md:border-t');
+    expect(row).toContain('max-md:bg-transparent');
+    expect(markup).toContain('justify-end');
+  });
 });
