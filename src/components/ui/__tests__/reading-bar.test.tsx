@@ -86,10 +86,34 @@ describe('ReadingBar', () => {
     );
   });
 
-  it('sets the label as bold-first halves reading Focused Reading', () => {
-    const m = render(<ReadingBar {...baseProps()} />);
-    expect(m.replace(/<[^>]+>/g, '')).toContain('Focused Reading');
+  it('off: the label is the plain words at full strength, no bold halves, nothing dimmed', () => {
+    const m = render(<ReadingBar {...baseProps({ focused: false })} />);
+    const label = sliceSlot(m, 'reading-bar-switch-label') ?? '';
+    expect(label).toContain('Focused Reading');
+    expect(label).not.toContain('<b');
+    expect(label).toContain('text-white');
+    expect(label).not.toMatch(/entity-muted|font-light|opacity/);
+    // The off switch keeps its knob at full opacity.
+    const glyph = sliceSlot(m, 'reading-bar-switch-glyph') ?? '';
+    expect(glyph).not.toMatch(/fill-opacity|linearGradient/);
+  });
+
+  it('on: the label shows the bold-first halves reading Focused Reading', () => {
+    const m = render(<ReadingBar {...baseProps({ focused: true })} />);
+    const label = sliceSlot(m, 'reading-bar-switch-label') ?? '';
+    expect(label.replace(/<[^>]+>/g, '')).toBe('Focused Reading');
+    expect(label).toContain('<b');
     expect(m).not.toContain('Bionic');
+    // Flat knob: no gradient anywhere in the switch.
+    expect(m).not.toContain('linearGradient');
+  });
+
+  it('sets Aa as text at the size of the size label, not as an icon', () => {
+    const m = render(<ReadingBar {...baseProps({ fontSize: 'lg' })} />);
+    const aa = sliceSlot(m, 'reading-bar-aa') ?? '';
+    expect(aa.replace(/<[^>]+>/g, '').trim()).toBe('Aa');
+    expect(aa).toContain('text-xs');
+    expect(aa).not.toContain('<svg');
   });
 
   it('toggles through onFocusedChange', () => {
@@ -145,7 +169,9 @@ describe('ReadingBar', () => {
     const seekEl = findAllElements(out, (e) => (e.props as AnyProps).onSeek !== undefined)[0];
     const seekOut = (seekEl.type as (p: unknown) => React.ReactElement)(seekEl.props);
     const seek = seekOut.props as AnyProps;
-    (seek.onChange as (e: unknown) => void)({ currentTarget: { value: '100' } });
+    (seek.onChange as (e: unknown) => void)({
+      currentTarget: { value: '100' },
+    });
     expect(player.onToggle).toHaveBeenCalled();
     expect(player.onSkip).toHaveBeenNthCalledWith(1, -15);
     expect(player.onSkip).toHaveBeenNthCalledWith(2, 15);
@@ -153,14 +179,37 @@ describe('ReadingBar', () => {
     expect(player.onSeek).toHaveBeenCalledWith(100);
   });
 
-  it('ready: seek is a 1px line, white played on grey-300, never red', () => {
+  it('ready: seek is a 2px line, white played on grey-500, never red', () => {
     const m = render(<ReadingBar {...baseProps({ player: readyPlayer() })} />);
     const seek = sliceSlot(m, 'reading-bar-seek') ?? '';
     expect(seek).toContain('#fff');
-    expect(seek).toContain('#2b2b2b');
-    expect(seek).toContain('100% 1px');
+    expect(seek).toContain('#807c7c');
+    expect(seek).not.toContain('#2b2b2b');
+    expect(seek).toContain('100% 2px');
     expect(seek.toLowerCase()).not.toMatch(/red|#eb0000/);
     expect(getSlotAttr(m, 'reading-bar-seek', 'max')).toBe('589');
+  });
+
+  it('ready: skip buttons are circular arrows with the skipped seconds set in them', () => {
+    const m = render(<ReadingBar {...baseProps({ player: readyPlayer() })} />);
+    for (const name of ['reading-bar-back', 'reading-bar-forward']) {
+      const el = sliceSlot(m, name) ?? '';
+      expect(el).toContain('size-[26px]');
+      expect(el.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, '')).toBe('15');
+    }
+    expect(m).not.toContain('Clock');
+  });
+
+  it('lays out one row from md up and two rows on a phone, both rows edge to edge', () => {
+    const m = render(<ReadingBar {...baseProps({ player: readyPlayer() })} />);
+    const bar = sliceSlot(m, 'reading-bar') ?? '';
+    expect(bar).toContain('md:flex-nowrap');
+    expect(bar).toContain('gap-y-1');
+    const opts = sliceSlot(m, 'reading-bar-options') ?? '';
+    expect(opts).toContain('w-full');
+    expect(opts).toContain('justify-between');
+    expect(opts).toContain('md:contents');
+    expect(sliceSlot(m, 'reading-bar-player') ?? '').toContain('w-full');
   });
 
   it('locked: renders the offer in one button and calls onUnlock', () => {
