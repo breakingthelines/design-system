@@ -67,9 +67,7 @@ export function PredictionLeaderboardTable({
       >
         <div className="flex min-w-0 flex-col gap-0.5">
           {eyebrow ? (
-            <span className="text-[10px] tracking-[0.16em] uppercase text-[var(--color-grey-500)]">
-              {eyebrow}
-            </span>
+            <span className="text-[11px] text-[var(--color-grey-500)]">{eyebrow}</span>
           ) : null}
           <h3
             data-slot="prediction-leaderboard-table-title"
@@ -94,7 +92,7 @@ export function PredictionLeaderboardTable({
           aria-hidden="true"
           className={cn(
             'grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-white/[0.06]',
-            'px-3 py-1.5 text-[9px] tracking-[0.12em] uppercase text-[var(--color-grey-500)]'
+            'px-3 py-1.5 text-[11px] text-[var(--color-grey-500)]'
           )}
         >
           <span>Rank</span>
