@@ -5,6 +5,7 @@ import * as React from 'react';
 import { cn } from '#/lib/utils';
 import { GradeBox } from '#/components/ui/grade-box';
 import {
+  GRADE_BAND_BG,
   RATING_SCALE,
   ratingDescriptor,
   type RatingScaleValue,
@@ -257,7 +258,7 @@ function GradeScaleRow({
             <span
               className={cn(
                 'block h-full rounded-full',
-                bucket === 0 ? 'bg-transparent' : 'bg-[var(--color-red-100)]/80'
+                bucket === 0 ? 'bg-transparent' : GRADE_BAND_BG[value]
               )}
               style={{ width: `${Math.round(ratio * 100)}%` }}
             />

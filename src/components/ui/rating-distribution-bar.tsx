@@ -8,7 +8,11 @@ import {
   type RatingCounts,
   ratingTotal,
 } from '#/components/ui/rating-distribution';
-import { ratingDescriptor, type RatingScaleValue } from '#/components/ui/rating-scale';
+import {
+  GRADE_BAND_BG,
+  ratingDescriptor,
+  type RatingScaleValue,
+} from '#/components/ui/rating-scale';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * RatingDistributionBar (L5 — Ratings Club row + Game Centre player tab)
@@ -49,14 +53,7 @@ export interface RatingDistributionBarProps {
 
 const ORDERED_VALUES: ReadonlyArray<RatingScaleValue> = [1, 2, 3, 4, 5, 6];
 
-const SEGMENT_COLOR: Record<RatingScaleValue, string> = {
-  1: 'bg-[var(--color-red-100)]',
-  2: 'bg-[var(--color-red-100)]/85',
-  3: 'bg-[var(--color-red-100)]/65',
-  4: 'bg-[var(--color-red-100)]/45',
-  5: 'bg-[var(--color-red-100)]/25',
-  6: 'bg-[var(--color-red-100)]/10',
-};
+const SEGMENT_COLOR = GRADE_BAND_BG;
 
 export function RatingDistributionBar({
   counts,

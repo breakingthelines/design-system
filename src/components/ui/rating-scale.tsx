@@ -60,6 +60,16 @@ export const GRADE_BAND_FILL: Record<RatingScaleValue, string> = {
   6: 'bg-[var(--color-rating-low)] text-white',
 };
 
+/** The same bands as a background only, for bars and fills. */
+export const GRADE_BAND_BG: Record<RatingScaleValue, string> = {
+  1: 'bg-[var(--color-rating-top)]',
+  2: 'bg-[var(--color-rating-good)]',
+  3: 'bg-[var(--color-rating-mid)]',
+  4: 'bg-[var(--color-rating-mid-dark)]',
+  5: 'bg-[var(--color-rating-low)]',
+  6: 'bg-[var(--color-rating-low-dark)]',
+};
+
 export function ratingDescriptor(value: RatingScaleValue): RatingScaleDescriptor {
   // Inputs are typed as 1..6; this lookup is total.
   return RATING_SCALE[value - 1];
