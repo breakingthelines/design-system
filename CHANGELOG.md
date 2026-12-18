@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.168.0]
+
+The `SiteNav` phone menu. A group label (Arena, Media) is now white and semibold over the muted rows, with a hairline above every group but the first, so it reads as a label and not as a dimmed item. The signed-out menu no longer opens with a "Search" row: the phone header already has its own Search icon beside the menu button. Nothing changes from `sm` up or for a signed-in reader.
+
 ## [0.167.0]
 
 No left accent bars on highlighted rows. `CompetitionStandingsTable`: the 3px coloured bar on the highlighted row and on zone rows is gone. The highlighted row keeps its tint only. A zone is a 6px coloured dot before the rank (right-aligned numbers stay aligned), with the zone name read out to assistive tech after the rank; the legend swatches are the same dots. Column headers are sentence case, no tracking ("Pts", not "PTS"). `GradeBox`: `value` is now optional. Without it the box is an empty dashed outline, the same size as the valued one at every size, with no number and no label, for "to rate" slots; new prop `emptyLabel` is its accessible name (default "Not rated yet"). `LeaderboardRow`: the avatar is the real `Avatar` (image, with the monogram only when there is no image or it fails to load); the viewer's row is a tint only; "Pts", "You" and the secondary line are sentence case, no tracking. `PredictionLeaderboardTable`: column header and eyebrow are sentence case, "Pts" no longer "PTS". `PredictionLeaderboardPanel` already had the tint-only viewer row, "Pts" header and avatars; unchanged. Other shared bars removed: the active item in `StudioCockpitSidebar` (tint only) and the stripe on `RefCard` (selected is the red border, a faint tint and the mark). New stories: UI / GradeBox. Updated: PredictionLeaderboardTable avatars. New tests for GradeBox and CompetitionStandingsTable; extended LeaderboardRow.
