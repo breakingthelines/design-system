@@ -36,6 +36,13 @@ import type { VariantFn } from '#/lib/cva';
 export type DataTableDensity = 'comfortable' | 'compact';
 
 /**
+ * What a row does below `md`. `stack` (the default) is one column with each
+ * cell captioned by its label. `inline` keeps the grid, on the table's
+ * `mobileColumns`, under a header row of its own (`mobileHeader`).
+ */
+export type DataTableReflow = 'stack' | 'inline';
+
+/**
  * `filled` is Gab's season table (Figma 3808:9210 on the Player Overview, and
  * 3809:12430 on Career): a plain 12px header row, then one filled grey-100 bar
  * per row with a 5% white border, 4px radius, 8px padding and an 8px gap. A row
@@ -81,6 +88,7 @@ const dataTableHeaderVariants: VariantFn<{ density?: DataTableDensity | null }> 
 const dataTableRowVariants: VariantFn<{
   density?: DataTableDensity | null;
   interactive?: boolean | null;
+  reflow?: DataTableReflow | null;
 }> = cva(
   cn(
     'grid grid-cols-1 items-center gap-4',
@@ -94,18 +102,28 @@ const dataTableRowVariants: VariantFn<{
     // wrapping anywhere keeps a long id, email or slug inside that track rather
     // than overflowing it. Both apply at every width; a call site that wants
     // one line and an ellipsis still gets it from its own `truncate`.
-    '[&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]',
-    // Stacked-card mode.
-    'max-md:items-stretch max-md:gap-2.5',
-    'max-md:[&>[data-label]]:block',
-    'max-md:[&>[data-label]]:before:mb-1 max-md:[&>[data-label]]:before:block',
-    'max-md:[&>[data-label]]:before:content-[attr(data-label)]',
-    'max-md:[&>[data-label]]:before:text-[11px]',
-    'max-md:[&>[data-label]]:before:tracking-[-0.03em]',
-    'max-md:[&>[data-label]]:before:text-muted-foreground'
+    '[&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]'
   ),
   {
     variants: {
+      reflow: {
+        // Stacked-card mode: one column, each cell captioned by its label.
+        stack: cn(
+          'max-md:items-stretch max-md:gap-2.5',
+          'max-md:[&>[data-label]]:block',
+          'max-md:[&>[data-label]]:before:mb-1 max-md:[&>[data-label]]:before:block',
+          'max-md:[&>[data-label]]:before:content-[attr(data-label)]',
+          'max-md:[&>[data-label]]:before:text-[11px]',
+          'max-md:[&>[data-label]]:before:tracking-[-0.03em]',
+          'max-md:[&>[data-label]]:before:text-muted-foreground'
+        ),
+        // Inline mode: the row keeps a grid on a phone, on `mobileColumns`.
+        // No captions; the header row stays above the rows instead.
+        inline: cn(
+          'max-md:grid-cols-[var(--dt-columns-sm)] max-md:items-center',
+          'max-md:gap-x-2 max-md:gap-y-1.5'
+        ),
+      } satisfies Record<DataTableReflow, string>,
       density: {
         comfortable: 'p-4',
         compact: 'px-3 py-2',
@@ -122,6 +140,7 @@ const dataTableRowVariants: VariantFn<{
     defaultVariants: {
       density: 'comfortable',
       interactive: false,
+      reflow: 'stack',
     },
   }
 );
@@ -133,6 +152,7 @@ const dataTableRowVariants: VariantFn<{
  */
 const DataTableDensityContext = React.createContext<DataTableDensity>('comfortable');
 const DataTableVariantContext = React.createContext<DataTableVariant>('default');
+const DataTableReflowContext = React.createContext<DataTableReflow>('stack');
 
 const FILLED_HEADER = 'px-2 py-0 text-muted-foreground gap-2';
 const FILLED_ROW = cn(
@@ -153,6 +173,19 @@ export interface DataTableProps
    * Below `md` it is ignored and the grid is a single column.
    */
   columns: string;
+  /**
+   * Below `md`, keep one grid row per record instead of stacking each cell into
+   * a captioned card: this is its `grid-template-columns`. A cell that should
+   * take its own line spans it with `max-md:col-span-full`; one that has no
+   * place on a phone takes `max-md:hidden`. Pair it with `mobileHeader`, since
+   * the cells no longer caption themselves.
+   */
+  mobileColumns?: string;
+  /**
+   * The header cells shown below `md` when `mobileColumns` is set, one per
+   * column of that template. Defaults to `header`.
+   */
+  mobileHeader?: readonly React.ReactNode[];
   /** `filled` draws each row as a grey bar (Figma 3808:9210). Default is the bordered card row. */
   variant?: DataTableVariant;
   /** One node per column, in column order. Pass `''` for a column with no heading. */
@@ -172,6 +205,8 @@ function DataTable({
   label,
   variant = 'default',
   density = 'comfortable',
+  mobileColumns,
+  mobileHeader,
   className,
   headerClassName,
   bodyClassName,
@@ -180,17 +215,25 @@ function DataTable({
   ...props
 }: DataTableProps) {
   const resolvedDensity: DataTableDensity = density ?? 'comfortable';
+  const reflow: DataTableReflow = mobileColumns ? 'inline' : 'stack';
 
   return (
     <div
       data-slot="data-table"
       data-density={resolvedDensity}
       data-variant={variant}
+      data-reflow={reflow}
       role="table"
       aria-label={label}
       aria-colcount={header.length}
       className={cn(dataTableVariants({ density: resolvedDensity }), className)}
-      style={{ ...style, ['--dt-columns' as string]: columns } as React.CSSProperties}
+      style={
+        {
+          ...style,
+          ['--dt-columns' as string]: columns,
+          ...(mobileColumns ? { ['--dt-columns-sm' as string]: mobileColumns } : null),
+        } as React.CSSProperties
+      }
       {...props}
     >
       {/*
@@ -228,6 +271,29 @@ function DataTable({
               </span>
             ))}
           </div>
+          {mobileColumns ? (
+            <div
+              data-slot="data-table-header-mobile"
+              role="row"
+              className={cn(
+                dataTableHeaderVariants({ density: resolvedDensity }),
+                'hidden max-md:grid max-md:grid-cols-[var(--dt-columns-sm)] max-md:gap-x-2',
+                variant === 'filled' && FILLED_HEADER,
+                headerClassName
+              )}
+            >
+              {(mobileHeader ?? header).map((cell, index) => (
+                <span
+                  key={index}
+                  data-slot="data-table-header-cell"
+                  role="columnheader"
+                  className="inline-flex items-center"
+                >
+                  {cell}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
         <div
           data-slot="data-table-body"
@@ -235,9 +301,11 @@ function DataTable({
           className={cn('flex flex-col gap-2', bodyClassName)}
         >
           <DataTableVariantContext.Provider value={variant}>
-            <DataTableDensityContext.Provider value={resolvedDensity}>
-              {children}
-            </DataTableDensityContext.Provider>
+            <DataTableReflowContext.Provider value={reflow}>
+              <DataTableDensityContext.Provider value={resolvedDensity}>
+                {children}
+              </DataTableDensityContext.Provider>
+            </DataTableReflowContext.Provider>
           </DataTableVariantContext.Provider>
         </div>
       </div>
@@ -269,6 +337,7 @@ export interface DataRowProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
 function DataRow({ className, children, onActivate, onClick, total, ...props }: DataRowProps) {
   const density = React.useContext(DataTableDensityContext);
   const variant = React.useContext(DataTableVariantContext);
+  const reflow = React.useContext(DataTableReflowContext);
   const interactive = Boolean(onActivate);
 
   return (
@@ -296,7 +365,7 @@ function DataRow({ className, children, onActivate, onClick, total, ...props }: 
           : undefined
       }
       className={cn(
-        dataTableRowVariants({ density, interactive }),
+        dataTableRowVariants({ density, interactive, reflow }),
         variant === 'filled' && FILLED_ROW,
         variant === 'filled' && total && FILLED_TOTAL,
         className

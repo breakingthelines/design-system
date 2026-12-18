@@ -192,4 +192,26 @@ describe('DataRow', () => {
     expect(markup).toContain('data-label="Kind"');
     expect(hasSlot(markup, 'data-table-row')).toBe(true);
   });
+
+  it('stacks into captioned cards by default', () => {
+    const markup = table(<DataRow>x</DataRow>);
+    expect(getSlotAttr(markup, 'data-table', 'data-reflow')).toBe('stack');
+    expect(hasSlot(markup, 'data-table-header-mobile')).toBe(false);
+    const row = getSlotAttr(markup, 'data-table-row', 'class') ?? '';
+    expect(row).toContain('before:content-[attr(data-label)]');
+    expect(row).not.toContain('--dt-columns-sm');
+  });
+
+  it('keeps rows as rows on a phone with mobileColumns, under one header', () => {
+    const markup = table(<DataRow>x</DataRow>, {
+      mobileColumns: 'repeat(2, minmax(0, 1fr))',
+      mobileHeader: ['Role'],
+    });
+    expect(getSlotAttr(markup, 'data-table', 'data-reflow')).toBe('inline');
+    expect(getSlotAttr(markup, 'data-table', 'style')).toContain('--dt-columns-sm');
+    expect(hasSlot(markup, 'data-table-header-mobile')).toBe(true);
+    const row = getSlotAttr(markup, 'data-table-row', 'class') ?? '';
+    expect(row).toContain('max-md:grid-cols-[var(--dt-columns-sm)]');
+    expect(row).not.toContain('before:content-[attr(data-label)]');
+  });
 });
