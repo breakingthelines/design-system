@@ -5,7 +5,7 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.172.0]
+## [0.173.0]
 
 `MatchHeader` background. The `photo` variant now always has a backdrop: the stadium photo under a flat 74% black scrim (no blur, no gradient; it was blurred under 60%), or, with no `backgroundImageUrl` or a photo that fails to load, the magazine doodle (`/textures/mag-doodle.png`, 50% on ink under a flat 35% black scrim, as on an empty magazine cover). The picture is the new exported `MatchHeaderBackdrop` (and `MATCH_HEADER_DOODLE_SRC`), so a host that draws its own header can use the same background; the host must serve `/textures/mag-doodle.png`. A `photo` header with no image used to degrade to the flat grey look and now shows the doodle; `IdentityHeader` passes `variant="flat"` so it is unchanged. Tests and story updated.
 
