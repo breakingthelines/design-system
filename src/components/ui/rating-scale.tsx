@@ -17,8 +17,8 @@ import { cn } from '#/lib/utils';
  *   6 — Poor
  *
  * Two layouts:
- *   - `compact` (default) — pill row of six numbered tiles, current value
- *     highlighted. Suitable for a match-side ratings strip.
+ *   - `compact` (default) — pill row of six numbered tiles, 6 on the left and
+ *     1 on the right, current value highlighted. Suitable for a match-side ratings strip.
  *   - `legend` — full vertical legend with descriptors. Suitable for the
  *     "How we rate" footer on EntityPageShell.
  *
@@ -44,6 +44,21 @@ export const RATING_SCALE: readonly RatingScaleDescriptor[] = [
   { value: 5, label: 'Below Standard', shortLabel: 'Below standard' },
   { value: 6, label: 'Poor', shortLabel: 'Poor' },
 ] as const;
+
+/**
+ * The band colour of a grade, the same tokens as the match page's rating chips
+ * (`ratingBandColour` in viz): 1 teal, 2 green, 3 yellow, 4 a deeper amber of
+ * that yellow, 5 red, 6 a deeper red.
+ * White ink on every band. Unrated is neutral and handled by the caller.
+ */
+export const GRADE_BAND_FILL: Record<RatingScaleValue, string> = {
+  1: 'bg-[var(--color-rating-top)] text-white',
+  2: 'bg-[var(--color-rating-good)] text-white',
+  3: 'bg-[var(--color-rating-mid)] text-white',
+  4: 'bg-[var(--color-rating-mid-dark)] text-white',
+  5: 'bg-[var(--color-rating-low)] text-white',
+  6: 'bg-[var(--color-rating-low)] text-white',
+};
 
 export function ratingDescriptor(value: RatingScaleValue): RatingScaleDescriptor {
   // Inputs are typed as 1..6; this lookup is total.
@@ -96,7 +111,7 @@ export function RatingScale({ value, variant = 'compact', onSelect, className }:
                   className={cn(
                     'inline-flex size-6 shrink-0 items-center justify-center rounded-sm border text-[11px] font-semibold tabular-nums',
                     active
-                      ? 'border-[var(--color-red-100)] bg-[var(--color-red-100)]/15 text-[var(--color-red-100)]'
+                      ? 'border-transparent ' + GRADE_BAND_FILL[entry.value]
                       : 'border-white/15 text-white/70'
                   )}
                 >
@@ -120,7 +135,7 @@ export function RatingScale({ value, variant = 'compact', onSelect, className }:
       aria-label="Rating scale, lower is better"
       className={cn('inline-flex items-center gap-1', className)}
     >
-      {RATING_SCALE.map((entry) => {
+      {[...RATING_SCALE].reverse().map((entry) => {
         const active = value === entry.value;
         const Element = interactive ? 'button' : 'span';
         return (
@@ -142,7 +157,7 @@ export function RatingScale({ value, variant = 'compact', onSelect, className }:
               'inline-flex size-7 items-center justify-center font-mono text-[12px] font-semibold tabular-nums tracking-tight',
               'border border-white/10 transition-colors',
               active
-                ? 'bg-[var(--color-red-100)] text-white border-[var(--color-red-100)]'
+                ? cn('border-transparent', GRADE_BAND_FILL[entry.value])
                 : 'bg-[var(--color-grey-200)] text-white/70',
               interactive && !active && 'hover:border-white/30 cursor-pointer',
               interactive &&

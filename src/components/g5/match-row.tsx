@@ -91,6 +91,11 @@ export interface MatchRowData {
    * moves to the front of the top line. Unset everywhere else.
    */
   resultTone?: MatchRowResultTone;
+  /**
+   * The team to set in bold, for a followed or in-context club. The name only,
+   * no other styling. Independent of the winner, who is semibold.
+   */
+  emphasis?: 'home' | 'away';
 }
 
 export type MatchRowResultTone = 'win' | 'draw' | 'loss';
@@ -258,14 +263,24 @@ export function MatchRow({ data, datedResult = false, trailing, className }: Mat
         data-slot="match-row-teams"
         className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2"
       >
-        <MatchRowTeam side={data.home} bold={winner === 'home'} muted={off} />
+        <MatchRowTeam
+          side={data.home}
+          bold={winner === 'home'}
+          emphasised={data.emphasis === 'home'}
+          muted={off}
+        />
         <MatchRowValue
           slot="home"
           value={showScores ? String(data.scoreHome) : data.dateLabel}
           tone={showScores ? 'score' : 'date'}
           struck={off}
         />
-        <MatchRowTeam side={data.away} bold={winner === 'away'} muted={off} />
+        <MatchRowTeam
+          side={data.away}
+          bold={winner === 'away'}
+          emphasised={data.emphasis === 'away'}
+          muted={off}
+        />
         <MatchRowValue
           slot="away"
           value={showScores ? String(data.scoreAway) : data.timeLabel}
@@ -333,10 +348,12 @@ function MatchRowContextPart({ part, slot }: { part: MatchRowLink; slot: string 
 function MatchRowTeam({
   side,
   bold,
+  emphasised,
   muted,
 }: {
   side: MatchRowSide;
   bold: boolean;
+  emphasised: boolean;
   muted: boolean;
 }) {
   return (
@@ -344,10 +361,12 @@ function MatchRowTeam({
       data-slot="match-row-team"
       data-tbc={side.tbc || undefined}
       data-winner={bold || undefined}
+      data-emphasis={emphasised || undefined}
       className={cn(
         'flex min-w-0 items-center gap-2',
         side.tbc || muted ? 'text-[var(--color-grey-500)]' : 'text-white',
-        bold && 'font-semibold'
+        bold && 'font-semibold',
+        emphasised && 'font-bold'
       )}
     >
       <MatchRowCrest side={side} muted={muted} />

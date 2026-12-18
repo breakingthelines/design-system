@@ -9,6 +9,11 @@ describe('RatingScale compact variant', () => {
     expect(countSlot(markup, 'rating-scale-tile')).toBe(6);
   });
 
+  it('lists the tiles 6 to 1, left to right', () => {
+    const markup = render(<RatingScale />);
+    expect(markup.indexOf('data-value="6"')).toBeLessThan(markup.indexOf('data-value="1"'));
+  });
+
   it('declares lower-is-better via data attribute', () => {
     const markup = render(<RatingScale value={1} />);
     expect(getSlotAttr(markup, 'rating-scale', 'data-direction')).toBe('lower-is-better');

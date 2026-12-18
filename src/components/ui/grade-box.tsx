@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 import { cn } from '#/lib/utils';
-import { ratingDescriptor, type RatingScaleValue } from './rating-scale';
+import { GRADE_BAND_FILL, ratingDescriptor, type RatingScaleValue } from './rating-scale';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * GradeBox
@@ -81,17 +81,7 @@ const SIZE_CONFIG: Record<
   },
 };
 
-// Red-intensity gradient: 1 = deepest BTL red; 6 = dim grey.
-// Uses arbitrary Tailwind values so the visual stays single-source-of-truth
-// here rather than embedded in tailwind.config.
-const GRADE_FILL: Record<RatingScaleValue, string> = {
-  1: 'bg-[var(--color-red-100)] text-white',
-  2: 'bg-[color-mix(in_srgb,var(--color-red-100)_75%,transparent)] text-white',
-  3: 'bg-[color-mix(in_srgb,var(--color-red-100)_50%,transparent)] text-white',
-  4: 'bg-[color-mix(in_srgb,var(--color-red-100)_25%,transparent)] text-white/90',
-  5: 'bg-[color-mix(in_srgb,var(--color-grey-300)_40%,transparent)] text-white/80',
-  6: 'bg-[color-mix(in_srgb,var(--color-grey-500)_30%,transparent)] text-white/70',
-};
+const GRADE_FILL = GRADE_BAND_FILL;
 
 function GradeBox({
   value,

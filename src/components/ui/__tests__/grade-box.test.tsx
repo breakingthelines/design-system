@@ -27,4 +27,15 @@ describe('GradeBox', () => {
     expect(empty).toContain('h-16 w-16');
     expect(valued).toContain('h-16 w-16');
   });
+
+  it('colours each grade with the match page rating bands', () => {
+    const fill = (v: 1 | 2 | 3 | 4 | 5 | 6) =>
+      render(<GradeBox value={v} size="sm" showLabel={false} />);
+    expect(fill(1)).toContain('--color-rating-top');
+    expect(fill(2)).toContain('--color-rating-good');
+    expect(fill(3)).toContain('--color-rating-mid)');
+    expect(fill(4)).toContain('--color-rating-mid-dark');
+    expect(fill(5)).toContain('--color-rating-low');
+    expect(fill(6)).toContain('--color-rating-low');
+  });
 });

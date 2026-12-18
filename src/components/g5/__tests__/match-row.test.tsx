@@ -20,6 +20,23 @@ import {
 } from '../match-row';
 import { countSlot, getSlotAttr, hasSlot, render, sliceSlot, slotText } from './test-utils';
 
+describe('MatchRow emphasis', () => {
+  it('sets only the emphasised team in bold', () => {
+    const markup = render(<MatchRow data={{ ...matchFinishedLivEve, emphasis: 'away' }} />);
+    expect(markup.match(/data-emphasis="true"/g)?.length).toBe(1);
+    expect(markup.match(/font-bold/g)?.length).toBe(1);
+  });
+
+  it('has no emphasis by default', () => {
+    expect(render(<MatchRow data={matchFinishedLivEve} />)).not.toContain('data-emphasis');
+  });
+
+  it('passes through MatchList', () => {
+    const markup = render(<MatchList matches={[{ ...matchFinishedLivEve, emphasis: 'home' }]} />);
+    expect(markup).toContain('data-emphasis="true"');
+  });
+});
+
 describe('MatchRow result tone', () => {
   const won = { ...matchFinishedLivEve, dateLabel: '8 Nov', resultTone: 'win' as const };
 
