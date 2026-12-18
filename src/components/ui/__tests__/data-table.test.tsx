@@ -229,4 +229,14 @@ describe('DataRow', () => {
     expect(row).toContain('max-md:bg-transparent');
     expect(markup).toContain('justify-end');
   });
+
+  it('trailing alignment keeps the first mobile label on the start edge', () => {
+    const markup = table(<DataRow>x</DataRow>, {
+      mobileColumns: 'minmax(0, 1fr) 40px',
+      mobileHeader: ['Name', 'Role'],
+      mobileHeaderAlign: 'trailing',
+    });
+    const mobile = sliceSlot(markup, 'data-table-header-mobile') ?? '';
+    expect(mobile.match(/justify-end/g)?.length).toBe(1);
+  });
 });

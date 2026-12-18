@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.166.0]
+
+`DataTable` `mobileColumns` rows can be one line each. Give the template a flexible first column and fixed columns after it (`minmax(0, 1fr) 36px 40px 40px 38px`), let no cell span the row, and each record is a single grid row, cells centred vertically, the first column's content wrapping inside itself. `mobileHeaderAlign` takes a third value, `trailing`: the first header label stays on the start edge over the name column and the others are right-aligned over their right-aligned cells. A column with no room on a phone takes `max-md:hidden` on its cells and is left out of `mobileHeader`. Nothing changes without `mobileColumns`, and no existing value changes. Story "Inline on a phone" is now one line per row.
+
 ## [0.165.0]
 
 `DataTable` with `mobileColumns` is now one surface on a phone. The table draws a single bordered, filled box; the header row is its first row, on the same 8px padding as the rows; rows are separated by hairlines instead of being separate cards with gaps, and a `total` row is just the last line (no fill of its own). New prop `mobileHeaderAlign` (`start` or `end`): `end` right-aligns the `mobileHeader` labels over right-aligned number cells, so each label sits over its values. From `md` up, and without `mobileColumns`, nothing changes.

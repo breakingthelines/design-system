@@ -192,9 +192,11 @@ export interface DataTableProps
   mobileHeader?: readonly React.ReactNode[];
   /**
    * Which edge the `mobileHeader` labels sit on. `end` right-aligns them, for
-   * columns of numbers whose cells are right-aligned too. Default `start`.
+   * columns of numbers whose cells are right-aligned too. `trailing` is the
+   * usual one-line row: the first label (the name column) stays on the start
+   * edge and the rest are right-aligned. Default `start`.
    */
-  mobileHeaderAlign?: 'start' | 'end';
+  mobileHeaderAlign?: 'start' | 'end' | 'trailing';
   /** `filled` draws each row as a grey bar (Figma 3808:9210). Default is the bordered card row. */
   variant?: DataTableVariant;
   /** One node per column, in column order. Pass `''` for a column with no heading. */
@@ -309,7 +311,9 @@ function DataTable({
                   role="columnheader"
                   className={cn(
                     'inline-flex min-w-0 items-center',
-                    mobileHeaderAlign === 'end' && 'justify-end text-right'
+                    (mobileHeaderAlign === 'end' ||
+                      (mobileHeaderAlign === 'trailing' && index > 0)) &&
+                      'justify-end text-right'
                   )}
                 >
                   {cell}
