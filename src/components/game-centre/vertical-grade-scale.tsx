@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "#/lib/utils";
+import { cn } from '#/lib/utils';
 import {
   GRADE_BAND_FILL,
   RATING_SCALE,
   ratingDescriptor,
   type RatingScaleValue,
-} from "#/components/ui/rating-scale";
+} from '#/components/ui/rating-scale';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * VerticalGradeScale (Wave 6.4.10 — grade-modal input)
@@ -36,7 +36,7 @@ import {
  * attrs are stable selectors for snapshot tests.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-export interface VerticalGradeScaleProps extends React.ComponentProps<"div"> {
+export interface VerticalGradeScaleProps extends React.ComponentProps<'div'> {
   /** Selected grade. Omit for unset. */
   value?: RatingScaleValue;
   /** Select handler — called when the viewer taps a row. */
@@ -60,9 +60,9 @@ function VerticalGradeScale({
     <div
       data-slot="vertical-grade-scale"
       data-direction="lower-is-better"
-      role={interactive ? "radiogroup" : "group"}
+      role={interactive ? 'radiogroup' : 'group'}
       aria-label="Grade scale, lower is better"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn('flex flex-col gap-2', className)}
       {...props}
     >
       {[...RATING_SCALE].reverse().map((entry) => {
@@ -100,21 +100,20 @@ function VerticalGradeRow({
   disabled,
   onSelect,
 }: VerticalGradeRowProps) {
-  const Element = interactive ? "button" : "div";
-  const handleClick =
-    interactive && onSelect ? () => onSelect(value) : undefined;
+  const Element = interactive ? 'button' : 'div';
+  const handleClick = interactive && onSelect ? () => onSelect(value) : undefined;
 
   const interactiveProps = interactive
     ? {
-        type: "button" as const,
+        type: 'button' as const,
         onClick: handleClick,
-        role: "radio" as const,
-        "aria-checked": active,
-        "aria-label": `Grade ${value}, ${descriptor}`,
+        role: 'radio' as const,
+        'aria-checked': active,
+        'aria-label': `Grade ${value}, ${descriptor}`,
       }
     : {
-        role: "presentation" as const,
-        "aria-label": `Grade ${value}, ${descriptor}`,
+        role: 'presentation' as const,
+        'aria-label': `Grade ${value}, ${descriptor}`,
       };
 
   // Tip label visibility (Wave 6.4.15): the qualitative descriptor for
@@ -127,9 +126,9 @@ function VerticalGradeRow({
       data-active={active || undefined}
       disabled={interactive ? disabled : undefined}
       className={cn(
-        "group relative flex items-center gap-3 text-left",
-        interactive && "cursor-pointer",
-        disabled && "cursor-not-allowed opacity-60",
+        'group relative flex items-center gap-3 text-left',
+        interactive && 'cursor-pointer',
+        disabled && 'cursor-not-allowed opacity-60'
       )}
       {...interactiveProps}
     >
@@ -137,14 +136,14 @@ function VerticalGradeRow({
         data-slot="vertical-grade-row-tile"
         aria-hidden="true"
         className={cn(
-          "inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] font-mono text-[28px] font-bold leading-none tabular-nums tracking-tight",
-          "transition-all duration-150",
+          'inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] font-mono text-[28px] font-bold leading-none tabular-nums tracking-tight',
+          'transition-all duration-150',
           ROW_FILL[value],
           active
-            ? "ring-2 ring-white shadow-[0_0_0_2px_rgba(0,0,0,0.4)] scale-[1.02]"
+            ? 'ring-2 ring-white shadow-[0_0_0_2px_rgba(0,0,0,0.4)] scale-[1.02]'
             : interactive &&
-                "group-hover:ring-1 group-hover:ring-white/40 opacity-90 group-hover:opacity-100",
-          !interactive && "opacity-80",
+                'group-hover:ring-1 group-hover:ring-white/40 opacity-90 group-hover:opacity-100',
+          !interactive && 'opacity-80'
         )}
       >
         {value}
@@ -156,8 +155,8 @@ function VerticalGradeRow({
       <span
         data-slot="vertical-grade-row-label"
         className={cn(
-          "font-content text-xs tracking-tight transition-colors duration-150",
-          active ? "text-white" : "text-white/70 group-hover:text-white/90",
+          'font-content text-xs tracking-tight transition-colors duration-150',
+          active ? 'text-white' : 'text-white/70 group-hover:text-white/90'
         )}
       >
         {ratingDescriptor(value).label}
