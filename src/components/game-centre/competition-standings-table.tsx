@@ -273,10 +273,7 @@ export function CompetitionStandingsTable({
         >
           <caption className="sr-only">{caption}</caption>
           <thead
-            className={cn(
-              'bg-white/[0.04] text-white/55',
-              compact ? 'text-[11px]' : 'text-xs'
-            )}
+            className={cn('bg-white/[0.04] text-white/55', compact ? 'text-[11px]' : 'text-xs')}
           >
             <tr>
               <th scope="col" className="px-2 py-2 text-right font-medium">
