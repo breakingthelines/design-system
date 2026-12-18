@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.171.0]
+
+`ReadingBar` controls. Focused Reading: off, the label is the plain words in white at normal weight (no half-bold letters) and the switch is not dimmed (the knob is full-strength `--color-entity-soft` on a grey-500 outlined track); on, the label keeps the bold first halves and the knob is flat white (the `linearGradient` knob is gone). The text size menu shows "Aa" as text at the size and weight of its label, not as a 24px icon. Skip buttons are `ArrowCounterClockwise` / `ArrowClockwise` at 26px with the seconds (15, from one `SKIP_SECONDS` constant) set inside, replacing the clock icons; labels are unchanged. The seek line is 2px with a grey-500 track so the unplayed part shows against the bar. Layout: from `md` up the switch, the text size menu and the player are one line, spread edge to edge (the seek line stays 72px); on a phone the switch is left and the text size right on the first line, the player takes the second, both on the bar's left and right edges, and the row gap is 4px. The one-row layout moved from `sm` to `md` so it never squeezes at 640 to 767px. Stories added (phone with Focused Reading off); tests updated and added.
+
 ## [0.170.0]
 
 Every grade read-out follows the same bands as the pickers (1 teal, 2 green, 3 yellow, 4 amber, 5 red, 6 dark red): the `RatingDistribution` bars, the `RatingDistributionBar` segments, the `GradeScale` row bars and the `RatingLogRow` value chip. New `GRADE_BAND_BG` (background-only form of `GRADE_BAND_FILL`). The `RatingScale` legend's active entry already used the bands in 0.169.0.

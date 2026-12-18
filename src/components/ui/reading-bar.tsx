@@ -1,13 +1,12 @@
 'use client';
 
 import {
+  ArrowClockwise,
+  ArrowCounterClockwise,
   CaretDown,
-  ClockClockwise,
-  ClockCounterClockwise,
   Lock,
   PauseCircle,
   PlayCircle,
-  TextAa,
 } from '@phosphor-icons/react';
 
 import { cn } from '#/lib/utils';
@@ -32,8 +31,10 @@ import {
  * The bar is presentational. It holds no <audio> element: the host owns the
  * element and passes state in and callbacks out.
  *
- * Phones: the two groups do not fit in one line, so the player wraps to a
- * second line inside the same box and its seek line grows to the right padding.
+ * From `md` up the switch, the text size menu and the player sit on one line,
+ * spread edge to edge. Phones: the two groups do not fit in one line, so the
+ * options (switch left, text size right) take the first line and the player the
+ * second, inside the same box; its seek line grows to the right padding.
  * Hit areas reach 44px on touch through ::after, so the bar keeps Gab's size.
  * ──────────────────────────────────────────────────────────────────────────── */
 
@@ -95,11 +96,14 @@ const HIT =
  */
 const CLUSTER_HIT = 'touch-manipulation pointer-coarse:min-h-11 pointer-coarse:min-w-9';
 
+/** Seconds each skip button moves; the button numeral and the callback share it. */
+const SKIP_SECONDS = 15;
+
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 const LABEL_TEXT = 'text-xs leading-[18px] tracking-[-0.03em]';
 
-/** Gab's "on" asset: 25.67 x 24, track grey-300, knob 7px. */
+/** Gab's "on" asset: 25.67 x 24, track grey-300, knob 7px. Flat fills only. */
 function SwitchGlyph({ on }: { on: boolean }) {
   return (
     <svg
@@ -111,26 +115,20 @@ function SwitchGlyph({ on }: { on: boolean }) {
       fill="none"
       className="shrink-0"
     >
-      <defs>
-        <linearGradient
-          id="reading-bar-knob"
-          x1="25.6669"
-          y1="12"
-          x2="0"
-          y2="12"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#999999" />
-          <stop offset="1" stopColor="white" />
-        </linearGradient>
-      </defs>
-      <rect y="5" width="25.6669" height="14" rx="7" fill="#2B2B2B" />
+      <rect
+        x="0.5"
+        y="5.5"
+        width="24.6669"
+        height="13"
+        rx="6.5"
+        fill="#2B2B2B"
+        stroke="var(--color-grey-500)"
+      />
       <circle
         cx="7"
         cy="12"
         r="3.5"
-        fill={on ? 'url(#reading-bar-knob)' : 'var(--color-entity-muted)'}
-        fillOpacity={on ? 1 : 0.6}
+        fill={on ? '#fff' : 'var(--color-entity-soft)'}
         className="transition-transform duration-200 motion-reduce:transition-none"
         style={{ transform: on ? 'translateX(11.6669px)' : 'translateX(0)' }}
       />
@@ -138,12 +136,27 @@ function SwitchGlyph({ on }: { on: boolean }) {
   );
 }
 
-/** Gab sets the label with bold first halves: Foc used Rea ding. */
-function FocusedReadingLabel() {
+/**
+ * Off: the plain words at full strength. On: Gab's bold first halves
+ * (Foc used Rea ding), the effect the switch turns on.
+ */
+function FocusedReadingLabel({ on }: { on: boolean }) {
+  if (!on) {
+    return (
+      <span
+        data-slot="reading-bar-switch-label"
+        aria-hidden="true"
+        className={cn(LABEL_TEXT, 'text-white')}
+      >
+        Focused Reading
+      </span>
+    );
+  }
   return (
     <span
+      data-slot="reading-bar-switch-label"
       aria-hidden="true"
-      className={cn(LABEL_TEXT, 'font-light text-[var(--color-entity-muted)]')}
+      className={cn(LABEL_TEXT, 'font-light text-white')}
     >
       <b className="font-semibold">Foc</b>used <b className="font-semibold">Rea</b>ding
     </span>
@@ -176,18 +189,36 @@ function SeekLine({
       value={Math.min(currentTime, max)}
       onChange={(event) => onSeek(Number(event.currentTarget.value))}
       style={{
-        // Played part white, rest grey-300. 1px line, never red.
-        backgroundImage: `linear-gradient(to right, #fff ${pct}%, #2b2b2b ${pct}%)`,
-        backgroundSize: '100% 1px',
+        // Played part white, rest grey-500 so the track reads on grey-100. 2px line, never red.
+        backgroundImage: `linear-gradient(to right, #fff ${pct}%, #807c7c ${pct}%)`,
+        backgroundSize: '100% 2px',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
       }}
       className={cn(
-        'h-4 min-w-[72px] flex-1 cursor-pointer appearance-none bg-transparent outline-none touch-manipulation pointer-coarse:-my-3.5 pointer-coarse:h-11 sm:w-[72px] sm:flex-none',
+        'h-4 min-w-[72px] flex-1 cursor-pointer appearance-none bg-transparent outline-none touch-manipulation pointer-coarse:-my-3.5 pointer-coarse:h-11 md:w-[72px] md:flex-none',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
         SEEK_THUMB
       )}
     />
+  );
+}
+
+/** A circular arrow with the seconds set inside it, 26px so the numeral stays legible. */
+function SkipGlyph({ Icon }: { Icon: typeof ArrowClockwise }) {
+  return (
+    <span
+      data-slot="reading-bar-skip-glyph"
+      className="relative inline-flex size-[26px] items-center justify-center"
+    >
+      <Icon className="size-[26px]" aria-hidden="true" />
+      <span
+        aria-hidden="true"
+        className="absolute text-[8px] leading-none font-semibold tracking-normal tabular-nums"
+      >
+        {SKIP_SECONDS}
+      </span>
+    </span>
   );
 }
 
@@ -197,7 +228,7 @@ function ReadyPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: 'r
     <div
       data-slot="reading-bar-player"
       data-state="ready"
-      className="flex w-full items-center gap-4 sm:w-auto"
+      className="flex w-full items-center gap-4 md:w-auto"
     >
       <div className="flex items-center gap-1">
         <button
@@ -225,15 +256,15 @@ function ReadyPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: 'r
         <button
           type="button"
           data-slot="reading-bar-back"
-          aria-label="Rewind 15 seconds"
-          onClick={() => player.onSkip(-15)}
+          aria-label={`Rewind ${SKIP_SECONDS} seconds`}
+          onClick={() => player.onSkip(-SKIP_SECONDS)}
           className={cn(
             'inline-flex shrink-0 items-center justify-center text-white',
             CLUSTER_HIT,
             FOCUS
           )}
         >
-          <ClockCounterClockwise className="size-3.5" aria-hidden="true" />
+          <SkipGlyph Icon={ArrowCounterClockwise} />
         </button>
         <button
           type="button"
@@ -251,15 +282,15 @@ function ReadyPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: 'r
         <button
           type="button"
           data-slot="reading-bar-forward"
-          aria-label="Forward 15 seconds"
-          onClick={() => player.onSkip(15)}
+          aria-label={`Forward ${SKIP_SECONDS} seconds`}
+          onClick={() => player.onSkip(SKIP_SECONDS)}
           className={cn(
             'inline-flex shrink-0 items-center justify-center text-white',
             CLUSTER_HIT,
             FOCUS
           )}
         >
-          <ClockClockwise className="size-3.5" aria-hidden="true" />
+          <SkipGlyph Icon={ArrowClockwise} />
         </button>
       </div>
     </div>
@@ -274,7 +305,7 @@ function LockedPlayer({ player }: { player: Extract<ReadingBarPlayer, { state: '
       data-state="locked"
       aria-label={player.unlockLabel}
       onClick={player.onUnlock}
-      className={cn('flex w-full items-center gap-2 text-left sm:w-auto', HIT, FOCUS)}
+      className={cn('flex w-full items-center gap-2 text-left md:w-auto', HIT, FOCUS)}
     >
       <Lock className="size-3.5 shrink-0 text-white" aria-hidden="true" />
       <span className={cn(LABEL_TEXT, 'text-white')}>Listen to this article</span>
@@ -304,11 +335,14 @@ function ReadingBar({
     <div
       data-slot="reading-bar"
       className={cn(
-        'bg-grey-100 flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[4px] border border-white/5 px-4 py-[7px]',
+        'bg-grey-100 flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[4px] border border-white/5 px-4 py-[7px] md:flex-nowrap',
         className
       )}
     >
-      <div data-slot="reading-bar-options" className="flex items-center gap-4">
+      <div
+        data-slot="reading-bar-options"
+        className="flex w-full items-center justify-between gap-4 md:contents"
+      >
         <button
           type="button"
           role="switch"
@@ -319,7 +353,7 @@ function ReadingBar({
           className={cn('inline-flex items-center gap-2', HIT, FOCUS)}
         >
           <SwitchGlyph on={focused} />
-          <FocusedReadingLabel />
+          <FocusedReadingLabel on={focused} />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -327,7 +361,9 @@ function ReadingBar({
             aria-label={`Text size: ${sizeName}`}
             className={cn('inline-flex items-center gap-2 text-white', HIT, FOCUS)}
           >
-            <TextAa className="size-6 shrink-0" aria-hidden="true" />
+            <span aria-hidden="true" data-slot="reading-bar-aa" className={LABEL_TEXT}>
+              Aa
+            </span>
             <span className={LABEL_TEXT}>{sizeName}</span>
             <CaretDown className="size-3.5 shrink-0" aria-hidden="true" />
           </DropdownMenuTrigger>

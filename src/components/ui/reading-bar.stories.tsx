@@ -62,14 +62,24 @@ const locked: ReadingBarPlayer = {
   unlockLabel: 'Upgrade to Pro to listen',
 };
 
-export const ReadyPaused = meta.story({ render: () => <Demo player={ready(false)} /> });
-export const ReadyPlaying = meta.story({ render: () => <Demo player={ready(true)} /> });
+export const ReadyPaused = meta.story({
+  render: () => <Demo player={ready(false)} />,
+});
+export const ReadyPlaying = meta.story({
+  render: () => <Demo player={ready(true)} />,
+});
 export const Locked = meta.story({ render: () => <Demo player={locked} /> });
-export const NoPlayer = meta.story({ render: () => <Demo player={{ state: 'none' }} /> });
+export const NoPlayer = meta.story({
+  render: () => <Demo player={{ state: 'none' }} />,
+});
 export const FocusedOff = meta.story({
   render: () => <Demo player={ready(false)} startFocused={false} />,
 });
 
+export const FocusedOffPhone = meta.story({
+  name: 'Phone 390, Focused Reading off',
+  render: () => <Demo player={ready(false)} startFocused={false} width={358} />,
+});
 export const Width390 = meta.story({
   name: 'Phone 390, ready',
   render: () => <Demo player={ready(false)} width={358} />,
