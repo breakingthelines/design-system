@@ -50,6 +50,8 @@ export interface DragToDismissOptions {
 }
 
 export interface DragToDismissController {
+  /** Whether a gesture is currently armed (a dismiss-drag is in progress). */
+  isArmed: () => boolean;
   onPointerDown: (event: DragPointerEvent) => void;
   onPointerMove: (event: DragPointerEvent) => void;
   onPointerUp: (event: DragPointerEvent) => void;
@@ -90,6 +92,7 @@ export function createDragToDismissController(
   }
 
   return {
+    isArmed: () => armed,
     onPointerDown(event) {
       // The load-bearing gate. If the body can still scroll toward its top,
       // do nothing at all — no state is captured here, so a subsequent
@@ -118,4 +121,55 @@ export function createDragToDismissController(
       endGesture(false);
     },
   };
+}
+
+/** The slice of an element the scroll-chain walk reads. */
+export interface ScrollChainNode {
+  scrollTop: number;
+  parentElement: ScrollChainNode | null;
+}
+
+/**
+ * How far from the top the gesture's scroll chain is: the largest `scrollTop`
+ * among every scrollable element from `start` up to and including `boundary`.
+ *
+ * A sheet's own body is rarely the only thing that scrolls: a pick sheet puts
+ * a list inside it, so the body reads `scrollTop === 0` while the list under
+ * the finger is scrolled halfway down. Gating the dismiss-drag on the body
+ * alone armed it in exactly that case and the sheet followed the finger while
+ * the list scrolled. The gate has to read the chain the finger is on.
+ *
+ * `isScrollable` says whether an element scrolls vertically (the DOM caller
+ * reads `overflow-y` and the scroll height; tests pass a stub).
+ */
+export function chainScrollTop(
+  start: ScrollChainNode | null | undefined,
+  boundary: ScrollChainNode | null | undefined,
+  isScrollable: (node: ScrollChainNode) => boolean
+): number {
+  let max = 0;
+  let node: ScrollChainNode | null | undefined = start ?? boundary;
+  while (node) {
+    if (isScrollable(node) && node.scrollTop > max) max = node.scrollTop;
+    if (node === boundary) break;
+    node = node.parentElement;
+  }
+  return max;
+}
+
+/** Finger travel before a touch gesture is read as a drag at all, in px. */
+export const TOUCH_SLOP_PX = 6;
+
+/** What a touch gesture that has moved past the slop means for the sheet. */
+export function classifyTouchMove(options: {
+  deltaY: number;
+  armed: boolean;
+  slopPx?: number;
+}): 'pending' | 'dismiss-drag' | 'scroll' {
+  const { deltaY, armed, slopPx = TOUCH_SLOP_PX } = options;
+  if (Math.abs(deltaY) < slopPx) return 'pending';
+  // Upward, or armed nowhere (scroll remaining under the finger): the content
+  // scrolls and the sheet stays put.
+  if (deltaY < 0 || !armed) return 'scroll';
+  return 'dismiss-drag';
 }
