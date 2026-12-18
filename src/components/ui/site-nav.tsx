@@ -1926,22 +1926,20 @@ function SiteNav({
               sideOffset={8}
               className="relative min-w-[180px] overflow-hidden rounded-[8px] border-white/10 !bg-grey-200 p-1 shadow-xl"
             >
-              {/* Search moved in from the mobile top bar (was crammed in
-                  alongside Log in / Sign Up / this hamburger — see
-                  `onSearchClick` above, now `hidden sm:block`). Logged-out
-                  only: signed-in mobile keeps its own persistent Search icon
-                  in the actions cluster, so adding it here too would
-                  duplicate it. First item, un-headered like the flat tab
-                  rows below. */}
-              {isLoggedOut && onSearchClick && (
-                <DropdownMenuItem onClick={onSearchClick} className={NAV_MENU_ITEM_CLASSNAME}>
-                  Search
-                </DropdownMenuItem>
-              )}
-              {tabs.map((tab) =>
+              {/* No Search row: the signed-out phone header carries its own
+                  Search icon next to this button, so a row here repeated it. */}
+              {tabs.map((tab, tabIndex) =>
                 tab.children ? (
                   <React.Fragment key={tab.label}>
-                    <div className="px-4 pt-2.5 pb-1 text-[12px] leading-[18px] font-medium tracking-[-0.36px] text-white/30">
+                    {/* A group label reads as a label: white and semibold over
+                        muted rows, and a hairline above every group but the
+                        first, so it is never mistaken for a disabled item. */}
+                    <div
+                      className={cn(
+                        'px-4 pt-2.5 pb-1 text-[12px] leading-[18px] font-semibold tracking-[-0.36px] text-white',
+                        tabIndex > 0 && 'mt-1 border-t border-white/5 pt-3'
+                      )}
+                    >
                       {tab.label}
                     </div>
                     {tab.children.map((child) => (
