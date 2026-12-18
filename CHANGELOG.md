@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.164.0]
+
+`DataTable` can keep its rows as rows on a phone. New props `mobileColumns` (a `grid-template-columns` for below `md`) and `mobileHeader` (the header cells for those columns, default `header`). With `mobileColumns` set, each row stays a grid on that template instead of stacking into a captioned card, the cells print no captions, and the header row stays above the rows, once. A cell that takes its own line spans it with `max-md:col-span-full`; one with no place on a phone takes `max-md:hidden`. `DataTable` reports the mode as `data-reflow` (`stack` or `inline`); new type `DataTableReflow`. Nothing changes when `mobileColumns` is not passed. New story: Inline on a phone.
+
 ## [0.163.0]
 
 The follow bell on `ProfileHero`. New props `isNotifying` and `onNotifyToggle`: while `isFollowing`, a bell button follows the action row. From `sm` up it is the last button in the row (Following, Subscribe, bell). On a phone it sits on the banner's bottom-right edge, half over it, aligned with the content column, so Following and Subscribe keep their two halves. It is drawn at the follow button's 36px height and outlined like it, with a 44px hit area (the Button's own on touch, an `after` inset with a mouse). A regular bell when off, a filled one when on. Label "Notify me about new pieces" or "Stop notifying me", with `aria-pressed`. Each width renders its own bell and hides the other with `display: none`, so there is one focus stop. Hidden when not following, without `onNotifyToggle`, or without `onFollow`. Nothing changes when the props are not passed. New story: Following With Bell On.

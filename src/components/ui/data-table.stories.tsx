@@ -186,6 +186,44 @@ export const NarrowViewport = meta.story({
   ),
 });
 
+export const InlineOnAPhone = meta.story({
+  name: 'Inline on a phone',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `mobileColumns` the rows stay rows below md: the name takes the first line, the numbers sit on the second under a header that is printed once.',
+      },
+    },
+  },
+  render: () => (
+    <div className="w-[358px]">
+      <DataTable
+        variant="filled"
+        label="Users"
+        columns={COLUMNS}
+        mobileColumns="repeat(3, minmax(0, 1fr))"
+        mobileHeader={['Tier', 'Status', 'Joined']}
+        header={['Username', 'E-mail', 'Tier', 'Status', 'Joined']}
+      >
+        {users.map((user) => (
+          <DataRow key={user.id}>
+            <DataCell label="Username" className="max-md:col-span-full">
+              @{user.username}
+            </DataCell>
+            <DataCell label="E-mail" className="max-md:hidden">
+              {user.email}
+            </DataCell>
+            <DataCell label="Tier">{user.tier}</DataCell>
+            <DataCell label="Status">{user.status}</DataCell>
+            <DataCell label="Joined">{user.joined}</DataCell>
+          </DataRow>
+        ))}
+      </DataTable>
+    </div>
+  ),
+});
+
 export const RawCells = meta.story({
   name: 'Raw cells with data-label',
   parameters: {

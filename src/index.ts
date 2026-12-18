@@ -288,6 +288,7 @@ export {
   type DataRowProps,
   type DataCellProps,
   type DataTableDensity,
+  type DataTableReflow,
   type DataTableVariant,
 } from './components/ui/data-table';
 
