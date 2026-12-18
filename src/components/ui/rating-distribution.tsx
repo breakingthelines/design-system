@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { cn } from '#/lib/utils';
 
-import { RATING_SCALE, type RatingScaleValue } from '#/components/ui/rating-scale';
+import { GRADE_BAND_BG, RATING_SCALE, type RatingScaleValue } from '#/components/ui/rating-scale';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * RatingDistribution
@@ -114,9 +114,7 @@ export function RatingDistribution({
                 style={{ height: `${heightPct}%` }}
                 className={cn(
                   'w-full rounded-sm transition-all',
-                  bucket === 0
-                    ? 'bg-white/[0.04]'
-                    : 'bg-gradient-to-t from-[var(--color-red-100)]/40 to-[var(--color-red-100)]'
+                  bucket === 0 ? 'bg-white/[0.04]' : GRADE_BAND_BG[entry.value]
                 )}
               />
               <span

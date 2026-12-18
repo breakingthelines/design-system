@@ -3,7 +3,11 @@
 import * as React from 'react';
 
 import { cn } from '#/lib/utils';
-import { ratingDescriptor, type RatingScaleValue } from '#/components/ui/rating-scale';
+import {
+  GRADE_BAND_BG,
+  ratingDescriptor,
+  type RatingScaleValue,
+} from '#/components/ui/rating-scale';
 import { ThoughtBody } from '#/components/ui/thought-body';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -149,7 +153,8 @@ export function RatingLogRow({
           aria-label={`Rating ${value}, ${descriptor.label}`}
           className={cn(
             'inline-flex size-8 items-center justify-center font-mono text-sm font-semibold tabular-nums',
-            'border border-[var(--color-red-100)]/40 bg-[var(--color-red-100)]/10 text-[var(--color-red-100)]'
+            'border border-transparent text-white',
+            GRADE_BAND_BG[value]
           )}
         >
           {value}

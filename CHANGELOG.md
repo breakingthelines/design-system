@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.170.0]
+
+Every grade read-out follows the same bands as the pickers (1 teal, 2 green, 3 yellow, 4 amber, 5 red, 6 dark red): the `RatingDistribution` bars, the `RatingDistributionBar` segments, the `GradeScale` row bars and the `RatingLogRow` value chip. New `GRADE_BAND_BG` (background-only form of `GRADE_BAND_FILL`). The `RatingScale` legend's active entry already used the bands in 0.169.0.
+
 ## [0.169.0]
 
 Grade pickers read 6 to 1. `VerticalGradeScale` lists the rows 6 (Poor) at the top down to 1 (Excellent) at the bottom, and the compact `RatingScale` lists its tiles 6 on the left to 1 on the right, so keyboard order follows. Grades are coloured with the match page's rating bands: 1 teal, 2 green, 3 yellow, 4 a deeper amber (new token `--color-rating-mid-dark`), 5 red, 6 a deeper red (new token `--color-rating-low-dark`), white ink; `GradeBox`, `VerticalGradeScale` and the active `RatingScale` tile use them (new `GRADE_BAND_FILL`). Values and meaning are unchanged (1 is still best); the legend variant and the read-out `GradeScale` keep their 1 to 6 order. `MatchRowData.emphasis` (`'home' | 'away'`) sets that team's name in bold, for a followed or in-context club; the name only, no other styling, independent of the winner's semibold. Passes through `MatchList`. Tests updated and added.
