@@ -192,7 +192,7 @@ export const InlineOnAPhone = meta.story({
     docs: {
       description: {
         story:
-          'With `mobileColumns` the rows stay rows below md: the name takes the first line, the numbers sit on the second under a header that is printed once.',
+          'With `mobileColumns` each record stays one row below md: a flexible name column that wraps inside itself, then fixed number columns under labels printed once. The e-mail column has no room, so it is hidden on a phone.',
       },
     },
   },
@@ -202,16 +202,14 @@ export const InlineOnAPhone = meta.story({
         variant="filled"
         label="Users"
         columns={COLUMNS}
-        mobileColumns="repeat(3, minmax(0, 1fr))"
-        mobileHeader={['Tier', 'Status', 'Joined']}
-        mobileHeaderAlign="end"
+        mobileColumns="minmax(0, 1fr) 56px 56px 64px"
+        mobileHeader={['Username', 'Tier', 'Status', 'Joined']}
+        mobileHeaderAlign="trailing"
         header={['Username', 'E-mail', 'Tier', 'Status', 'Joined']}
       >
         {users.map((user) => (
           <DataRow key={user.id}>
-            <DataCell label="Username" className="max-md:col-span-full">
-              @{user.username}
-            </DataCell>
+            <DataCell label="Username">@{user.username}</DataCell>
             <DataCell label="E-mail" className="max-md:hidden">
               {user.email}
             </DataCell>
