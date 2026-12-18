@@ -17,8 +17,8 @@ import { cn } from '#/lib/utils';
  *   6 — Poor
  *
  * Two layouts:
- *   - `compact` (default) — pill row of six numbered tiles, current value
- *     highlighted. Suitable for a match-side ratings strip.
+ *   - `compact` (default) — pill row of six numbered tiles, 6 on the left and
+ *     1 on the right, current value highlighted. Suitable for a match-side ratings strip.
  *   - `legend` — full vertical legend with descriptors. Suitable for the
  *     "How we rate" footer on EntityPageShell.
  *
@@ -120,7 +120,7 @@ export function RatingScale({ value, variant = 'compact', onSelect, className }:
       aria-label="Rating scale, lower is better"
       className={cn('inline-flex items-center gap-1', className)}
     >
-      {RATING_SCALE.map((entry) => {
+      {[...RATING_SCALE].reverse().map((entry) => {
         const active = value === entry.value;
         const Element = interactive ? 'button' : 'span';
         return (

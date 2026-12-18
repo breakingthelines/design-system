@@ -4,13 +4,13 @@ import { VerticalGradeScale } from '../vertical-grade-scale';
 import { countSlot, getSlotAttr, render, slotText } from './test-utils';
 
 describe('VerticalGradeScale', () => {
-  it('renders six rows in 1→6 order (top to bottom)', () => {
+  it('renders six rows in 6→1 order (top to bottom)', () => {
     const markup = render(<VerticalGradeScale />);
     expect(countSlot(markup, 'vertical-grade-row')).toBe(6);
     const r1 = markup.indexOf('data-value="1"');
     const r6 = markup.indexOf('data-value="6"');
-    expect(r1).toBeGreaterThan(-1);
-    expect(r6).toBeGreaterThan(r1);
+    expect(r6).toBeGreaterThan(-1);
+    expect(r1).toBeGreaterThan(r6);
   });
 
   it('exposes the direction invariant', () => {
@@ -58,7 +58,7 @@ describe('VerticalGradeScale', () => {
   it('renders a label slot per row', () => {
     const markup = render(<VerticalGradeScale />);
     expect(countSlot(markup, 'vertical-grade-row-label')).toBe(6);
-    // Anchor labels for rows 1 and 6 are the visible defaults.
-    expect(slotText(markup, 'vertical-grade-row-label')).toBe('Excellent');
+    // Rows run 6 to 1, so the first label is Poor.
+    expect(slotText(markup, 'vertical-grade-row-label')).toBe('Poor');
   });
 });
