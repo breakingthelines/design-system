@@ -5,7 +5,12 @@ import { motion, AnimatePresence, useReducedMotion, type Variants } from 'framer
 import { X } from '@phosphor-icons/react';
 
 import { cn } from '#/lib/utils';
-import { createDragToDismissController } from './sheet-drag';
+import {
+  chainScrollTop,
+  classifyTouchMove,
+  createDragToDismissController,
+  type ScrollChainNode,
+} from './sheet-drag';
 import {
   deriveSheetViewportOffset,
   sameSheetViewportOffset,
@@ -71,6 +76,14 @@ interface SheetProps {
   className?: string;
   /** Additional class names on the scrollable body wrapper */
   bodyClassName?: string;
+}
+
+/** Whether an element scrolls vertically (its own overflow, with room to scroll). */
+function isScrollableNode(node: ScrollChainNode): boolean {
+  const el = node as unknown as HTMLElement;
+  if (typeof getComputedStyle !== 'function' || !el.scrollHeight) return false;
+  const overflowY = getComputedStyle(el).overflowY;
+  return (overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight;
 }
 
 /* ────────────────────────────────────────────────────────────
@@ -168,6 +181,9 @@ function Sheet({
   const viewportOffset = useSheetViewportOffset(open && isBottom);
 
   const bodyRef = React.useRef<HTMLDivElement>(null);
+  // Where the current gesture started, so the scroll gate can read the chain of
+  // scrollers under the finger rather than the body alone.
+  const gestureTargetRef = React.useRef<EventTarget | null>(null);
   // The live drag-follow offset lives on its own inner element (see below),
   // deliberately separate from the `motion.aside`'s own enter/exit `y`
   // animation — both would otherwise fight over the same `transform`
@@ -246,7 +262,12 @@ function Sheet({
   const bodyDragController = React.useMemo(
     () =>
       createDragToDismissController({
-        getScrollTop: () => bodyRef.current?.scrollTop,
+        getScrollTop: () =>
+          chainScrollTop(
+            gestureTargetRef.current as ScrollChainNode | null,
+            bodyRef.current,
+            isScrollableNode
+          ),
         onDrag: setDragOffset,
         onDragEnd: handleDragEnd,
       }),
@@ -263,13 +284,142 @@ function Sheet({
     [handleDragEnd]
   );
 
+  // Mouse and pen drag the body through pointer events; touch is handled by the
+  // native touch listeners above.
+  const bodyPointerProps = React.useMemo(() => {
+    const pointer = (e: React.PointerEvent) => ({
+      clientY: e.clientY,
+      timeStamp: e.timeStamp,
+      pointerId: e.pointerId,
+    });
+    return {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (e.pointerType === 'touch') return;
+        gestureTargetRef.current = e.target;
+        bodyDragController.onPointerDown(pointer(e));
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        if (e.pointerType !== 'touch') bodyDragController.onPointerMove(pointer(e));
+      },
+      onPointerUp: (e: React.PointerEvent) => {
+        if (e.pointerType !== 'touch') bodyDragController.onPointerUp(pointer(e));
+      },
+      onPointerCancel: (e: React.PointerEvent) => {
+        if (e.pointerType !== 'touch') bodyDragController.onPointerCancel(pointer(e));
+      },
+    };
+  }, [bodyDragController]);
+
+  // Touch drives the body's dismiss-drag with native touch events, not pointer
+  // events. On a touch screen the browser starts a native pan as soon as the
+  // finger moves and then cancels the pointer stream, so a pointer-based drag
+  // from the body never got further than `pointerdown`: dragging down from the
+  // content did nothing, and mid-scroll the first few `pointermove`s still
+  // nudged the sheet before the cancel arrived. `touchmove` is the one event
+  // that can both read the gesture and, when it is a dismiss-drag, stop the
+  // native pan (`preventDefault`, so the listener is non-passive).
+  React.useEffect(() => {
+    const el = bodyRef.current;
+    if (!open || !isBottom || !el) return;
+    let tracking = false;
+    let decided = false;
+    let startY = 0;
+    let lastY = 0;
+    let touchId = 0;
+
+    const find = (list: TouchList) => Array.from(list).find((t) => t.identifier === touchId);
+
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        if (tracking)
+          bodyDragController.onPointerCancel({
+            clientY: lastY,
+            timeStamp: e.timeStamp,
+            pointerId: touchId,
+          });
+        tracking = false;
+        return;
+      }
+      const t = e.touches[0];
+      tracking = true;
+      decided = false;
+      touchId = t.identifier;
+      startY = lastY = t.clientY;
+      gestureTargetRef.current = e.target;
+      bodyDragController.onPointerDown({
+        clientY: t.clientY,
+        timeStamp: e.timeStamp,
+        pointerId: touchId,
+      });
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!tracking) return;
+      const t = find(e.touches);
+      if (!t) return;
+      lastY = t.clientY;
+      if (!decided) {
+        const verdict = classifyTouchMove({
+          deltaY: t.clientY - startY,
+          armed: bodyDragController.isArmed(),
+        });
+        if (verdict === 'pending') return;
+        decided = true;
+        if (verdict === 'scroll') {
+          bodyDragController.onPointerCancel({
+            clientY: t.clientY,
+            timeStamp: e.timeStamp,
+            pointerId: touchId,
+          });
+          tracking = false;
+          return;
+        }
+      }
+      if (e.cancelable) e.preventDefault();
+      bodyDragController.onPointerMove({
+        clientY: t.clientY,
+        timeStamp: e.timeStamp,
+        pointerId: touchId,
+      });
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = find(e.changedTouches);
+      bodyDragController.onPointerUp({
+        clientY: t?.clientY ?? lastY,
+        timeStamp: e.timeStamp,
+        pointerId: touchId,
+      });
+    };
+    const onCancel = (e: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      bodyDragController.onPointerCancel({
+        clientY: lastY,
+        timeStamp: e.timeStamp,
+        pointerId: touchId,
+      });
+    };
+
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd, { passive: true });
+    el.addEventListener('touchcancel', onCancel, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onCancel);
+    };
+  }, [open, isBottom, bodyDragController]);
+
   return (
     <AnimatePresence>
       {open && (
         <>
           {/* Backdrop */}
           <motion.div
-            className="fixed inset-0 z-50 bg-black/60"
+            className="fixed inset-0 z-50 touch-none bg-black/60"
             variants={backdropVariants}
             initial="hidden"
             animate="visible"
@@ -397,46 +547,7 @@ function Sheet({
                     : 'pb-5',
                   bodyClassName
                 )}
-                onPointerDown={
-                  isBottom
-                    ? (e) =>
-                        bodyDragController.onPointerDown({
-                          clientY: e.clientY,
-                          timeStamp: e.timeStamp,
-                          pointerId: e.pointerId,
-                        })
-                    : undefined
-                }
-                onPointerMove={
-                  isBottom
-                    ? (e) =>
-                        bodyDragController.onPointerMove({
-                          clientY: e.clientY,
-                          timeStamp: e.timeStamp,
-                          pointerId: e.pointerId,
-                        })
-                    : undefined
-                }
-                onPointerUp={
-                  isBottom
-                    ? (e) =>
-                        bodyDragController.onPointerUp({
-                          clientY: e.clientY,
-                          timeStamp: e.timeStamp,
-                          pointerId: e.pointerId,
-                        })
-                    : undefined
-                }
-                onPointerCancel={
-                  isBottom
-                    ? (e) =>
-                        bodyDragController.onPointerCancel({
-                          clientY: e.clientY,
-                          timeStamp: e.timeStamp,
-                          pointerId: e.pointerId,
-                        })
-                    : undefined
-                }
+                {...(isBottom ? bodyPointerProps : undefined)}
               >
                 {children}
               </div>
