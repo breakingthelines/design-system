@@ -68,6 +68,20 @@ describe('LeaderboardRow', () => {
   });
 });
 
+describe('LeaderboardRow chrome', () => {
+  it('has no left accent and no caps-tracked text on the viewer row', () => {
+    const markup = render(<LeaderboardRow rank={3} memberName="A. Member" points={42} isViewer />);
+    expect(markup).not.toMatch(/border-l|w-\[3px\]/);
+    expect(markup).not.toContain('uppercase');
+    expect(markup).toContain('Pts');
+  });
+
+  it('falls back to a monogram when there is no image', () => {
+    const markup = render(<LeaderboardRow rank={1} memberName="Alex Smith" points={1} />);
+    expect(markup).toContain('AS');
+  });
+});
+
 describe('initialsForMember', () => {
   it('returns the padded sentinel for empty input', () => {
     expect(initialsForMember('')).toBe('··');

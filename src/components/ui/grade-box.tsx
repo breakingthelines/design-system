@@ -32,8 +32,16 @@ import { ratingDescriptor, type RatingScaleValue } from './rating-scale';
 export type GradeBoxSize = 'xs' | 'sm' | 'lg' | 'xl';
 
 export interface GradeBoxProps extends React.ComponentProps<'div'> {
-  /** Cast grade. 1 = Excellent (best); 6 = Poor (worst). */
-  value: RatingScaleValue;
+  /**
+   * Cast grade. 1 = Excellent (best); 6 = Poor (worst). Omit for an empty
+   * "to rate" slot: an outlined box of the same size, with no number.
+   */
+  value?: RatingScaleValue;
+  /**
+   * Accessible name of an empty box ("to rate" slot). Defaults to "Not rated
+   * yet". Say what is being rated, e.g. "Rate Saka". Ignored when `value` is set.
+   */
+  emptyLabel?: string;
   /** Size tier. Defaults to `lg`. */
   size?: GradeBoxSize;
   /**
@@ -85,9 +93,37 @@ const GRADE_FILL: Record<RatingScaleValue, string> = {
   6: 'bg-[color-mix(in_srgb,var(--color-grey-500)_30%,transparent)] text-white/70',
 };
 
-function GradeBox({ value, size = 'lg', showLabel, className, ...props }: GradeBoxProps) {
-  const descriptor = ratingDescriptor(value);
+function GradeBox({
+  value,
+  emptyLabel = 'Not rated yet',
+  size = 'lg',
+  showLabel,
+  className,
+  ...props
+}: GradeBoxProps) {
   const cfg = SIZE_CONFIG[size];
+  if (value === undefined) {
+    return (
+      <div
+        data-slot="grade-box"
+        data-empty="true"
+        data-size={size}
+        className={cn('inline-flex flex-col items-center', cfg.gap, className)}
+        {...props}
+      >
+        <div
+          data-slot="grade-box-square"
+          role="img"
+          aria-label={emptyLabel}
+          className={cn(
+            'flex items-center justify-center rounded-[4px] border border-dashed border-white/25',
+            cfg.box
+          )}
+        />
+      </div>
+    );
+  }
+  const descriptor = ratingDescriptor(value);
   const shouldShowLabel = showLabel ?? (size === 'lg' || size === 'xl');
 
   return (

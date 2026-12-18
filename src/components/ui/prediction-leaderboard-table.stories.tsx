@@ -8,6 +8,11 @@ const meta = preview.meta({
   tags: ['autodocs'],
 });
 
+const avatar = (fill: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="${fill}"/><circle cx="36" cy="28" r="12" fill="#fff" fill-opacity=".8"/><rect x="14" y="46" width="44" height="26" rx="13" fill="#fff" fill-opacity=".8"/></svg>`
+  )}`;
+
 const rows = [
   {
     id: '1',
@@ -15,6 +20,7 @@ const rows = [
     rankDelta: 0,
     memberName: 'Editor One',
     memberHandle: 'editor1',
+    memberImageUrl: avatar('#3b6ea5'),
     points: 248,
     secondaryStat: 'GW32 · 18 pts',
   },
@@ -33,6 +39,7 @@ const rows = [
     rankDelta: -1,
     memberName: 'Reader You',
     memberHandle: 'you',
+    memberImageUrl: avatar('#a53b3b'),
     points: 198,
     secondaryStat: 'GW32 · 9 pts',
     isViewer: true,

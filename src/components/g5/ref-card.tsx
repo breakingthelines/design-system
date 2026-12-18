@@ -17,9 +17,9 @@ import type { G5SubjectRef } from './types';
  *   - CompetitionRefCard  — logo + country + tier
  *   - GameRoundRefCard    — round label + competition crest + window
  *
- * Visual register: editorial-modernist. A left-edge accent stripe (8px) is
- * neutral by default and fills brand-red when selected. The selection mark
- * is a 2px-radius red square with a white tick, anchored top-right.
+ * Visual register: editorial-modernist. Selection is the border, a faint red tint
+ * and the mark (a 2px-radius red square with a white tick, top-right). There is
+ * no left accent stripe.
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export interface RefCardBaseProps {
@@ -74,16 +74,14 @@ export function RefCard({
       className={cn(
         'group/ref relative flex w-full items-center gap-3 text-left',
         'border border-[var(--color-grey-300)] bg-[var(--color-grey-200)]',
-        'rounded-[8px] py-3 pr-3 pl-2.5',
+        'rounded-[8px] p-3',
         'text-white transition-colors duration-150',
         isInteractive && 'cursor-pointer hover:border-white/25',
         isInteractive && 'focus-visible:border-[var(--color-red-100)] focus-visible:outline-none',
-        selected && 'border-[var(--color-red-100)]/45',
+        selected && 'border-[var(--color-red-100)]/45 bg-[var(--color-red-100)]/[0.06]',
         className
       )}
     >
-      <AccentStripe selected={selected} accent={data.accentColor} />
-
       <RefGlyph data={data} glyph={glyph} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -139,19 +137,6 @@ export function GameRoundRefCard(props: GameRoundRefCardProps) {
 }
 
 // ── interior parts ───────────────────────────────────────────────────────
-
-function AccentStripe({ selected, accent }: { selected: boolean; accent?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-slot="ref-card-stripe"
-      className={cn('self-stretch w-[3px] shrink-0 rounded-full transition-colors duration-150')}
-      style={{
-        backgroundColor: selected ? 'var(--color-red-100)' : (accent ?? 'rgba(255,255,255,0.08)'),
-      }}
-    />
-  );
-}
 
 function RefGlyph({ data, glyph }: { data: G5SubjectRef; glyph?: React.ReactNode }) {
   const radiusClass =

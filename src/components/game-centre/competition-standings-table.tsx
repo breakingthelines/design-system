@@ -122,8 +122,8 @@ export interface CompetitionStandingsRow {
 }
 
 /**
- * A qualification / relegation band. Renders a thin coloured rail on the left of
- * every row in `[fromRank, toRank]` (inclusive, 1-based) plus a legend entry.
+ * A qualification / relegation band. Renders a small coloured dot before the rank
+ * of every row in `[fromRank, toRank]` (inclusive, 1-based) plus a legend entry.
  * Opt-in: the consumer decides the zones for the competition (they differ per
  * league and season), so the table never invents them.
  */
@@ -132,7 +132,7 @@ export interface CompetitionStandingsZone {
   fromRank: number;
   /** Last rank in the band (1-based, inclusive). */
   toRank: number;
-  /** Visual tone of the rail + legend swatch. */
+  /** Visual tone of the dot + legend swatch. */
   tone: 'champions' | 'europa' | 'conference' | 'promotion' | 'relegation';
   /** Legend label, e.g. "Champions League". */
   label: string;
@@ -168,7 +168,7 @@ export interface CompetitionStandingsTableProps {
   variant?: 'table' | 'summary';
   /**
    * Optional qualification / relegation bands. When provided, each row in a
-   * band's rank range gets a thin coloured left rail and a legend renders below
+   * band's rank range gets a coloured dot before its rank and a legend renders below
    * the table. Omitted entirely when absent (the table never guesses zones).
    * Suppressed in `compact` mode where horizontal room is tight.
    */
@@ -222,7 +222,7 @@ export function CompetitionStandingsTable({
   );
   const showForm = rows.some((row) => Boolean(row.form));
   // Zones are a wide-table affordance; the compact Office panel has no room for
-  // the rail + legend, so they only apply outside compact mode.
+  // the dot + legend, so they only apply outside compact mode.
   const activeZones = !compact && zones && zones.length > 0 ? zones : undefined;
   // Compact drops the goals-for / goals-against columns so the panel only has
   // to fit # · Team · P W D L · GD · Pts.
@@ -274,8 +274,8 @@ export function CompetitionStandingsTable({
           <caption className="sr-only">{caption}</caption>
           <thead
             className={cn(
-              'bg-white/[0.04] tracking-wide text-white/55 uppercase',
-              compact ? 'text-[10px]' : 'text-[11px]'
+              'bg-white/[0.04] text-white/55',
+              compact ? 'text-[11px]' : 'text-xs'
             )}
           >
             <tr>
@@ -332,7 +332,7 @@ export function CompetitionStandingsTable({
   );
 }
 
-const ZONE_RAIL_CLASS: Record<CompetitionStandingsZone['tone'], string> = {
+const ZONE_DOT_CLASS: Record<CompetitionStandingsZone['tone'], string> = {
   champions: 'bg-[var(--color-status-done)]',
   europa: 'bg-[var(--color-blue-100,#4c8dff)]',
   conference: 'bg-[var(--color-teal-100,#2dd4bf)]',
@@ -367,7 +367,8 @@ function StandingsLegend({ zones }: { zones: readonly CompetitionStandingsZone[]
         <li key={`${zone.tone}:${zone.label}`} className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className={cn('h-2.5 w-1 shrink-0 rounded-full', ZONE_RAIL_CLASS[zone.tone])}
+            data-slot="competition-standings-legend-dot"
+            className={cn('size-1.5 shrink-0 rounded-full', ZONE_DOT_CLASS[zone.tone])}
           />
           {zone.label}
         </li>
@@ -415,20 +416,23 @@ function StandingsRowItem({
         highlighted && 'bg-[var(--color-red-100)]/12 hover:bg-[var(--color-red-100)]/15'
       )}
     >
-      <td className="relative py-2 pr-2 pl-3 text-right tabular-nums text-white/65">
-        {/* Qualification-zone rail (left edge) — only when a zone matches. The
-            highlighted team always wins the rail colour so its row stays the
-            clear focus. */}
-        {zone || highlighted ? (
-          <span
-            aria-hidden="true"
-            className={cn(
-              'absolute inset-y-1 left-0 w-[3px] rounded-full',
-              highlighted ? 'bg-[var(--color-red-100)]' : zone ? ZONE_RAIL_CLASS[zone.tone] : ''
-            )}
-          />
-        ) : null}
-        {row.rank}
+      <td className="py-2 pr-2 pl-3 text-right tabular-nums text-white/65">
+        {/* Zone marker: a 6px dot before the rank, in the zone's colour, only
+            when a zone matches. The legend below uses the same dots. The
+            highlighted row is a tint only and draws no mark of its own. The
+            zone name is read out for assistive tech, since colour alone is not
+            enough. */}
+        <span className="inline-flex items-center justify-end gap-1.5">
+          {zone ? (
+            <span
+              aria-hidden="true"
+              data-slot="competition-standings-zone-dot"
+              className={cn('size-1.5 shrink-0 rounded-full', ZONE_DOT_CLASS[zone.tone])}
+            />
+          ) : null}
+          {row.rank}
+          {zone ? <span className="sr-only">, {zone.label}</span> : null}
+        </span>
       </td>
       <th scope="row" className="px-2 py-2 text-left font-medium">
         <span className="flex min-w-0 items-center gap-2.5">

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar';
 import { cn } from '#/lib/utils';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -75,7 +76,7 @@ export function LeaderboardRow({
       className={cn(
         'group/leaderboard-row flex w-full items-center gap-3 border-b border-white/[0.06]',
         'px-3 py-2.5 text-left text-white last:border-b-0',
-        isViewer && 'bg-[var(--color-red-100)]/[0.06] border-[var(--color-red-100)]/30',
+        isViewer && 'bg-[var(--color-red-100)]/[0.06]',
         interactive && 'cursor-pointer transition-colors hover:bg-white/[0.03]',
         interactive && 'focus-visible:outline-none focus-visible:bg-white/[0.04]',
         className
@@ -89,27 +90,20 @@ export function LeaderboardRow({
         {rankDelta !== undefined ? <RankDeltaBadge delta={rankDelta} /> : null}
       </div>
 
-      <span
+      <Avatar
         data-slot="leaderboard-row-avatar"
-        aria-hidden="true"
-        style={{ backgroundColor: memberAccentColor ?? 'var(--color-grey-300)' }}
-        className={cn(
-          'relative inline-flex size-9 shrink-0 items-center justify-center',
-          'rounded-full border border-white/10 overflow-hidden',
-          'text-[10px] font-bold tracking-tight text-white'
-        )}
+        size="lg"
+        className="size-9 shrink-0 ring-0 after:hidden"
       >
-        {memberImageUrl ? (
-          <img
-            src={memberImageUrl}
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <span>{initialsForMember(memberName)}</span>
-        )}
-      </span>
+        {memberImageUrl ? <AvatarImage src={memberImageUrl} alt={memberName} /> : null}
+        <AvatarFallback
+          aria-label={memberName}
+          style={{ backgroundColor: memberAccentColor ?? 'var(--color-grey-300)' }}
+          className="text-[10px] font-bold tracking-tight text-white"
+        >
+          {initialsForMember(memberName)}
+        </AvatarFallback>
+      </Avatar>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <p
@@ -118,9 +112,7 @@ export function LeaderboardRow({
         >
           {memberName}
           {isViewer ? (
-            <span className="ml-1.5 text-[10px] tracking-[0.12em] uppercase text-[var(--color-red-100)]">
-              You
-            </span>
+            <span className="ml-1.5 text-[11px] font-normal text-[var(--color-red-100)]">You</span>
           ) : null}
         </p>
         {memberHandle ? (
@@ -134,7 +126,7 @@ export function LeaderboardRow({
         {secondaryStat ? (
           <p
             data-slot="leaderboard-row-secondary"
-            className="truncate text-[10px] tracking-[0.04em] uppercase text-[var(--color-grey-500)]"
+            className="truncate text-[11px] text-[var(--color-grey-500)]"
           >
             {secondaryStat}
           </p>
@@ -143,9 +135,7 @@ export function LeaderboardRow({
 
       <div data-slot="leaderboard-row-points" className="flex shrink-0 flex-col items-end">
         <span className="font-mono text-base font-semibold tabular-nums text-white">{points}</span>
-        <span className="text-[10px] tracking-[0.08em] uppercase text-[var(--color-grey-500)]">
-          pts
-        </span>
+        <span className="text-[11px] text-[var(--color-grey-500)]">Pts</span>
       </div>
     </Element>
   );
@@ -158,7 +148,7 @@ function RankDeltaBadge({ delta }: { delta: number }) {
         data-slot="leaderboard-row-delta"
         data-direction="flat"
         aria-label="No change"
-        className="text-[9px] tracking-[0.12em] uppercase text-[var(--color-grey-500)]"
+        className="text-[10px] text-[var(--color-grey-500)]"
       >
         —
       </span>

@@ -201,9 +201,7 @@ function SidebarItem({ item }: { item: StudioCockpitSidebarItem }) {
       className={cn(
         'group/studio-cockpit-sidebar-item flex w-full items-center gap-2.5 px-2 py-1.5',
         'text-left text-[12px] tracking-tight',
-        item.isActive
-          ? 'bg-[var(--color-red-100)]/15 text-white border-l-2 border-[var(--color-red-100)]'
-          : 'text-white/75 border-l-2 border-transparent',
+        item.isActive ? 'bg-[var(--color-red-100)]/15 text-white' : 'text-white/75',
         interactive && !item.isActive && 'hover:bg-white/[0.03] hover:text-white',
         interactive && 'focus-visible:outline-none focus-visible:bg-white/[0.04]',
         item.disabled && 'opacity-50 pointer-events-none'
