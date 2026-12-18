@@ -5,6 +5,10 @@ All notable changes to `@breakingthelines/design-system` are documented in this 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.165.0]
+
+`DataTable` with `mobileColumns` is now one surface on a phone. The table draws a single bordered, filled box; the header row is its first row, on the same 8px padding as the rows; rows are separated by hairlines instead of being separate cards with gaps, and a `total` row is just the last line (no fill of its own). New prop `mobileHeaderAlign` (`start` or `end`): `end` right-aligns the `mobileHeader` labels over right-aligned number cells, so each label sits over its values. From `md` up, and without `mobileColumns`, nothing changes.
+
 ## [0.164.0]
 
 `DataTable` can keep its rows as rows on a phone. New props `mobileColumns` (a `grid-template-columns` for below `md`) and `mobileHeader` (the header cells for those columns, default `header`). With `mobileColumns` set, each row stays a grid on that template instead of stacking into a captioned card, the cells print no captions, and the header row stays above the rows, once. A cell that takes its own line spans it with `max-md:col-span-full`; one with no place on a phone takes `max-md:hidden`. `DataTable` reports the mode as `data-reflow` (`stack` or `inline`); new type `DataTableReflow`. Nothing changes when `mobileColumns` is not passed. New story: Inline on a phone.

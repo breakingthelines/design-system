@@ -204,6 +204,7 @@ export const InlineOnAPhone = meta.story({
         columns={COLUMNS}
         mobileColumns="repeat(3, minmax(0, 1fr))"
         mobileHeader={['Tier', 'Status', 'Joined']}
+        mobileHeaderAlign="end"
         header={['Username', 'E-mail', 'Tier', 'Status', 'Joined']}
       >
         {users.map((user) => (
@@ -214,9 +215,15 @@ export const InlineOnAPhone = meta.story({
             <DataCell label="E-mail" className="max-md:hidden">
               {user.email}
             </DataCell>
-            <DataCell label="Tier">{user.tier}</DataCell>
-            <DataCell label="Status">{user.status}</DataCell>
-            <DataCell label="Joined">{user.joined}</DataCell>
+            <DataCell label="Tier" className="max-md:text-right">
+              {user.tier}
+            </DataCell>
+            <DataCell label="Status" className="max-md:text-right">
+              {user.status}
+            </DataCell>
+            <DataCell label="Joined" className="max-md:text-right">
+              {user.joined}
+            </DataCell>
           </DataRow>
         ))}
       </DataTable>

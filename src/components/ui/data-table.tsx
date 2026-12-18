@@ -121,7 +121,11 @@ const dataTableRowVariants: VariantFn<{
         // No captions; the header row stays above the rows instead.
         inline: cn(
           'max-md:grid-cols-[var(--dt-columns-sm)] max-md:items-center',
-          'max-md:gap-x-2 max-md:gap-y-1.5'
+          'max-md:gap-x-2 max-md:gap-y-1.5',
+          // One surface: the table draws the border and the fill, so a row is a
+          // line in it, set off from the one above by a hairline.
+          'max-md:rounded-none max-md:border-0 max-md:border-t max-md:bg-transparent',
+          'max-md:hover:bg-transparent'
         ),
       } satisfies Record<DataTableReflow, string>,
       density: {
@@ -186,6 +190,11 @@ export interface DataTableProps
    * column of that template. Defaults to `header`.
    */
   mobileHeader?: readonly React.ReactNode[];
+  /**
+   * Which edge the `mobileHeader` labels sit on. `end` right-aligns them, for
+   * columns of numbers whose cells are right-aligned too. Default `start`.
+   */
+  mobileHeaderAlign?: 'start' | 'end';
   /** `filled` draws each row as a grey bar (Figma 3808:9210). Default is the bordered card row. */
   variant?: DataTableVariant;
   /** One node per column, in column order. Pass `''` for a column with no heading. */
@@ -207,6 +216,7 @@ function DataTable({
   density = 'comfortable',
   mobileColumns,
   mobileHeader,
+  mobileHeaderAlign = 'start',
   className,
   headerClassName,
   bodyClassName,
@@ -247,7 +257,17 @@ function DataTable({
       <div
         data-slot="data-table-scroll"
         role="none"
-        className="flex w-full min-w-0 flex-col gap-3 overflow-x-auto"
+        className={cn(
+          'flex w-full min-w-0 flex-col gap-3 overflow-x-auto',
+          // Inline rows: the header and the rows share one bordered surface.
+          reflow === 'inline' &&
+            cn(
+              'max-md:gap-0 max-md:rounded-[4px] max-md:border',
+              variant === 'filled'
+                ? 'max-md:border-white/5 max-md:bg-[var(--color-grey-100)]'
+                : 'max-md:border-border max-md:bg-card'
+            )
+        )}
       >
         <div data-slot="data-table-head" role="rowgroup">
           <div
@@ -278,7 +298,7 @@ function DataTable({
               className={cn(
                 dataTableHeaderVariants({ density: resolvedDensity }),
                 'hidden max-md:grid max-md:grid-cols-[var(--dt-columns-sm)] max-md:gap-x-2',
-                variant === 'filled' && FILLED_HEADER,
+                variant === 'filled' && cn(FILLED_HEADER, 'max-md:p-2'),
                 headerClassName
               )}
             >
@@ -287,7 +307,10 @@ function DataTable({
                   key={index}
                   data-slot="data-table-header-cell"
                   role="columnheader"
-                  className="inline-flex items-center"
+                  className={cn(
+                    'inline-flex min-w-0 items-center',
+                    mobileHeaderAlign === 'end' && 'justify-end text-right'
+                  )}
                 >
                   {cell}
                 </span>
@@ -298,7 +321,11 @@ function DataTable({
         <div
           data-slot="data-table-body"
           role="rowgroup"
-          className={cn('flex flex-col gap-2', bodyClassName)}
+          className={cn(
+            'flex flex-col gap-2',
+            reflow === 'inline' && 'max-md:gap-0',
+            bodyClassName
+          )}
         >
           <DataTableVariantContext.Provider value={variant}>
             <DataTableReflowContext.Provider value={reflow}>
