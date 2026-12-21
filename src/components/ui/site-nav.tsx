@@ -1195,7 +1195,12 @@ function SiteNav({
   return (
     <header
       data-slot="site-nav"
-      className={cn('relative z-50 flex h-14 items-center justify-between', className)}
+      className={cn(
+        // sm+: three-column grid with equal 1fr side columns so the pill is centred on
+        // the header, not between the (uneven) logo and actions clusters.
+        'relative z-50 flex h-14 items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]',
+        className
+      )}
       {...props}
     >
       {/* Left: optional back button + logo. The outer motion.div clips width

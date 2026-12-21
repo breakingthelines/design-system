@@ -23,7 +23,7 @@ describe('SiteFooter', () => {
   it('sets the submenu labels in sentence case too', () => {
     for (const label of [
       'BTL TV',
-      'BTL podcasts',
+      'BTL Podcasts',
       'Zine',
       'Credo',
       'Pricing',
