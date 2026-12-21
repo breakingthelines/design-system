@@ -22,7 +22,7 @@ interface FooterSocialLink {
 }
 
 interface SiteFooterProps extends React.ComponentProps<'footer'> {
-  /** Navigation links. Defaults to Arena, Thoughts, Media (BTL TV, BTL podcasts, Zine), About */
+  /** Navigation links. Defaults to Arena, Thoughts, Media (BTL TV, BTL Podcasts, Zine), About */
   links?: FooterLink[];
   /** Legal bar links (Terms, Privacy, Cookies, RSS, Sitemap) */
   legalLinks?: LegalLink[];
@@ -48,7 +48,7 @@ const defaultLinks: FooterLink[] = [
     href: '/media',
     children: [
       { label: 'BTL TV', href: '/tv' },
-      { label: 'BTL podcasts', href: '/podcasts' },
+      { label: 'BTL Podcasts', href: '/podcasts' },
       { label: 'Zine', href: '/zine' },
     ],
   },
